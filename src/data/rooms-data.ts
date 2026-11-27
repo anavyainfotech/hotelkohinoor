@@ -174,7 +174,7 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     bed: "Single Bed",
     floor: "1st & 2nd Floor",
     physicalRooms: ["Room 105", "Room 106", "Room 107", "Room 203", "Room 209"],
-    description: "The most economical single bed private room in Patel Chowk, Bhabua with personal air cooler and attached washroom.",
+    description: "The most economical single bed private room at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.",
     longDescription: "The most affordable private stay in central Bhabua! Equipped with a personal air cooler and attached private washroom, Rooms 105, 106, 107 (1st Floor) and Rooms 203, 209 (2nd Floor) provide unmatched economy without compromising on hygiene.",
     amenities: [
       { name: "Personal Air Cooler & Fan", iconName: "Wind" },

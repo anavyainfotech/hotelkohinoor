@@ -256,7 +256,7 @@ export default function LoginPage() {
 
       {/* Clean Bottom Footer */}
       <footer className="w-full py-2.5 px-4 text-center text-[11px] text-neutral-600 font-normal">
-        <p>© 2026 Hotel Kohinoor, Patel Chowk, Bhabua, Kaimur (Bihar). Secure Guest Access.</p>
+        <p>© 2026 Hotel Kohinoor, Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Secure Guest Access.</p>
       </footer>
     </div>
   );

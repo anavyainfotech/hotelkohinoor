@@ -10,7 +10,7 @@ export function WelcomeSection() {
     {
       icon: MapPin,
       title: "Prime Location",
-      desc: "Patel Chowk, Chainpur Road, Bhabua — near Maa Mundeshwari Temple & main market.",
+      desc: "Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua — near Maa Mundeshwari Temple & main market.",
     },
     {
       icon: Clock,
@@ -67,7 +67,7 @@ export function WelcomeSection() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed font-light">
-            Situated at the landmark Patel Chowk (Chainpur Road), Hotel Kohinoor is one of the most trusted destinations for comfortable, welcoming stays in Bhabua, Kaimur. Whether you are visiting for family leisure, a pilgrimage to the historic Maa Mundeshwari Temple, or business travel, our team ensures warmth and attentive care around the clock.
+            Situated at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Hotel Kohinoor is one of the most trusted destinations for comfortable, welcoming stays in Bhabua, Kaimur. Whether you are visiting for family leisure, a pilgrimage to the historic Maa Mundeshwari Temple, or business travel, our team ensures warmth and attentive care around the clock.
           </p>
 
           <p className="mt-2 text-sm sm:text-base text-neutral-500 leading-relaxed font-light">
@@ -96,7 +96,7 @@ export function WelcomeSection() {
             </button>
             <div className="flex items-center gap-2 text-sm font-normal text-neutral-600">
               <PhoneCall size={16} className="text-neutral-800" />
-              <span>Patel Chowk, Bhabua</span>
+              <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
             </div>
           </div>
         </motion.div>

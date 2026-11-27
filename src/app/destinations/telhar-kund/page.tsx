@@ -90,7 +90,7 @@ export default function TelharKundPage() {
             <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
               <h3 className="text-lg font-medium text-neutral-900">Plan Your Day Trip</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">
-                Hotel Kohinoor at Patel Chowk serves as the primary base for travelers heading to Telhar Kund and Adhaura plateau.
+                Hotel Kohinoor at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 serves as the primary base for travelers heading to Telhar Kund and Adhaura plateau.
               </p>
 
               <div className="mt-5 space-y-3 text-xs text-neutral-700">

@@ -27,13 +27,13 @@ export default function RoomsPage() {
       {/* Page Header */}
       <section className="pt-6 sm:pt-10 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto border-b border-neutral-100">
         <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
-          Hotel Kohinoor • Patel Chowk
+          Hotel Kohinoor • Jay Prakash Chowk, Ward No. 4, Chainpur Road
         </span>
         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
           Rooms & Event Spaces
         </h1>
         <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
-          Clean, peaceful, and fully equipped AC & cooler rooms at Patel Chowk, Bhabua. Browse gallery photos, explore amenities with icons, inspect exact room numbers, and book direct.
+          Clean, peaceful, and fully equipped AC & cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Browse gallery photos, explore amenities with icons, inspect exact room numbers, and book direct.
         </p>
       </section>
 

@@ -6,9 +6,9 @@ import Link from "next/link";
 import { ShieldCheck, HeartHandshake, MapPin, Award, Users, Star } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Hotel Kohinoor Bhabua | Patel Chowk Hotel",
+  title: "About Hotel Kohinoor Bhabua | Jay Prakash Chowk",
   description:
-    "Discover Hotel Kohinoor at Patel Chowk, Bhabua. Traditional Bihari hospitality, modern AC rooms, 24/7 service & pilgrim guidance in Kaimur district.",
+    "Discover Hotel Kohinoor at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Traditional Bihari hospitality, modern AC rooms, 24/7 service & pilgrim guidance.",
 };
 
 export default function AboutPage() {
@@ -25,7 +25,7 @@ export default function AboutPage() {
           About Hotel Kohinoor
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
-          The pride of Patel Chowk, Bhabua — blending warm Bihar hospitality with modern comforts and genuine care for every traveler.
+          The pride of Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua — blending warm Bihar hospitality with modern comforts and genuine care for every traveler.
         </p>
       </section>
 
@@ -46,7 +46,7 @@ export default function AboutPage() {
               A Legacy of Trust and Warmth in Bhabua
             </h2>
             <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-              Situated strategically at Patel Chowk on Chainpur Road, Hotel Kohinoor was established with a singular vision: to give pilgrims, business visitors, and families arriving in Kaimur a clean, trustworthy, and peaceful sanctuary.
+              Situated strategically at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Hotel Kohinoor was established with a singular vision: to give pilgrims, business visitors, and families arriving in Kaimur a clean, trustworthy, and peaceful sanctuary.
             </p>
             <p className="mt-3 text-sm text-neutral-500 font-light leading-relaxed">
               Whether you are undertaking the sacred journey to the revered Maa Mundeshwari Temple or exploring the serene Kaimur plateau waterfalls, our courteous team is committed to making your stay seamless with 24-hour service, full power generator backup, and homestyle dining.
@@ -72,7 +72,7 @@ export default function AboutPage() {
         <div className="mt-16 p-8 sm:p-10 rounded-sm bg-neutral-950 text-white flex flex-col lg:flex-row items-center justify-between gap-6">
           <div>
             <span className="text-xs uppercase tracking-widest text-amber-400 font-semibold">Central Hub</span>
-            <h3 className="text-2xl sm:text-3xl font-medium mt-1">Conveniently Located at Patel Chowk</h3>
+            <h3 className="text-2xl sm:text-3xl font-medium mt-1">Conveniently Located at Jay Prakash Chowk</h3>
             <p className="text-xs sm:text-sm text-neutral-400 font-light mt-2 max-w-xl">
               Just 3 km from the Bhabua Bus Stand, with direct taxi and auto connectivity to Bhabua Road (Mohania) Railway Station and Maa Mundeshwari Temple.
             </p>

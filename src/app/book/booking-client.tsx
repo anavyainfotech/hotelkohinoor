@@ -633,7 +633,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                 <span>Need Phone Booking Help?</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                Contact Hotel Kohinoor reception desk at Patel Chowk, Bhabua directly:
+                Contact Hotel Kohinoor reception desk at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101:
               </p>
               <a
                 href="tel:06189223608"

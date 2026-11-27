@@ -39,7 +39,7 @@ export async function generateMetadata({
 
   return {
     title: `${room.title} in Bhabua | Hotel Kohinoor`,
-    description: `Book ${room.title} at Hotel Kohinoor, Patel Chowk, Bhabua. Starting ₹${room.price}/night. Includes Wi-Fi, 24/7 power backup, and pristine attached bath.`,
+    description: `Book ${room.title} at Hotel Kohinoor, Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Starting ₹${room.price}/night. Includes Wi-Fi, 24/7 power backup, and pristine attached bath.`,
   };
 }
 

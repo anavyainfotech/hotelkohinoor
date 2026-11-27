@@ -13,15 +13,15 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: "Best Hotel in Bhabua | Hotel Kohinoor Patel Chowk",
+    default: "Best Hotel in Bhabua | Hotel Kohinoor Jay Prakash Chowk",
     template: "%s | Hotel Kohinoor Bhabua",
   },
   description:
-    "Top rated hotel in Bhabua, Kaimur at Patel Chowk. Luxury AC rooms, near Maa Mundeshwari Temple & waterfalls. 24/7 service, dining & secure parking.",
+    "Top rated hotel in Bhabua, Kaimur at Jay Prakash Chowk, Ward No. 4, Chainpur Road – 821101. Luxury AC rooms, near Maa Mundeshwari Temple & waterfalls.",
   keywords: [
     "Hotel in Bhabua",
     "Best Hotel in Bhabua",
-    "Hotel near Patel Chowk Bhabua",
+    "Hotel near Jay Prakash Chowk Bhabua",
     "Hotel near Maa Mundeshwari Temple",
     "Budget AC Rooms in Bhabua",
     "Hotel in Kaimur Bihar",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     url: "https://hotelkohinoorbhabua.com",
     siteName: "Hotel Kohinoor Bhabua",
     title: "Hotel Kohinoor | Best Hotel in Bhabua",
-    description: "Comfortable rooms and 24x7 hospitality at Patel Chowk, Bhabua.",
+    description: "Comfortable rooms and 24x7 hospitality at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua – 821101.",
   },
 };
 
@@ -48,7 +48,7 @@ export default function RootLayout({
     name: "Hotel Kohinoor",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Patel Chowk",
+      streetAddress: "Jay Prakash Chowk, Ward No. 4, Chainpur Road",
       addressLocality: "Bhabua",
       addressRegion: "Bihar",
       postalCode: "821101",

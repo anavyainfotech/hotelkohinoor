@@ -7,7 +7,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Amenities & Facilities | Hotel Kohinoor Bhabua",
   description:
-    "Experience 100% generator backup, fast Wi-Fi, 24/7 room service, in-house restaurant & secure parking at Hotel Kohinoor, Patel Chowk, Bhabua.",
+    "Experience 100% generator backup, fast Wi-Fi, 24/7 room service, in-house restaurant & secure parking at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.",
 };
 
 const allAmenities = [

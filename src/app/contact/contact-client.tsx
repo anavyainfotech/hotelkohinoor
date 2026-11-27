@@ -45,10 +45,10 @@ export default function ContactClient() {
                   <div>
                     <h3 className="text-base font-medium text-neutral-900">Hotel Address</h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-1 leading-relaxed">
-                      Chainpur Road, Ward No. 4, Patel Chowk, Ghosi Mohalla, Bhabua, Kaimur District, Bihar – 821101
+                      Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur, Bihar – 821101
                     </p>
                     <span className="inline-block mt-2 text-xs text-amber-700 font-medium">
-                      Landmark: Patel Chowk Circle (Near Maa Mundeshwari Road)
+                      Landmark: Near Maa Mundeshwari Road
                     </span>
                   </div>
                 </div>

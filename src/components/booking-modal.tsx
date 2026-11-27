@@ -177,7 +177,7 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
                   {step === "success" ? "Booking Confirmed!" : "Room Available"}
                 </h3>
                 <span className="text-[11px] text-neutral-500 font-light block">
-                  Hotel Kohinoor • Patel Chowk, Bhabua
+                  Hotel Kohinoor • Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101
                 </span>
               </div>
             </div>

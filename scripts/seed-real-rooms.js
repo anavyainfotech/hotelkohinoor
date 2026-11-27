@@ -146,7 +146,7 @@ const realRooms = [
     guests: "1 Guest",
     size: "140 sq ft",
     bed: "Single Bed",
-    description: "Economy single bed room with air cooler (Rooms 105, 106, 107, 203, 209). Best economical stay in Patel Chowk, Bhabua.",
+    description: "Economy single bed room with air cooler (Rooms 105, 106, 107, 203, 209). Best economical stay at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.",
     amenities: [
       "Rooms: 105, 106, 107 (1st Floor) & 203, 209 (2nd Floor)",
       "Personal Air Cooler",

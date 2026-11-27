@@ -41,7 +41,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
           </Link>
           <div className="flex items-center gap-2 text-neutral-500">
             <MapPin size={13} className="text-neutral-400" />
-            <span>Patel Chowk, Bhabua (Kaimur), Bihar</span>
+            <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
           </div>
         </div>
       </div>
@@ -299,7 +299,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <MapPin size={14} className="text-neutral-600" />
-                  <span>Patel Chowk, Bhabua, Kaimur (Bihar)</span>
+                  <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
                 </div>
               </div>
             </div>

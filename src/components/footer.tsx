@@ -39,7 +39,7 @@ export function Footer() {
               </Link>
 
               <p className="mt-5 text-sm text-neutral-300 font-normal leading-relaxed max-w-sm">
-                Located at the historic landmark Patel Chowk, Chainpur Road, Bhabua. Experience warm traditional hospitality, modern amenities, and peaceful stays in the heart of Kaimur.
+                Located at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur. Experience warm traditional hospitality, modern amenities, and peaceful stays in the heart of Kaimur.
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export function Footer() {
             <ul className="space-y-3.5 text-sm font-normal text-neutral-200">
               <li className="flex items-start gap-2.5">
                 <MapPin size={18} className="text-amber-400 shrink-0 mt-0.5" />
-                <span>Patel Chowk, Chainpur Road, Bhabua, Kaimur, Bihar – 821101</span>
+                <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur, Bihar – 821101</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone size={17} className="text-amber-400 shrink-0" />
@@ -184,7 +184,7 @@ export function Footer() {
               </Link>
               <span className="text-neutral-600">•</span>
               <Link href="/contact" className="hover:text-amber-400 transition-colors">
-                Hotel near Patel Chowk Bhabua
+                Hotel near Jay Prakash Chowk Bhabua
               </Link>
               <span className="text-neutral-600">•</span>
               <Link href="/destinations/mundeshwari-temple" className="hover:text-amber-400 transition-colors">
@@ -223,10 +223,10 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar: Copyright & Back To Top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-neutral-400 font-normal">
+        <div className="pt-8 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-neutral-400 font-normal text-center lg:text-left">
           <p>© 2026 Kohinoor and Sons Pvt Ltd. All rights reserved. · Powered by Anavya Infotech</p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="/terms-and-conditions" className="hover:text-white transition-colors">Terms &amp; Conditions</Link>
             <Link href="/refund-policy" className="hover:text-white transition-colors">Refund Policy</Link>
