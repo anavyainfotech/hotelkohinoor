@@ -1,0 +1,228 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import { ROOMS_DATA, DetailedRoomData } from "@/data/rooms-data";
+import { AmenityIcon } from "@/components/amenity-icon";
+import {
+  Users,
+  Maximize2,
+  Wind,
+  Check,
+  ShieldCheck,
+  Info,
+  CalendarCheck,
+  KeyRound,
+  Eye,
+} from "lucide-react";
+
+export default function RoomsPage() {
+  return (
+    <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
+      <Navbar />
+
+      {/* Page Header */}
+      <section className="pt-6 sm:pt-10 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto border-b border-neutral-100">
+        <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
+          Hotel Kohinoor • Patel Chowk
+        </span>
+        <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
+          Rooms & Event Spaces
+        </h1>
+        <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
+          Clean, peaceful, and fully equipped AC & cooler rooms at Patel Chowk, Bhabua. Browse gallery photos, explore amenities with icons, inspect exact room numbers, and book direct.
+        </p>
+      </section>
+
+      {/* Rooms List Section */}
+      <section className="py-4 sm:py-6 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
+        <div className="space-y-4">
+          {ROOMS_DATA.map((room) => (
+            <RoomCard key={room.slug} room={room} />
+          ))}
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}
+
+function RoomCard({ room }: { room: DetailedRoomData }) {
+  const [activeImageIndex, setActiveImageIndex] = React.useState(0);
+
+  return (
+    <div className="rounded-2xl border border-neutral-200/80 bg-white transition-all overflow-hidden flex flex-col lg:flex-row hover:border-neutral-300">
+      {/* Left: Main Image + Right-side Vertical Thumbnails */}
+      <div className="flex flex-row w-full lg:w-[480px] shrink-0 h-64 sm:h-72 lg:h-auto bg-white p-2.5 sm:p-3 gap-2">
+        {/* Main Display Image */}
+        <div className="relative flex-1 h-full rounded-xl overflow-hidden bg-neutral-100 group">
+          <Image
+            src={room.images[activeImageIndex] || room.images[0]}
+            alt={room.title}
+            fill
+            className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+          />
+          <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
+            <span className="bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-md text-white text-[10px] font-medium uppercase tracking-wider">
+              {room.type}
+            </span>
+            <span className="bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-white text-[10px] font-medium">
+              {room.floor}
+            </span>
+          </div>
+        </div>
+
+        {/* Vertical Thumbnails on Right of Main Image */}
+        <div className="flex flex-col gap-1.5 w-16 sm:w-20 shrink-0 h-full justify-between">
+          {room.images.slice(0, 3).map((img, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setActiveImageIndex(idx)}
+              className={`relative flex-1 w-full rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                activeImageIndex === idx
+                  ? "border-black scale-[0.98] ring-1 ring-black"
+                  : "border-neutral-200 opacity-70 hover:opacity-100 hover:border-neutral-400"
+              }`}
+            >
+              <Image
+                src={img}
+                alt={`${room.title} preview ${idx + 1}`}
+                fill
+                className="object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Middle: Details, Specs, Physical Rooms & Amenities with Icons */}
+      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between bg-white border-t lg:border-t-0 lg:border-l lg:border-r border-neutral-100">
+        <div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-xl sm:text-2xl font-semibold text-neutral-900 tracking-tight">
+              {room.title}
+            </h3>
+          </div>
+
+          <p className="text-xs sm:text-sm text-neutral-600 font-light mt-1.5 leading-relaxed line-clamp-2">
+            {room.description}
+          </p>
+
+          {/* Meta Specifications */}
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-neutral-600 mt-3 pb-3 border-b border-neutral-100">
+            <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
+              <Users size={14} className="text-neutral-500" />
+              {room.guests}
+            </span>
+            <span className="text-neutral-300">•</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
+              <Maximize2 size={14} className="text-neutral-500" />
+              {room.size}
+            </span>
+            <span className="text-neutral-300">•</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
+              <Wind size={14} className="text-neutral-500" />
+              {room.bed}
+            </span>
+          </div>
+
+          {/* Real Physical Rooms in this Category */}
+          <div className="mt-3 flex items-center gap-1.5 flex-wrap">
+            <span className="text-[11px] font-semibold uppercase text-neutral-400 flex items-center gap-1 mr-1">
+              <KeyRound size={12} />
+              Rooms:
+            </span>
+            {room.physicalRooms.map((num) => (
+              <span
+                key={num}
+                className="text-[11px] font-medium bg-neutral-50 text-neutral-800 px-2.5 py-0.5 rounded-md border border-neutral-200"
+              >
+                {num}
+              </span>
+            ))}
+          </div>
+
+          {/* Key Features with Icons */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3.5">
+            {room.amenities.slice(0, 4).map((item) => (
+              <div key={item.name} className="flex items-center gap-2 text-xs text-neutral-700 bg-neutral-50/70 border border-neutral-100 p-2 rounded-lg">
+                <span className="text-neutral-800 shrink-0">
+                  <AmenityIcon name={item.iconName} className="w-3.5 h-3.5 text-neutral-700" />
+                </span>
+                <span className="truncate">{item.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 pt-2.5 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
+          <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
+          <span>24/7 Heavy Generator Backup • Clean Attached Washroom • Gated Parking</span>
+        </div>
+      </div>
+
+      {/* Right Column: Pricing & Action Buttons */}
+      <div className="p-5 sm:p-6 w-full lg:w-64 shrink-0 bg-white flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
+              Tariff
+            </span>
+            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+              {room.discount}
+            </span>
+          </div>
+
+          <div className="mt-1 flex items-baseline gap-2 flex-wrap">
+            <span className="text-xs sm:text-sm text-neutral-400 line-through">
+              ₹{room.originalPrice}
+            </span>
+            <span className="text-2xl sm:text-3xl font-bold text-neutral-900 font-poppins">
+              ₹{room.price}
+            </span>
+            <span className="text-xs text-neutral-500 font-light">{room.period}</span>
+          </div>
+          <span className="text-[11px] text-neutral-400 block mt-1">
+            Exclusive of GST • Pay at Hotel
+          </span>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-2">
+          {/* Primary Action: Book Now */}
+          {room.slug === "rooftop-banquet-marriage-hall" ? (
+            <a
+              href="tel:06189223608"
+              className="w-full py-2.5 px-4 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            >
+              <CalendarCheck size={14} />
+              <span>Call for Event Booking</span>
+            </a>
+          ) : (
+            <Link
+              href={`/book?room=${encodeURIComponent(room.slug)}`}
+              className="w-full py-2.5 px-4 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            >
+              <CalendarCheck size={14} />
+              <span>Book Now</span>
+            </Link>
+          )}
+
+          {/* Secondary Action: See Details (Dedicated Page) */}
+          <Link
+            href={`/rooms/${room.slug}`}
+            prefetch={false}
+            className="w-full py-2.5 px-4 rounded-lg border border-neutral-300 bg-white text-neutral-800 hover:text-black hover:border-black text-xs font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+          >
+            <Eye size={14} />
+            <span>See Details</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

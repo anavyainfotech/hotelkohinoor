@@ -1,0 +1,11 @@
+[
+  {
+    "id": "usr_guest_demo",
+    "name": "Kohinoor Guest",
+    "email": "guest@hotelkohinoor.com",
+    "phone": "7739650099",
+    "password": "$2b$10$K1sbrBSF6fUHk/GflA9BI.mDHp2p8DiMle5oYTBSTciYDd0XPvK/.",
+    "role": "GUEST",
+    "createdAt": "2026-11-18T16:15:35.961Z"
+  }
+]

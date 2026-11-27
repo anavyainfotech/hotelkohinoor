@@ -1,0 +1,100 @@
+[
+  {
+    "id": "room-standard-ac",
+    "slug": "standard-ac-room",
+    "title": "Standard AC Room",
+    "type": "Budget Deluxe",
+    "price": 1199,
+    "image": "/room-deluxe.jpg",
+    "guests": "2 Guests",
+    "size": "200 sq ft",
+    "bed": "Queen Bed",
+    "description": "Ideal for solo travelers or budget-conscious guests. Features whisper-quiet AC and pristine attached bathroom.",
+    "amenities": [
+      "24/7 Generator Power Backup",
+      "Air Conditioning (AC)",
+      "Attached Private Bathroom with Hot Water",
+      "Complimentary High-Speed Wi-Fi",
+      "32\" LED Satellite TV",
+      "Daily Housekeeping & Fresh Linens",
+      "In-Room Dining Service",
+      "Free On-Site Vehicle Parking"
+    ],
+    "totalRooms": 5
+  },
+  {
+    "id": "room-deluxe-ac",
+    "slug": "deluxe-ac-room",
+    "title": "Deluxe AC Room",
+    "type": "Most Popular",
+    "price": 1499,
+    "image": "/room-super-deluxe.jpg",
+    "guests": "2 Guests",
+    "size": "240 sq ft",
+    "bed": "King Bed",
+    "description": "Our most requested room choice. Tasteful decor, work desk, and superior comfort for leisure or pilgrimage visits.",
+    "amenities": [
+      "24/7 Generator Power Backup",
+      "Climate Control Split AC",
+      "Plush King-Sized Mattress",
+      "Attached Bathroom with Geyser & Toiletries",
+      "Ultra-Fast Wi-Fi Connection",
+      "40\" HD Smart TV",
+      "Working Desk & Chair",
+      "Electric Kettle & Tea Setup",
+      "Round-the-clock Room Service",
+      "Secure Gated Parking"
+    ],
+    "totalRooms": 6
+  },
+  {
+    "id": "room-super-deluxe",
+    "slug": "super-deluxe-room",
+    "title": "Super Deluxe Room",
+    "type": "Executive Comfort",
+    "price": 1999,
+    "image": "/luxury-room.jpg",
+    "guests": "2-3 Guests",
+    "size": "320 sq ft",
+    "bed": "King Bed + Plush Sofa",
+    "description": "Spacious layout with a dedicated sofa lounge, vanity dressing mirror, and peaceful courtyard views.",
+    "amenities": [
+      "24/7 Generator Power Backup",
+      "Silent Split Air Conditioning",
+      "King Bed with Premium Quilt & Cushions",
+      "Lounge Sofa Seating Area",
+      "Spacious Wardrobe & Luggage Rack",
+      "Attached Modern Bath with Rain Shower",
+      "43\" Smart LED TV with Streaming Apps",
+      "High-Speed Wi-Fi",
+      "Express In-House Dining Service",
+      "Complimentary Bottled Mineral Water"
+    ],
+    "totalRooms": 4
+  },
+  {
+    "id": "room-family-suite",
+    "slug": "kohinoor-family-suite",
+    "title": "Kohinoor Family Suite",
+    "type": "Royal Living",
+    "price": 2799,
+    "image": "/room-executive-suite.jpg",
+    "guests": "4 Guests",
+    "size": "450 sq ft",
+    "bed": "2 Grand Queen Beds",
+    "description": "Designed for families and groups visiting Bhabua and Maa Mundeshwari. Unmatched space, dual ACs, and panoramic city outlook.",
+    "amenities": [
+      "24/7 Generator Power Backup",
+      "Dual Inverter AC Units",
+      "Two Double Queen Beds for Family Comfort",
+      "Large Living & Dining Seating Area",
+      "50\" 4K Smart TV",
+      "Double Wardrobe & Full-Length Vanity",
+      "Deluxe Bath with Water Heater & Premium Kits",
+      "High-Speed Dedicated Wi-Fi",
+      "Priority Concierge & Temple Cab Booking Support",
+      "Secure Reserved Parking"
+    ],
+    "totalRooms": 3
+  }
+]

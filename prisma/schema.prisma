@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  phone     String?
+  password  String
+  role      String    @default("GUEST") // GUEST or ADMIN
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+model Room {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  type        String    // Budget Deluxe, Most Popular, Executive, Royal
+  price       Int       // Per night in INR
+  image       String
+  guests      String    // e.g. "2 Guests"
+  size        String    // e.g. "240 sq ft"
+  bed         String    // e.g. "King Bed"
+  amenities   String    // JSON stringified list of amenities
+  description String
+  totalRooms  Int       @default(5)
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  bookingNumber  String        @unique // e.g. KH-8211-XXXX
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roomId         String
+  room           Room          @relation(fields: [roomId], references: [id])
+  checkIn        DateTime
+  checkOut       DateTime
+  nights         Int
+  roomsCount     Int           @default(1)
+  adults         Int           @default(1)
+  children       Int           @default(0)
+  totalAmount    Int
+  taxes          Int
+  grandTotal     Int
+  status         String        @default("CONFIRMED") // CONFIRMED, CANCELLED, COMPLETED
+  paymentMethod  String        @default("AT_HOTEL")  // AT_HOTEL, ONLINE
+  paymentStatus  String        @default("PENDING")   // PENDING, PAID
+  guestName      String
+  guestPhone     String
+  guestEmail     String
+  specialRequest String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}

@@ -1,0 +1,132 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import { motion } from "motion/react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+
+const galleryItems = [
+  {
+    title: "Grand Facade & Courtyard",
+    category: "Architecture",
+    image: "/gallery-1.jpg",
+  },
+  {
+    title: "Signature Dining Hall",
+    category: "Culinary Experience",
+    image: "/gallery-2.jpg",
+  },
+  {
+    title: "Opulent Reception & Lounge",
+    category: "Hospitality",
+    image: "/gallery-3.jpg",
+  },
+  {
+    title: "Presidential Bedroom Suite",
+    category: "Accommodation",
+    image: "/gallery-4.jpg",
+  },
+  {
+    title: "Sunlit Courtyard Retreat",
+    category: "Serenity",
+    image: "/gallery-5.jpg",
+  },
+  {
+    title: "Evening Terrace & Skyline",
+    category: "Ambiance",
+    image: "/gallery-6.jpg",
+  },
+];
+
+export function GallerySection() {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: "left" | "right") => {
+    if (scrollRef.current) {
+      const { scrollLeft, clientWidth } = scrollRef.current;
+      const scrollAmount = clientWidth * 0.85;
+      scrollRef.current.scrollTo({
+        left: direction === "left" ? scrollLeft - scrollAmount : scrollLeft + scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  return (
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
+      {/* Header with Navigation Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
+        <div>
+          <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
+            Visual Tour
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 mt-1 leading-tight">
+            Kohinoor Experience Gallery
+          </h2>
+          <p className="mt-2 text-sm text-neutral-500 font-light max-w-xl">
+            A glimpse into the serene spaces, lavish suites, and warm ambience awaiting you in Bhabua.
+          </p>
+        </div>
+
+        {/* Scroll Arrows */}
+        <div className="flex items-center gap-2 self-start sm:self-end">
+          <button
+            onClick={() => scroll("left")}
+            className="w-10 h-10 rounded-full border border-neutral-300 hover:border-black flex items-center justify-center text-neutral-800 hover:text-black transition-all active:scale-95 cursor-pointer bg-white"
+            aria-label="Previous images"
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            onClick={() => scroll("right")}
+            className="w-10 h-10 rounded-full border border-neutral-300 hover:border-black flex items-center justify-center text-neutral-800 hover:text-black transition-all active:scale-95 cursor-pointer bg-white"
+            aria-label="Next images"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+
+      {/* Horizontal Carousel (1 Row me 2 Images visible per view) */}
+      <div
+        ref={scrollRef}
+        className="flex gap-5 overflow-x-auto scroll-smooth pb-4 no-scrollbar select-none snap-x snap-mandatory"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+      >
+        {galleryItems.map((item, index) => (
+          <motion.div
+            key={item.title}
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: index * 0.08 }}
+            className="flex-shrink-0 w-[88vw] sm:w-[48.5%] lg:w-[calc(50%-10px)] snap-start group relative h-[300px] sm:h-[400px] lg:h-[460px] rounded-sm overflow-hidden cursor-pointer"
+          >
+            {/* Image */}
+            <Image
+              src={item.image}
+              alt={item.title}
+              fill
+              className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+            />
+
+            {/* Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+
+            {/* Subtle Top Category Tag */}
+            <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-sm bg-black/50 backdrop-blur-md text-[11px] font-medium text-white/90 uppercase tracking-wider">
+              {item.category}
+            </div>
+
+            {/* Bottom Title on Image */}
+            <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 z-10">
+              <h3 className="text-lg sm:text-2xl font-medium text-white leading-tight">
+                {item.title}
+              </h3>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
