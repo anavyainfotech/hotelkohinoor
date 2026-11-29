@@ -19,14 +19,23 @@ export const metadata: Metadata = {
   description:
     "Top rated hotel in Bhabua, Kaimur at Jay Prakash Chowk, Ward No. 4, Chainpur Road – 821101. Luxury AC rooms, near Maa Mundeshwari Temple & waterfalls.",
   keywords: [
+    "Kohinoor Hotel",
+    "Kohinoor Hotel Bhabua",
+    "Hotel Kohinoor",
+    "Hotel Kohinoor Bhabua",
+    "Kohinoor Hotel Kaimur",
     "Hotel in Bhabua",
     "Best Hotel in Bhabua",
     "Hotel near Jay Prakash Chowk Bhabua",
     "Hotel near Maa Mundeshwari Temple",
     "Budget AC Rooms in Bhabua",
     "Hotel in Kaimur Bihar",
+    "Online Room Booking Bhabua",
   ],
   metadataBase: new URL("https://hotelkohinoorbhabua.com"),
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",

@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/destinations",
     "/dining",
     "/suites",
+    "/blog",
   ];
 
   return routes.map((route) => ({
