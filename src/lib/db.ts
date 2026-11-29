@@ -16,16 +16,13 @@ const pool =
   global._pgPool ||
   new Pool({
     connectionString,
-    ssl: process.env.NODE_ENV === "production"
-      ? { rejectUnauthorized: true }
-      : { rejectUnauthorized: false },
+    ssl: { rejectUnauthorized: false },
     max: 10,
     idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
   });
 
-if (process.env.NODE_ENV !== "production") {
-  global._pgPool = pool;
-}
+global._pgPool = pool;
 
 export interface RoomItem {
   id: string;
