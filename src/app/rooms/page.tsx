@@ -11,15 +11,29 @@ import {
   Users,
   Maximize2,
   Wind,
-  Check,
   ShieldCheck,
-  Info,
   CalendarCheck,
   KeyRound,
   Eye,
+  Search,
+  X,
 } from "lucide-react";
 
 export default function RoomsPage() {
+  const [query, setQuery] = React.useState("");
+
+  const filteredRooms = React.useMemo(() => {
+    const q = query.toLowerCase().trim();
+    if (!q) return ROOMS_DATA;
+    return ROOMS_DATA.filter((room) =>
+      room.title.toLowerCase().includes(q) ||
+      room.type.toLowerCase().includes(q) ||
+      room.description.toLowerCase().includes(q) ||
+      room.bed.toLowerCase().includes(q) ||
+      room.amenities.some((a) => a.name.toLowerCase().includes(q))
+    );
+  }, [query]);
+
   return (
     <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
       <Navbar />
@@ -30,20 +44,71 @@ export default function RoomsPage() {
           Hotel Kohinoor • Jay Prakash Chowk, Ward No. 4, Chainpur Road
         </span>
         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Rooms & Event Spaces
+          Rooms &amp; Event Spaces
         </h1>
         <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
-          Clean, peaceful, and fully equipped AC & cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Browse gallery photos, explore amenities with icons, inspect exact room numbers, and book direct.
+          Clean, peaceful, and fully equipped AC &amp; cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Browse gallery photos, explore amenities with icons, inspect exact room numbers, and book direct.
         </p>
+
+        {/* Search Box */}
+        <div className="mt-6">
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
+            />
+            <input
+              type="text"
+              placeholder="Search rooms, beds, amenities…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full pl-9 pr-8 py-2.5 text-sm bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors placeholder:text-neutral-400"
+            />
+            {query && (
+              <button
+                onClick={() => setQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black transition-colors cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* Rooms List Section */}
       <section className="py-4 sm:py-6 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
-        <div className="space-y-4">
-          {ROOMS_DATA.map((room) => (
-            <RoomCard key={room.slug} room={room} />
-          ))}
-        </div>
+        {filteredRooms.length > 0 ? (
+          <div className="space-y-4">
+            {filteredRooms.map((room) => (
+              <RoomCard key={room.slug} room={room} />
+            ))}
+          </div>
+        ) : (
+          <div className="py-20 text-center">
+            <p className="text-neutral-500 text-sm">
+              No rooms found
+              {query ? (
+                <>
+                  {" "}for{" "}
+                  <span className="font-semibold text-neutral-900">
+                    &ldquo;{query}&rdquo;
+                  </span>
+                </>
+              ) : null}
+              .
+            </p>
+            <button
+              onClick={() => {
+                setQuery("");
+              }}
+              className="mt-3 text-xs font-medium underline underline-offset-4 text-neutral-700 hover:text-black transition-colors cursor-pointer"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
       </section>
 
       <Footer />
@@ -150,7 +215,10 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
           {/* Key Features with Icons */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3.5">
             {room.amenities.slice(0, 4).map((item) => (
-              <div key={item.name} className="flex items-center gap-2 text-xs text-neutral-700 bg-neutral-50/70 border border-neutral-100 p-2 rounded-lg">
+              <div
+                key={item.name}
+                className="flex items-center gap-2 text-xs text-neutral-700 bg-neutral-50/70 border border-neutral-100 p-2 rounded-lg"
+              >
                 <span className="text-neutral-800 shrink-0">
                   <AmenityIcon name={item.iconName} className="w-3.5 h-3.5 text-neutral-700" />
                 </span>

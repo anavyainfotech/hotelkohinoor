@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import React from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
@@ -11,6 +12,74 @@ interface PageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+// Bold inline: **text** → <strong>
+function applyInlineBold(text: string): string {
+  return text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-neutral-900 font-semibold">$1</strong>');
+}
+
+// Line-by-line content parser so heading+list in same block renders correctly
+function renderContent(content: string): React.ReactNode[] {
+  const lines = content.split("\n").map((l) => l.trim());
+  const nodes: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    if (!line) { i++; continue; }
+
+    // H3 heading
+    if (line.startsWith("### ")) {
+      const text = line.replace(/^###\s*/, "");
+      nodes.push(
+        <h3 key={i} className="text-xl sm:text-2xl font-semibold text-neutral-900 mt-8 mb-2">
+          {text}
+        </h3>
+      );
+      i++;
+      continue;
+    }
+
+    // List block — collect consecutive list lines
+    if (line.startsWith("- ") || line.startsWith("* ")) {
+      const items: string[] = [];
+      while (i < lines.length && (lines[i].startsWith("- ") || lines[i].startsWith("* "))) {
+        items.push(lines[i].replace(/^[-*]\s*/, ""));
+        i++;
+      }
+      nodes.push(
+        <ul key={`ul-${i}`} className="list-disc pl-6 space-y-2 text-neutral-600 text-sm sm:text-base">
+          {items.map((item, idx) => (
+            <li key={idx} dangerouslySetInnerHTML={{ __html: applyInlineBold(item) }} />
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // Regular paragraph — collect consecutive non-heading, non-list lines
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i] &&
+      !lines[i].startsWith("### ") &&
+      !lines[i].startsWith("- ") &&
+      !lines[i].startsWith("* ")
+    ) {
+      paraLines.push(lines[i]);
+      i++;
+    }
+    if (paraLines.length > 0) {
+      const html = applyInlineBold(paraLines.join(" "));
+      nodes.push(
+        <p key={`p-${i}`} className="text-sm sm:text-base text-neutral-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: html }} />
+      );
+    }
+  }
+
+  return nodes;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -54,7 +123,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
       <Navbar />
 
-      <main className="pt-36 pb-16">
+      <main className="pt-4 sm:pt-6 pb-16">
         {/* Breadcrumb & Navigation */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
           <Link
@@ -105,31 +174,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <p className="text-lg sm:text-xl text-neutral-800 font-normal leading-relaxed border-l-2 border-neutral-900 pl-4 italic bg-[#fcfbf9] py-2">
               {post.excerpt}
             </p>
-            {post.content.split("\n\n").map((para, i) => {
-              const trimmed = para.trim();
-              if (trimmed.startsWith("### ")) {
-                return (
-                  <h3 key={i} className="text-2xl font-medium text-neutral-900 mt-8 mb-3">
-                    {trimmed.replace("### ", "")}
-                  </h3>
-                );
-              }
-              if (trimmed.startsWith("- ")) {
-                const listItems = trimmed.split("\n").map((li) => li.replace(/^[-\*]\s*/, ""));
-                return (
-                  <ul key={i} className="list-disc pl-6 space-y-2 text-neutral-600 text-sm sm:text-base">
-                    {listItems.map((item, idx) => (
-                      <li key={idx} dangerouslySetInnerHTML={{ __html: item.replace(/\*\*(.*?)\*\*/g, '<strong class="text-neutral-900 font-medium">$1</strong>') }} />
-                    ))}
-                  </ul>
-                );
-              }
-              return (
-                <p key={i} className="text-sm sm:text-base text-neutral-600 leading-relaxed">
-                  {trimmed}
-                </p>
-              );
-            })}
+            {renderContent(post.content)}
           </div>
 
           {/* Same CTA Banner as Amenities */}

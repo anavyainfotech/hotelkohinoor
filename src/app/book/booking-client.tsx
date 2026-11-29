@@ -70,7 +70,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   const { data: session } = useSession();
 
   const [rooms, setRooms] = React.useState<RoomItem[]>(initialRooms);
-  const [loadingRooms, setLoadingRooms] = React.useState(initialRooms.length === 0);
+  const [loadingRooms, setLoadingRooms] = React.useState(false);
 
   // Search/Filter state
   const [minDate, setMinDate] = React.useState("");
@@ -80,34 +80,43 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   const [childrenCount, setChildrenCount] = React.useState(0);
   const [roomsCount, setRoomsCount] = React.useState(1);
 
+  // Helper: match a room from list by URL param
+  const matchRoomByParam = React.useCallback((list: RoomItem[], param: string): RoomItem | undefined => {
+    const lowerParam = param.toLowerCase().trim();
+    return list.find(
+      (r) =>
+        r.id.toLowerCase() === lowerParam ||
+        r.slug.toLowerCase() === lowerParam ||
+        r.slug.toLowerCase().includes(lowerParam) ||
+        lowerParam.includes(r.slug.toLowerCase()) ||
+        r.title.toLowerCase().includes(lowerParam)
+    );
+  }, []);
+
   // Selected room category and preferred physical room number
-  const [selectedRoom, setSelectedRoom] = React.useState<RoomItem | null>(() => {
-    if (initialRooms.length === 0) return null;
-    const paramRoom = searchParams.get("room");
-    if (paramRoom) {
-      const lowerParam = paramRoom.toLowerCase().trim();
-      const matched = initialRooms.find(
-        (r) =>
-          r.id.toLowerCase() === lowerParam ||
-          r.title.toLowerCase().includes(lowerParam) ||
-          r.slug.toLowerCase().includes(lowerParam) ||
-          lowerParam.includes(r.title.toLowerCase())
-      );
-      if (matched) return matched;
-    }
-    return initialRooms[0];
-  });
-  const [preferredRoomNumber, setPreferredRoomNumber] = React.useState<string>(() => {
-    const initialSelected = initialRooms[0];
-    if (!initialSelected) return "";
-    const nums = CATEGORY_ROOM_NUMBERS[initialSelected.id] || [];
-    return nums[0] || "";
-  });
+  const [selectedRoom, setSelectedRoom] = React.useState<RoomItem | null>(null);
+  const [preferredRoomNumber, setPreferredRoomNumber] = React.useState<string>("");
+
   const reservationSummaryRef = React.useRef<HTMLDivElement>(null);
   const [reservationSummaryVisible, setReservationSummaryVisible] = React.useState(false);
 
   // Guest details form
   const [submitting, setSubmitting] = React.useState(false);
+
+  // On mount: set initial selectedRoom from initialRooms + URL param
+  React.useEffect(() => {
+    if (initialRooms.length === 0) return;
+    const paramRoom = searchParams.get("room");
+    let matched: RoomItem | undefined;
+    if (paramRoom) {
+      matched = matchRoomByParam(initialRooms, paramRoom);
+    }
+    const toSelect = matched ?? initialRooms[0];
+    setSelectedRoom(toSelect);
+    const nums = CATEGORY_ROOM_NUMBERS[toSelect.id] || [];
+    setPreferredRoomNumber(nums[0] || "");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
 
   React.useEffect(() => {
     const summary = reservationSummaryRef.current;
@@ -121,7 +130,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
     return () => observer.disconnect();
   }, []);
 
-  // Read URL search params
+  // Read URL search params (only on mount / param change)
   React.useEffect(() => {
     const today = startOfToday();
     const todayStr = format(today, "yyyy-MM-dd");
@@ -141,45 +150,52 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
     if (paramRooms) setRoomsCount(Number(paramRooms) || 1);
   }, [searchParams]);
 
-  // Fetch rooms list and auto-select requested category from URL
-  React.useEffect(() => {
-    if (!checkIn || !checkOut) return;
-    if (rooms.length === 0) setLoadingRooms(true);
-    fetch(`/api/rooms?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}`)
-      .then((res) => res.json())
-      .then((data) => {
-        const fetchedRooms: RoomItem[] = data.rooms || [];
-        setRooms(fetchedRooms);
-
-        const paramRoom = searchParams.get("room");
-        if (paramRoom && fetchedRooms.length > 0) {
-          const lowerParam = paramRoom.toLowerCase().trim();
-          const matched = fetchedRooms.find((r) =>
-            r.id.toLowerCase() === lowerParam ||
-            r.title.toLowerCase().includes(lowerParam) ||
-            r.slug.toLowerCase().includes(lowerParam) ||
-            lowerParam.includes(r.title.toLowerCase())
-          );
-          if (matched) {
-            setSelectedRoom(matched);
-            const availableNums = CATEGORY_ROOM_NUMBERS[matched.id] || [];
-            if (availableNums.length > 0) {
-              setPreferredRoomNumber(availableNums[0]);
+  // Fetch rooms ONLY when user manually changes dates (not on initial load if initialRooms exist)
+  const fetchRoomsForDates = React.useCallback(
+    (ci: string, co: string) => {
+      setLoadingRooms(true);
+      fetch(`/api/rooms?checkIn=${encodeURIComponent(ci)}&checkOut=${encodeURIComponent(co)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const fetchedRooms: RoomItem[] = data.rooms || [];
+          setRooms(fetchedRooms);
+          // Keep the currently selected room if it's still available, otherwise auto-select first
+          setSelectedRoom((prev) => {
+            const paramRoom = searchParams.get("room");
+            if (paramRoom) {
+              const matched = matchRoomByParam(fetchedRooms, paramRoom);
+              if (matched) {
+                const nums = CATEGORY_ROOM_NUMBERS[matched.id] || [];
+                setPreferredRoomNumber(nums[0] || "");
+                return matched;
+              }
             }
-          } else {
-            setSelectedRoom(fetchedRooms[0]);
-            const availableNums = CATEGORY_ROOM_NUMBERS[fetchedRooms[0].id] || [];
-            if (availableNums.length > 0) setPreferredRoomNumber(availableNums[0]);
-          }
-        } else if (fetchedRooms.length > 0 && !selectedRoom) {
-          setSelectedRoom(fetchedRooms[0]);
-          const availableNums = CATEGORY_ROOM_NUMBERS[fetchedRooms[0].id] || [];
-          if (availableNums.length > 0) setPreferredRoomNumber(availableNums[0]);
-        }
-      })
-      .catch(() => toast.error("Could not load rooms list"))
-      .finally(() => setLoadingRooms(false));
-  }, [checkIn, checkOut, searchParams]);
+            if (prev) {
+              const stillAvailable = fetchedRooms.find((r) => r.id === prev.id);
+              if (stillAvailable) return stillAvailable;
+            }
+            const first = fetchedRooms[0];
+            if (first) {
+              const nums = CATEGORY_ROOM_NUMBERS[first.id] || [];
+              setPreferredRoomNumber(nums[0] || "");
+              return first;
+            }
+            return null;
+          });
+        })
+        .catch(() => toast.error("Could not load rooms list"))
+        .finally(() => setLoadingRooms(false));
+    },
+    [searchParams, matchRoomByParam]
+  );
+
+  // If no initialRooms (e.g., DB error at SSR), do an initial fetch
+  React.useEffect(() => {
+    if (initialRooms.length === 0 && checkIn && checkOut) {
+      fetchRoomsForDates(checkIn, checkOut);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkIn, checkOut]); // only when dates resolve from empty string
 
   // When room category changes, reset preferred physical room number
   const handleRoomSelect = (room: RoomItem) => {
@@ -311,7 +327,13 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     type="date"
                     min={minDate}
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    onChange={(e) => {
+                      const newCheckIn = e.target.value;
+                      setCheckIn(newCheckIn);
+                      if (newCheckIn && checkOut && newCheckIn < checkOut) {
+                        fetchRoomsForDates(newCheckIn, checkOut);
+                      }
+                    }}
                     className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
                     required
                   />
@@ -325,7 +347,13 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     type="date"
                     min={checkIn || minDate}
                     value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
+                    onChange={(e) => {
+                      const newCheckOut = e.target.value;
+                      setCheckOut(newCheckOut);
+                      if (checkIn && newCheckOut && checkIn < newCheckOut) {
+                        fetchRoomsForDates(checkIn, newCheckOut);
+                      }
+                    }}
                     className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
                     required
                   />
