@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { db } from "@/lib/db";
 import BookingClient from "./booking-client";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Online Room Booking in Bhabua | Hotel Kohinoor",
@@ -11,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BookingPage() {
+  await connection();
   const initialRooms = await db.getRooms();
   return <BookingClient initialRooms={initialRooms} />;
 }
