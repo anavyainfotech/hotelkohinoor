@@ -103,18 +103,42 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   // Guest details form
   const [submitting, setSubmitting] = React.useState(false);
 
-  // On mount: set initial selectedRoom from initialRooms + URL param
+  // On mount: set initial selectedRoom from initialRooms + URL param, or fallback to /api/rooms
   React.useEffect(() => {
-    if (initialRooms.length === 0) return;
-    const paramRoom = searchParams.get("room");
-    let matched: RoomItem | undefined;
-    if (paramRoom) {
-      matched = matchRoomByParam(initialRooms, paramRoom);
+    const selectFromList = (list: RoomItem[]) => {
+      if (list.length === 0) return;
+      const paramRoom = searchParams.get("room");
+      let matched: RoomItem | undefined;
+      if (paramRoom) {
+        matched = matchRoomByParam(list, paramRoom);
+      }
+      const toSelect = matched ?? list[0];
+      setSelectedRoom(toSelect);
+      const nums = CATEGORY_ROOM_NUMBERS[toSelect.id] || [];
+      setPreferredRoomNumber(nums[0] || "");
+    };
+
+    if (initialRooms.length > 0) {
+      selectFromList(initialRooms);
+      return;
     }
-    const toSelect = matched ?? initialRooms[0];
-    setSelectedRoom(toSelect);
-    const nums = CATEGORY_ROOM_NUMBERS[toSelect.id] || [];
-    setPreferredRoomNumber(nums[0] || "");
+
+    setLoadingRooms(true);
+    fetch("/api/rooms")
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed to fetch rooms"))))
+      .then((data) => {
+        const fetched: RoomItem[] = Array.isArray(data?.rooms) ? data.rooms : [];
+        if (fetched.length > 0) {
+          setRooms(fetched);
+          selectFromList(fetched);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load rooms:", err);
+      })
+      .finally(() => {
+        setLoadingRooms(false);
+      });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Run only once on mount
 
