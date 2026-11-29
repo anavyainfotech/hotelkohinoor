@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import BookingClient from "./booking-client";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Online Room Booking in Bhabua | Hotel Kohinoor",
   description:
