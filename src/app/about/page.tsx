@@ -6,9 +6,9 @@ import Link from "next/link";
 import { ShieldCheck, HeartHandshake, MapPin, Award, Users, Star } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Hotel Kohinoor Bhabua | Jay Prakash Chowk",
+  title: "About Hotel Kohinoor in Bhabua | Kaimur",
   description:
-    "Discover Hotel Kohinoor at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Traditional Bihari hospitality, modern AC rooms, 24/7 service & pilgrim guidance.",
+    "Learn about Hotel Kohinoor in Bhabua, Kaimur. Find our location, room comforts, dining and guest services near Maa Mundeshwari Temple.",
 };
 
 export default function AboutPage() {

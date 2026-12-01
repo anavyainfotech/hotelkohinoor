@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://hotelkohinoorbhabua.com";
+  const baseUrl = "https://kohinoorhotel.in";
   const routes = [
     "",
     "/about",
@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/book",
     "/contact",
     "/destinations",
+    "/destinations/shergarh-fort",
     "/dining",
     "/suites",
     "/blog",

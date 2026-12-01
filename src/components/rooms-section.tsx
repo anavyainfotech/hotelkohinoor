@@ -10,10 +10,9 @@ const rooms = [
   {
     id: "room-super-deluxe-ac",
     title: "Super Deluxe AC Room",
-    type: "Room #112",
-    originalPrice: "₹2,599",
-    price: "₹1,999",
-    discount: "23% OFF",
+    type: "Premium AC",
+    price: "₹2,499",
+    priceNote: "5% GST extra",
     period: "/ night",
     image: "/luxury-room.jpg",
     guests: "2-3 Guests",
@@ -22,70 +21,64 @@ const rooms = [
   {
     id: "room-deluxe-double-ac",
     title: "Deluxe Double AC (Geyser)",
-    type: "Rooms 101, 109, 110, 111",
-    originalPrice: "₹1,999",
-    price: "₹1,499",
-    discount: "25% OFF",
+    type: "Popular AC",
+    price: "₹1,799",
+    priceNote: "5% GST extra",
     period: "/ night",
     image: "/room-super-deluxe.jpg",
-    guests: "2 Guests",
+    guests: "2-3 Guests",
     size: "260 sq ft",
   },
   {
     id: "room-standard-double-ac",
     title: "Standard Double Bed AC",
-    type: "Rooms 113, 114, 204, 208",
-    originalPrice: "₹1,599",
-    price: "₹1,199",
-    discount: "25% OFF",
+    type: "Double AC",
+    price: "₹1,499",
+    priceNote: "5% GST extra",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "2 Guests",
+    guests: "2-3 Guests",
     size: "220 sq ft",
   },
   {
     id: "room-standard-single-ac",
     title: "Standard Single Bed AC",
-    type: "Rooms 103, 115, 207",
-    originalPrice: "₹1,199",
-    price: "₹899",
-    discount: "25% OFF",
+    type: "Single AC",
+    price: "₹1,199",
+    priceNote: "5% GST extra",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "1 Guest",
+    guests: "2-3 Guests",
     size: "160 sq ft",
   },
   {
     id: "room-double-bed-non-ac",
     title: "Double Bed Non-AC (Cooler)",
-    type: "Rooms 102, 104, 108, 205, 210",
-    originalPrice: "₹1,099",
-    price: "₹799",
-    discount: "27% OFF",
+    type: "Budget Double",
+    price: "₹999",
+    priceNote: "No GST",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "2 Guests",
+    guests: "2-3 Guests",
     size: "200 sq ft",
   },
   {
     id: "room-single-bed-non-ac",
     title: "Single Bed Non-AC (Cooler)",
-    type: "Rooms 105-107, 203, 209",
-    originalPrice: "₹699",
-    price: "₹499",
-    discount: "28% OFF",
+    type: "Economy Single",
+    price: "₹599",
+    priceNote: "No GST",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "1 Guest",
+    guests: "2-3 Guests",
     size: "140 sq ft",
   },
   {
     id: "room-group-hall-room",
-    title: "Group Hall + Room (20 Person)",
-    type: "Units 201 & 202 (2nd Floor)",
-    originalPrice: "₹4,999",
+    title: "Meeting Hall (20 Person)",
+    type: "Meeting Space",
     price: "₹3,499",
-    discount: "30% OFF",
+    priceNote: "Contact for pricing",
     period: "/ night",
     image: "/room-executive-suite.jpg",
     guests: "15-20 Guests",
@@ -95,9 +88,8 @@ const rooms = [
     id: "room-banquet-marriage-hall",
     title: "Banquet & Marriage Hall",
     type: "Upper Floor Event Venue",
-    originalPrice: "₹21,000",
     price: "₹15,000",
-    discount: "28% OFF",
+    priceNote: "Contact for pricing",
     period: "/ event",
     image: "/hero-hotel.jpg",
     guests: "50-250 Guests",
@@ -171,10 +163,9 @@ export function RoomsSection() {
                     </h3>
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-xs text-neutral-400 line-through font-light">{room.originalPrice}</span>
                     <span className="text-base font-semibold text-neutral-900">{room.price}</span>
                     <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                      {room.discount}
+                      {room.priceNote}
                     </span>
                     <span className="text-xs text-neutral-400 font-light ml-0.5">{room.period}</span>
                   </div>
@@ -201,12 +192,21 @@ export function RoomsSection() {
 
               {/* Minimal Clean Action Button */}
               <div className="p-4 sm:p-5 pt-0">
-                <Link
-                  href={`/book?room=${encodeURIComponent(room.id)}`}
-                  className="w-full block py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-98 text-center cursor-pointer"
-                >
-                  Book Room
-                </Link>
+                {room.id === "room-group-hall-room" ? (
+                  <a
+                    href="tel:06189223608"
+                    className="w-full block py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-98 text-center cursor-pointer"
+                  >
+                    Contact for Availability
+                  </a>
+                ) : (
+                  <Link
+                    href={`/book?room=${encodeURIComponent(room.id)}`}
+                    className="w-full block py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-98 text-center cursor-pointer"
+                  >
+                    Book Room
+                  </Link>
+                )}
               </div>
             </motion.div>
           ))}

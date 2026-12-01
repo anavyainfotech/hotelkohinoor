@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import MyBookingsClient from "./my-bookings-client";
 
 export const metadata: Metadata = {
-  title: "My Bookings & Reservations | Hotel Kohinoor Bhabua",
+  title: "My Hotel Bookings | Hotel Kohinoor",
   description:
-    "View your stay reservations, print booking vouchers and check live confirmation status at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.",
+    "View your Hotel Kohinoor reservations, booking vouchers and confirmation details for your stay in Bhabua.",
 };
 
 export default function MyBookingsPage() {

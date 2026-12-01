@@ -5,10 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Building, CheckCircle2, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Building, ArrowLeft, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/navbar";
 import { Skeleton } from "@/components/skeleton";
+import { UpiPaymentQr } from "@/components/upi-payment-qr";
+import { calculateRoomPrice } from "@/lib/room-pricing";
 
 type PendingBooking = {
   roomId: string;
@@ -21,7 +23,12 @@ type PendingBooking = {
   roomsCount: number;
   adults: number;
   children: number;
-  preferredRoomNumber?: string;
+};
+
+type ConfirmedBooking = {
+  bookingNumber: string;
+  grandTotal: number;
+  paymentMethod: "AT_HOTEL" | "UPI";
 };
 
 export default function PaymentClient() {
@@ -33,6 +40,9 @@ export default function PaymentClient() {
   const [guestPhone, setGuestPhone] = React.useState("");
   const [guestEmail, setGuestEmail] = React.useState("");
   const [specialRequest, setSpecialRequest] = React.useState("");
+  const [paymentMethod, setPaymentMethod] = React.useState<"AT_HOTEL" | "UPI">("AT_HOTEL");
+  const [confirmedBooking, setConfirmedBooking] = React.useState<ConfirmedBooking | null>(null);
+  const [upiModalOpen, setUpiModalOpen] = React.useState(false);
   const idempotencyKey = React.useRef("");
 
   React.useEffect(() => {
@@ -56,10 +66,41 @@ export default function PaymentClient() {
   React.useEffect(() => {
     if (!session?.user) return;
     if (session.user.name) setGuestName(session.user.name);
-    if (session.user.email) setGuestEmail(session.user.email);
     const phone = (session.user as any).phone;
     if (phone) setGuestPhone(phone);
   }, [session]);
+
+  React.useEffect(() => {
+    if (!upiModalOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setUpiModalOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [upiModalOpen]);
+
+  if (confirmedBooking?.paymentMethod === "AT_HOTEL") {
+    return (
+      <div className="min-h-screen bg-white text-neutral-900 font-poppins">
+        <Navbar logoOnlyOnDesktop />
+        <main className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
+          <section className="rounded-2xl border border-neutral-200 p-5 text-center sm:p-8">
+            <h1 className="text-xl font-semibold sm:text-2xl">Payment at hotel</h1>
+            <p className="mt-2 text-sm text-neutral-600">
+              Payment can be made at the hotel on arrival.
+            </p>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   if (!pendingBooking) {
     return (
@@ -78,9 +119,14 @@ export default function PaymentClient() {
     );
   }
 
-  const roomTotal = pendingBooking.roomPrice * pendingBooking.nights * pendingBooking.roomsCount;
-  const taxes = Math.round(roomTotal * 0.12);
-  const grandTotal = roomTotal + taxes;
+  const pricing = calculateRoomPrice(
+    pendingBooking.roomId,
+    pendingBooking.roomPrice,
+    pendingBooking.nights,
+    pendingBooking.roomsCount,
+    pendingBooking.adults + pendingBooking.children
+  );
+  const { roomTotal, additionalGuestTotal, taxes, grandTotal } = pricing;
 
   const confirmBooking = async () => {
     if (!session?.user) {
@@ -102,9 +148,6 @@ export default function PaymentClient() {
 
     setSubmitting(true);
     try {
-      const fullSpecialRequest = pendingBooking.preferredRoomNumber
-        ? `[Preferred: ${pendingBooking.preferredRoomNumber}] ${specialRequest || ""}`.trim()
-        : specialRequest || undefined;
       const response = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -113,8 +156,8 @@ export default function PaymentClient() {
           guestName: guestName.trim(),
           guestPhone,
           guestEmail: guestEmail.trim(),
-          specialRequest: fullSpecialRequest,
-          paymentMethod: "AT_HOTEL",
+          specialRequest: specialRequest || undefined,
+          paymentMethod,
           idempotencyKey: idempotencyKey.current,
         }),
       });
@@ -126,8 +169,8 @@ export default function PaymentClient() {
       }
 
       sessionStorage.removeItem("kohinoor_pending_booking");
-      toast.success(`Booking Confirmed! Reference: ${data.booking.bookingNumber}`);
-      router.push("/my-bookings");
+      setConfirmedBooking(data.booking);
+      setUpiModalOpen(paymentMethod === "UPI");
     } catch {
       toast.error("Network error. Please try again.");
     } finally {
@@ -180,13 +223,13 @@ export default function PaymentClient() {
               </div>
             </div>
             <div className="mb-5">
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Email Address *</label>
+              <label className="block text-xs font-medium text-neutral-700 mb-1">Guest Email Address *</label>
               <input
                 type="email"
                 required
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
-                placeholder="For booking confirmation"
+                placeholder="Enter your email address"
                 className="w-full text-sm py-2.5 px-3 bg-neutral-50 border border-neutral-200 rounded-xl"
               />
             </div>
@@ -202,21 +245,32 @@ export default function PaymentClient() {
             </div>
 
             <h2 className="text-sm font-semibold uppercase tracking-wider mb-4">Payment Method</h2>
-            <div className="p-4 rounded-xl border-2 border-black bg-neutral-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Building size={20} />
-                <div>
-                  <div className="text-sm font-semibold">Pay at Hotel</div>
-                  <div className="text-xs text-neutral-300">Pay by Cash / UPI on arrival</div>
-                </div>
-              </div>
-              <CheckCircle2 size={18} className="text-emerald-400" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={`p-4 rounded-xl border-2 cursor-pointer flex items-center justify-between gap-3 ${paymentMethod === "AT_HOTEL" ? "border-black bg-neutral-900 text-white" : "border-neutral-200 text-neutral-700"}`}>
+                <span className="flex items-center gap-3">
+                  <Building size={20} />
+                  <span>
+                    <span className="block text-sm font-semibold">Pay at Hotel</span>
+                    <span className={`block text-xs ${paymentMethod === "AT_HOTEL" ? "text-neutral-300" : "text-neutral-500"}`}>Cash / UPI on arrival</span>
+                  </span>
+                </span>
+                <input type="radio" name="paymentMethod" value="AT_HOTEL" checked={paymentMethod === "AT_HOTEL"} onChange={() => setPaymentMethod("AT_HOTEL")} disabled={Boolean(confirmedBooking)} />
+              </label>
+              <label className={`p-4 rounded-xl border-2 cursor-pointer flex items-center justify-between gap-3 ${paymentMethod === "UPI" ? "border-black bg-neutral-900 text-white" : "border-neutral-200 text-neutral-700"}`}>
+                <span>
+                  <span className="block text-sm font-semibold">Pay now by UPI</span>
+                  <span className={`block text-xs ${paymentMethod === "UPI" ? "text-neutral-300" : "text-neutral-500"}`}>Scan a booking-specific QR</span>
+                </span>
+                <input type="radio" name="paymentMethod" value="UPI" checked={paymentMethod === "UPI"} onChange={() => setPaymentMethod("UPI")} disabled={Boolean(confirmedBooking)} />
+              </label>
             </div>
 
             <div className="mt-5 p-4 rounded-xl bg-neutral-50 border border-neutral-200 flex gap-3">
               <ShieldCheck size={18} className="shrink-0 text-emerald-700" />
               <p className="text-xs text-neutral-600 leading-relaxed">
-                No online payment is collected on this website. Your room is confirmed only after final confirmation on this step.
+                {paymentMethod === "UPI"
+                  ? "UPI payments are not verified automatically. Your booking stays payment-pending until hotel staff confirms receipt."
+                  : "No online payment is collected with this option. Your room is confirmed after you submit this step."}
               </p>
             </div>
           </section>
@@ -243,24 +297,56 @@ export default function PaymentClient() {
                 </span>
               </div>
               <div className="flex justify-between pt-2"><span>Room fare</span><span>₹{roomTotal}</span></div>
-              <div className="flex justify-between"><span>Taxes & GST</span><span>₹{taxes}</span></div>
+              {additionalGuestTotal > 0 && (
+                <div className="flex justify-between"><span>Extra guest</span><span>₹{additionalGuestTotal}</span></div>
+              )}
+              <div className="flex justify-between"><span>{taxes > 0 ? "GST (5%)" : "GST"}</span><span>₹{taxes}</span></div>
               <div className="flex justify-between pt-3 border-t border-neutral-200 text-sm font-bold">
-                <span>Total Payable at Hotel</span>
+                <span>{paymentMethod === "UPI" ? "Total Payable by UPI" : "Total Payable at Hotel"}</span>
                 <span className="text-lg">₹{grandTotal}</span>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={confirmBooking}
+              onClick={confirmedBooking ? () => setUpiModalOpen(true) : confirmBooking}
               disabled={submitting}
               className="mt-5 w-full py-3 rounded-xl bg-black text-white text-xs font-semibold uppercase tracking-wider disabled:opacity-50"
             >
-              {submitting ? "Confirming Booking..." : "Confirm Booking"}
+              {submitting ? "Confirming Booking..." : confirmedBooking ? "Open payment QR" : "Confirm Booking"}
             </button>
           </aside>
         </div>
       </main>
+      {confirmedBooking?.paymentMethod === "UPI" && upiModalOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="upi-payment-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setUpiModalOpen(false);
+          }}
+        >
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="upi-payment-title" className="text-base font-semibold sm:text-lg">Scan to pay by UPI</h2>
+              <button
+                type="button"
+                onClick={() => setUpiModalOpen(false)}
+                className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                aria-label="Close payment QR"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <UpiPaymentQr
+              amount={confirmedBooking.grandTotal}
+              bookingNumber={confirmedBooking.bookingNumber}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

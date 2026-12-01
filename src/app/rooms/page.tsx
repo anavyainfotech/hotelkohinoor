@@ -7,13 +7,12 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ROOMS_DATA, DetailedRoomData } from "@/data/rooms-data";
 import { AmenityIcon } from "@/components/amenity-icon";
+import { isContactOnlyRoom } from "@/lib/room-pricing";
 import {
   Users,
   Maximize2,
   Wind,
-  ShieldCheck,
   CalendarCheck,
-  KeyRound,
   Eye,
   Search,
   X,
@@ -47,7 +46,7 @@ export default function RoomsPage() {
           Rooms &amp; Event Spaces
         </h1>
         <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
-          Clean, peaceful, and fully equipped AC &amp; cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Browse gallery photos, explore amenities with icons, inspect exact room numbers, and book direct.
+          Clean, peaceful, and fully equipped AC &amp; cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Browse gallery photos, explore amenities, and book direct.
         </p>
 
         {/* Search Box */}
@@ -122,9 +121,9 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
   return (
     <div className="rounded-2xl border border-neutral-200/80 bg-white transition-all overflow-hidden flex flex-col lg:flex-row hover:border-neutral-300">
       {/* Left: Main Image + Right-side Vertical Thumbnails */}
-      <div className="flex flex-row w-full lg:w-[480px] shrink-0 h-64 sm:h-72 lg:h-auto bg-white p-2.5 sm:p-3 gap-2">
+      <div className="flex flex-row w-full lg:w-[480px] shrink-0 h-64 sm:h-72 lg:h-auto bg-neutral-100">
         {/* Main Display Image */}
-        <div className="relative flex-1 h-full rounded-xl overflow-hidden bg-neutral-100 group">
+        <div className="relative flex-1 h-full overflow-hidden bg-neutral-100 group">
           <Image
             src={room.images[activeImageIndex] || room.images[0]}
             alt={room.title}
@@ -142,16 +141,16 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
         </div>
 
         {/* Vertical Thumbnails on Right of Main Image */}
-        <div className="flex flex-col gap-1.5 w-16 sm:w-20 shrink-0 h-full justify-between">
+        <div className="flex flex-col w-16 sm:w-20 shrink-0 h-full justify-between">
           {room.images.slice(0, 3).map((img, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setActiveImageIndex(idx)}
-              className={`relative flex-1 w-full rounded-lg overflow-hidden border transition-all cursor-pointer ${
+              className={`relative flex-1 w-full overflow-hidden border-l border-white/50 transition-all cursor-pointer ${
                 activeImageIndex === idx
-                  ? "border-black scale-[0.98] ring-1 ring-black"
-                  : "border-neutral-200 opacity-70 hover:opacity-100 hover:border-neutral-400"
+                  ? "opacity-100"
+                  : "opacity-70 hover:opacity-100"
               }`}
             >
               <Image
@@ -165,7 +164,7 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
         </div>
       </div>
 
-      {/* Middle: Details, Specs, Physical Rooms & Amenities with Icons */}
+      {/* Middle: Details, Specs & Amenities */}
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between bg-white border-t lg:border-t-0 lg:border-l lg:border-r border-neutral-100">
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -196,41 +195,19 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
             </span>
           </div>
 
-          {/* Real Physical Rooms in this Category */}
-          <div className="mt-3 flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-semibold uppercase text-neutral-400 flex items-center gap-1 mr-1">
-              <KeyRound size={12} />
-              Rooms:
-            </span>
-            {room.physicalRooms.map((num) => (
+          {/* Feature icons only; full labels are shown on the room detail page. */}
+          <div className="flex flex-wrap gap-2 mt-3.5" aria-label="Room features">
+            {room.amenities.slice(0, 6).map((item) => (
               <span
-                key={num}
-                className="text-[11px] font-medium bg-neutral-50 text-neutral-800 px-2.5 py-0.5 rounded-md border border-neutral-200"
+                key={item.name}
+                role="img"
+                aria-label={item.name}
+                className="inline-flex items-center justify-center w-9 h-9 text-neutral-700 bg-neutral-50/70 border border-neutral-100 rounded-lg"
               >
-                {num}
+                <AmenityIcon name={item.iconName} className="w-4 h-4 text-neutral-700" />
               </span>
             ))}
           </div>
-
-          {/* Key Features with Icons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3.5">
-            {room.amenities.slice(0, 4).map((item) => (
-              <div
-                key={item.name}
-                className="flex items-center gap-2 text-xs text-neutral-700 bg-neutral-50/70 border border-neutral-100 p-2 rounded-lg"
-              >
-                <span className="text-neutral-800 shrink-0">
-                  <AmenityIcon name={item.iconName} className="w-3.5 h-3.5 text-neutral-700" />
-                </span>
-                <span className="truncate">{item.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4 pt-2.5 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
-          <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
-          <span>24/7 Heavy Generator Backup • Clean Attached Washroom • Gated Parking</span>
         </div>
       </div>
 
@@ -241,34 +218,36 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
             <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-medium">
               Tariff
             </span>
-            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-              {room.discount}
-            </span>
           </div>
 
-          <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-            <span className="text-xs sm:text-sm text-neutral-400 line-through">
-              ₹{room.originalPrice}
-            </span>
-            <span className="text-2xl sm:text-3xl font-bold text-neutral-900 font-poppins">
-              ₹{room.price}
-            </span>
-            <span className="text-xs text-neutral-500 font-light">{room.period}</span>
-          </div>
-          <span className="text-[11px] text-neutral-400 block mt-1">
-            Exclusive of GST • Pay at Hotel
-          </span>
+          {isContactOnlyRoom(room.slug) ? (
+            <p className="mt-1 text-sm font-medium text-neutral-800">Contact for pricing</p>
+          ) : (
+            <>
+              <div className="mt-1 flex items-baseline gap-2 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-bold text-neutral-900 font-poppins">
+                  ₹{room.price}
+                </span>
+                <span className="text-xs text-neutral-500 font-light">{room.period}</span>
+              </div>
+              <span className="text-[11px] text-neutral-400 block mt-1">
+                {Number(room.price.replace(/,/g, "")) > 1000
+                  ? "5% GST extra • ₹250 per extra guest (max 3) • Pay at Hotel"
+                  : "No GST • ₹250 per extra guest (max 3) • Pay at Hotel"}
+              </span>
+            </>
+          )}
         </div>
 
         <div className="mt-6 flex flex-col gap-2">
           {/* Primary Action: Book Now */}
-          {room.slug === "rooftop-banquet-marriage-hall" ? (
+          {isContactOnlyRoom(room.slug) ? (
             <a
               href="tel:06189223608"
               className="w-full py-2.5 px-4 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <CalendarCheck size={14} />
-              <span>Call for Event Booking</span>
+              <span>Call to Enquire</span>
             </a>
           ) : (
             <Link

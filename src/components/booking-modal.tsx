@@ -6,6 +6,8 @@ import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, CheckCircle2, Calendar, Users, MapPin, BedDouble, Phone, Mail, User, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
+import { calculateRoomPrice } from "@/lib/room-pricing";
+import { UpiPaymentQr } from "@/components/upi-payment-qr";
 
 export interface BookingData {
   roomType: string;
@@ -22,10 +24,12 @@ interface BookingModalProps {
 }
 
 const roomPricing: Record<string, { id: string; price: number; name: string }> = {
-  "deluxe-ac": { id: "room-deluxe-ac", price: 1499, name: "Deluxe AC Room" },
-  "super-deluxe": { id: "room-super-deluxe", price: 1999, name: "Super Deluxe Room" },
-  "family-suite": { id: "room-family-suite", price: 2799, name: "Kohinoor Family Suite" },
-  "standard-ac": { id: "room-standard-ac", price: 1199, name: "Standard AC Room" },
+  "Deluxe Double AC Room": { id: "room-deluxe-double-ac", price: 1799, name: "Deluxe Double AC Room" },
+  "Super Deluxe AC Room": { id: "room-super-deluxe-ac", price: 2499, name: "Super Deluxe AC Room" },
+  "Standard Double Bed AC": { id: "room-standard-double-ac", price: 1499, name: "Standard Double Bed AC" },
+  "Standard Single Bed AC": { id: "room-standard-single-ac", price: 1199, name: "Standard Single Bed AC" },
+  "Double Bed Non-AC (Cooler)": { id: "room-double-bed-non-ac", price: 999, name: "Double Bed Non-AC" },
+  "Single Bed Non-AC (Cooler)": { id: "room-single-bed-non-ac", price: 599, name: "Single Bed Non-AC" },
 };
 
 export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps) {
@@ -37,15 +41,17 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
   const [guestPhone, setGuestPhone] = React.useState("");
   const [guestEmail, setGuestEmail] = React.useState("");
   const [specialRequest, setSpecialRequest] = React.useState("");
-  const [paymentMethod] = React.useState<"AT_HOTEL">("AT_HOTEL");
+  const [paymentMethod, setPaymentMethod] = React.useState<"AT_HOTEL" | "UPI">("AT_HOTEL");
   const [confirmedBookingNumber, setConfirmedBookingNumber] = React.useState<string>("");
+  const [confirmedGrandTotal, setConfirmedGrandTotal] = React.useState<number>(0);
+  const [assignedRoomNumbers, setAssignedRoomNumbers] = React.useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [upiModalOpen, setUpiModalOpen] = React.useState(false);
 
   // Pre-fill user data if logged in
   React.useEffect(() => {
     if (session?.user) {
       if (session.user.name) setGuestName(session.user.name);
-      if (session.user.email) setGuestEmail(session.user.email);
       const phone = (session.user as any).phone;
       if (phone) {
         setGuestPhone(phone);
@@ -75,10 +81,17 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
     return diff > 0 ? diff : 1;
   }, [bookingData.checkIn, bookingData.checkOut]);
 
-  const selectedRoom = roomPricing[bookingData.roomType] || roomPricing["deluxe-ac"];
-  const roomTotal = selectedRoom.price * nights * (bookingData.roomsCount || 1);
-  const taxes = Math.round(roomTotal * 0.12);
-  const grandTotal = roomTotal + taxes;
+  const selectedRoom = roomPricing[bookingData.roomType] || roomPricing["Deluxe Double AC Room"];
+  const adults = Number(bookingData.guests.match(/(\d+)\s+Adult/i)?.[1] ?? 2);
+  const children = Number(bookingData.guests.match(/(\d+)\s+Child/i)?.[1] ?? 0);
+  const pricing = calculateRoomPrice(
+    selectedRoom.id,
+    selectedRoom.price,
+    nights,
+    bookingData.roomsCount || 1,
+    adults + children
+  );
+  const { roomTotal, additionalGuestTotal, taxes, grandTotal } = pricing;
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,10 +105,13 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
       toast.error("Please enter a valid 10-digit mobile number");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const emailToUse = guestEmail || `${guestPhone}@kohinoorhotel.com`;
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -105,13 +121,14 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
           checkOut: bookingData.checkOut,
           nights,
           roomsCount: bookingData.roomsCount || 1,
-          adults: 2,
-          children: 0,
+          adults,
+          children,
           guestName: guestName || "Valued Guest",
           guestPhone,
-          guestEmail: emailToUse,
+          guestEmail: guestEmail.trim(),
           specialRequest,
           paymentMethod,
+          idempotencyKey: globalThis.crypto.randomUUID(),
         }),
       });
 
@@ -123,8 +140,10 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
       }
 
       setConfirmedBookingNumber(data.booking?.bookingNumber || "CONFIRMED");
+      setConfirmedGrandTotal(data.booking?.grandTotal);
+      setAssignedRoomNumbers(data.booking?.assignedRoomNumbers ?? []);
       setStep("success");
-      toast.success("Reservation confirmed in database!");
+      setUpiModalOpen(paymentMethod === "UPI");
     } catch {
       toast.error("Network error while creating booking");
     } finally {
@@ -174,7 +193,9 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <div>
                 <h3 className="text-base sm:text-lg font-medium text-neutral-900 leading-tight">
-                  {step === "success" ? "Booking Confirmed!" : "Room Available"}
+                  {step === "success"
+                    ? paymentMethod === "UPI" ? "UPI Payment" : "Booking Details"
+                    : "Room Available"}
                 </h3>
                 <span className="text-[11px] text-neutral-500 font-light block">
                   Hotel Kohinoor • Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101
@@ -232,9 +253,15 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
                     <span className="font-medium text-neutral-900">₹{roomTotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-neutral-600 text-xs">
-                    <span>GST & Hotel Taxes (12%)</span>
+                    <span>{taxes > 0 ? "GST (5%)" : "GST"}</span>
                     <span>₹{taxes.toLocaleString()}</span>
                   </div>
+                  {additionalGuestTotal > 0 && (
+                    <div className="flex justify-between text-neutral-600 text-xs">
+                      <span>Extra guest</span>
+                      <span>₹{additionalGuestTotal.toLocaleString()}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm sm:text-base font-semibold text-neutral-900 pt-2 border-t border-neutral-100">
                     <span>Total Payable</span>
                     <span className="text-base sm:text-lg text-neutral-900">₹{grandTotal.toLocaleString()}</span>
@@ -307,15 +334,16 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
 
                   <div>
                     <label className="block text-xs font-medium text-neutral-700 uppercase tracking-wider mb-1">
-                      Email Address (Optional)
+                      Email Address *
                     </label>
                     <div className="relative">
                       <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
                       <input
                         type="email"
+                        required
                         value={guestEmail}
                         onChange={(e) => setGuestEmail(e.target.value)}
-                        placeholder="name@example.com"
+                        placeholder="Enter your email address"
                         className="w-full pl-10 pr-4 py-2.5 rounded-xl sm:rounded-sm border border-neutral-200 text-sm focus:outline-none focus:border-black"
                       />
                     </div>
@@ -335,9 +363,19 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
                           : "border-neutral-200 text-neutral-600"
                       }`}
                     >
-                      <input type="radio" checked={paymentMethod === "AT_HOTEL"} readOnly />
+                      <input type="radio" name="paymentMethod" checked={paymentMethod === "AT_HOTEL"} onChange={() => setPaymentMethod("AT_HOTEL")} />
                       <span>Pay at Hotel Desk (Cash / UPI)</span>
                     </div>
+                    <label
+                      className={`p-3 rounded-xl sm:rounded-sm border cursor-pointer flex items-center gap-2.5 text-xs ${
+                        paymentMethod === "UPI"
+                          ? "border-black bg-neutral-50 font-medium"
+                          : "border-neutral-200 text-neutral-600"
+                      }`}
+                    >
+                      <input type="radio" name="paymentMethod" checked={paymentMethod === "UPI"} onChange={() => setPaymentMethod("UPI")} />
+                      <span>Pay now by UPI (QR)</span>
+                    </label>
                   </div>
                 </div>
 
@@ -367,20 +405,34 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
 
             {step === "success" && (
               <div className="py-4 text-center">
-                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-3">
-                  <CheckCircle2 size={32} />
-                </div>
-                <h3 className="text-xl sm:text-2xl font-medium text-neutral-900">Room Reserved!</h3>
+                {paymentMethod !== "UPI" && (
+                  <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-3">
+                    <CheckCircle2 size={32} />
+                  </div>
+                )}
+                <h3 className="text-xl sm:text-2xl font-medium text-neutral-900">
+                  {paymentMethod === "UPI" ? "Complete your UPI payment" : "Booking details received"}
+                </h3>
                 <p className="mt-1.5 text-xs sm:text-sm text-neutral-600 font-light max-w-sm mx-auto">
-                  Thank you, <strong>{guestName || "Guest"}</strong>. Your booking has been saved in the live database.
+                  {paymentMethod === "UPI"
+                    ? "Scan the payment QR to continue. Payment will be verified by the hotel."
+                    : <>Thank you, <strong>{guestName || "Guest"}</strong>. Pay at the hotel on arrival.</>}
                 </p>
 
                 {/* Booking Voucher Summary */}
                 <div className="my-5 p-4 rounded-xl sm:rounded-sm bg-white border border-neutral-200 max-w-md mx-auto text-left text-xs space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">Booking ID:</span>
+                    <span className="text-neutral-400">{paymentMethod === "UPI" ? "Payment Reference:" : "Booking Reference:"}</span>
                     <span className="font-semibold text-neutral-900">{confirmedBookingNumber}</span>
                   </div>
+                  {paymentMethod !== "UPI" && assignedRoomNumbers.length > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-neutral-400">Assigned Room:</span>
+                      <span className="font-semibold text-emerald-800">
+                        {assignedRoomNumbers.map((roomNumber) => `Room ${roomNumber}`).join(", ")}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-neutral-400">Guest Phone:</span>
                     <span className="font-medium text-neutral-900">{guestPhone}</span>
@@ -397,11 +449,16 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
                     <span className="text-neutral-400">Total:</span>
                     <span className="font-bold text-neutral-900">₹{grandTotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-neutral-400">Status:</span>
-                    <span className="text-emerald-700 font-medium">Confirmed (Pay at hotel)</span>
-                  </div>
                 </div>
+                {paymentMethod === "UPI" && (
+                  <button
+                    type="button"
+                    onClick={() => setUpiModalOpen(true)}
+                    className="mb-5 rounded-full bg-black px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white hover:bg-neutral-800"
+                  >
+                    Open payment QR
+                  </button>
+                )}
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
                   <button
@@ -422,6 +479,33 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
             )}
           </div>
         </motion.div>
+        {upiModalOpen && paymentMethod === "UPI" && (
+          <div
+            className="absolute inset-0 z-[60] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-upi-payment-title"
+            onClick={() => setUpiModalOpen(false)}
+          >
+            <div
+              className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="modal-upi-payment-title" className="text-base font-semibold sm:text-lg">Scan to pay by UPI</h2>
+                <button
+                  type="button"
+                  onClick={() => setUpiModalOpen(false)}
+                  className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                  aria-label="Close payment QR"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <UpiPaymentQr amount={confirmedGrandTotal} bookingNumber={confirmedBookingNumber} />
+            </div>
+          </div>
+        )}
       </div>
     </AnimatePresence>
   );

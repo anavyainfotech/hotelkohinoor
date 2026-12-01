@@ -1,3 +1,5 @@
+import { calculateRoomPrice } from "@/lib/room-pricing";
+
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 export function todayIst(): string {
@@ -20,13 +22,12 @@ export function calculateStayNights(checkIn: string, checkOut: string): number {
   return nights > 0 ? nights : 0;
 }
 
-export function calculateServerPrice(roomPrice: number, nights: number, roomsCount: number) {
-  const roomTotal = roomPrice * nights * roomsCount;
-  const taxes = Math.round(roomTotal * 0.12);
-  return {
-    roomPrice,
-    roomTotal,
-    taxes,
-    grandTotal: roomTotal + taxes,
-  };
+export function calculateServerPrice(
+  roomId: string,
+  roomPrice: number,
+  nights: number,
+  roomsCount: number,
+  guestCount: number
+) {
+  return calculateRoomPrice(roomId, roomPrice, nights, roomsCount, guestCount);
 }

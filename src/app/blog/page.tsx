@@ -6,9 +6,9 @@ import { Calendar, Clock, ArrowRight } from "lucide-react";
 import { blogPosts } from "@/data/blogs";
 
 export const metadata = {
-  title: "Bhabua Travel Blog & Guides | Hotel Kohinoor Kaimur",
+  title: "Bhabua Travel Blog & Kaimur Guides | Hotel Kohinoor",
   description:
-    "Read comprehensive Bhabua travel guides, Maa Mundeshwari Temple darshan tips, Kaimur waterfall itineraries and local hotel hospitality news.",
+    "Read Bhabua travel tips, Maa Mundeshwari Temple guides and Kaimur waterfall itineraries from Hotel Kohinoor.",
 };
 
 export default function BlogListingPage() {

@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { db, BookingUnavailableError } from "@/lib/db";
 import { z } from "zod";
 import { calculateServerPrice, calculateStayNights, todayIst } from "@/lib/hotel";
+import { getRoomBasePrice, isContactOnlyRoom } from "@/lib/room-pricing";
 
 const bookingSchema = z.object({
   roomId: z.string().min(1, "Room is required"),
@@ -17,7 +18,7 @@ const bookingSchema = z.object({
   guestPhone: z.string().min(10, "Valid 10-digit phone number is required"),
   guestEmail: z.string().email("Valid email is required"),
   specialRequest: z.string().optional(),
-  paymentMethod: z.literal("AT_HOTEL").default("AT_HOTEL"),
+  paymentMethod: z.enum(["AT_HOTEL", "UPI"]).default("AT_HOTEL"),
   idempotencyKey: z.string().min(8).max(128),
 });
 
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
     if (!room) {
       return NextResponse.json({ error: "Selected room not found" }, { status: 404 });
     }
-    if (room.slug.includes("banquet") || room.slug.includes("marriage") || room.type.includes("Event")) {
+    if (isContactOnlyRoom(room.id) || room.slug.includes("banquet") || room.slug.includes("marriage") || room.type.includes("Event")) {
       return NextResponse.json(
         { error: "Event hall bookings require a separate event enquiry" },
         { status: 400 }
@@ -118,7 +119,14 @@ export async function POST(req: Request) {
     const userId = (session.user as any).id;
     const userEmail = session.user.email || data.guestEmail;
 
-    const pricing = calculateServerPrice(room.price, data.nights, data.roomsCount);
+    const roomPrice = getRoomBasePrice(room.id, room.price);
+    const pricing = calculateServerPrice(
+      room.id,
+      roomPrice,
+      data.nights,
+      data.roomsCount,
+      totalGuests
+    );
 
     const newBooking = await db.createBooking({
       userId,
@@ -133,7 +141,7 @@ export async function POST(req: Request) {
       adults: data.adults,
       children: data.children,
       roomPrice: pricing.roomPrice,
-      totalAmount: pricing.roomTotal,
+      totalAmount: pricing.roomTotal + pricing.additionalGuestTotal,
       taxes: pricing.taxes,
       grandTotal: pricing.grandTotal,
       status: "CONFIRMED",

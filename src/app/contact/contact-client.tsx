@@ -85,7 +85,7 @@ export default function ContactClient() {
                   <div>
                     <h3 className="text-base font-medium text-neutral-900">Official Email</h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-1">
-                      contact@hotelkohinoorbhabua.com
+                      kohinoorandsons@gmail.com
                     </p>
                   </div>
                 </div>

@@ -12,37 +12,31 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Best Hotel in Bhabua | Hotel Kohinoor Jay Prakash Chowk",
-    template: "%s | Hotel Kohinoor Bhabua",
-  },
+  title: "Best Hotel in Bhabua | Hotel Kohinoor",
   description:
-    "Top rated hotel in Bhabua, Kaimur at Jay Prakash Chowk, Ward No. 4, Chainpur Road – 821101. Luxury AC rooms, near Maa Mundeshwari Temple & waterfalls.",
+    "Hotel Kohinoor offers AC rooms, dining and parking in Bhabua, Kaimur, near Maa Mundeshwari Temple and Bhabua Road station.",
   keywords: [
-    "Kohinoor Hotel",
-    "Kohinoor Hotel Bhabua",
-    "Hotel Kohinoor",
-    "Hotel Kohinoor Bhabua",
-    "Kohinoor Hotel Kaimur",
     "Hotel in Bhabua",
     "Best Hotel in Bhabua",
-    "Hotel near Jay Prakash Chowk Bhabua",
+    "Hotel in Bhabua Bihar",
+    "Hotel in Kaimur",
+    "Hotel near Bhabua Road Railway Station",
     "Hotel near Maa Mundeshwari Temple",
-    "Budget AC Rooms in Bhabua",
-    "Hotel in Kaimur Bihar",
-    "Online Room Booking Bhabua",
+    "Places to visit in Kaimur",
+    "Places to visit near Bhabua",
   ],
-  metadataBase: new URL("https://hotelkohinoorbhabua.com"),
+  metadataBase: new URL("https://kohinoorhotel.in"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://hotelkohinoorbhabua.com",
+    url: "https://kohinoorhotel.in",
     siteName: "Hotel Kohinoor Bhabua",
-    title: "Hotel Kohinoor | Best Hotel in Bhabua",
-    description: "Comfortable rooms and 24x7 hospitality at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua – 821101.",
+    title: "Best Hotel in Bhabua | Hotel Kohinoor",
+    description:
+      "Hotel Kohinoor offers AC rooms, dining and parking in Bhabua, Kaimur, near Maa Mundeshwari Temple and Bhabua Road station.",
   },
 };
 

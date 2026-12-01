@@ -22,24 +22,11 @@ import {
   CheckCircle2,
   Clock,
   ArrowLeft,
-  KeyRound,
 } from "lucide-react";
 import { format, addDays, startOfToday } from "date-fns";
 import { toast } from "sonner";
 import { RoomItem } from "@/lib/db";
-
-// Exact Room Number mappings based on Hotel's real physical rooms
-const CATEGORY_ROOM_NUMBERS: Record<string, string[]> = {
-  "room-super-deluxe-ac": ["Room 112"],
-  "room-deluxe-double-ac": ["Room 101", "Room 109", "Room 110", "Room 111"],
-  "room-standard-double-ac": ["Room 113", "Room 114", "Room 204", "Room 208"],
-  "room-standard-single-ac": ["Room 103", "Room 115", "Room 207"],
-  "room-double-bed-non-ac": ["Room 102", "Room 104", "Room 108", "Room 205", "Room 210"],
-  "room-single-bed-non-ac": ["Room 105", "Room 106", "Room 107", "Room 203", "Room 209"],
-  "room-group-hall-room": ["Hall 201 + Room 202 (Combined Floor)"],
-  "room-driver-staff": ["Room 206"],
-  "room-banquet-marriage-hall": ["Rooftop / Upper Floor Event Hall"],
-};
+import { calculateRoomPrice } from "@/lib/room-pricing";
 
 export default function BookingClient({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   return (
@@ -93,9 +80,8 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
     );
   }, []);
 
-  // Selected room category and preferred physical room number
+  // Selected room category
   const [selectedRoom, setSelectedRoom] = React.useState<RoomItem | null>(null);
-  const [preferredRoomNumber, setPreferredRoomNumber] = React.useState<string>("");
 
   const reservationSummaryRef = React.useRef<HTMLDivElement>(null);
   const [reservationSummaryVisible, setReservationSummaryVisible] = React.useState(false);
@@ -114,8 +100,6 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
       }
       const toSelect = matched ?? list[0];
       setSelectedRoom(toSelect);
-      const nums = CATEGORY_ROOM_NUMBERS[toSelect.id] || [];
-      setPreferredRoomNumber(nums[0] || "");
     };
 
     if (initialRooms.length > 0) {
@@ -189,8 +173,6 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
             if (paramRoom) {
               const matched = matchRoomByParam(fetchedRooms, paramRoom);
               if (matched) {
-                const nums = CATEGORY_ROOM_NUMBERS[matched.id] || [];
-                setPreferredRoomNumber(nums[0] || "");
                 return matched;
               }
             }
@@ -199,11 +181,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
               if (stillAvailable) return stillAvailable;
             }
             const first = fetchedRooms[0];
-            if (first) {
-              const nums = CATEGORY_ROOM_NUMBERS[first.id] || [];
-              setPreferredRoomNumber(nums[0] || "");
-              return first;
-            }
+            if (first) return first;
             return null;
           });
         })
@@ -221,15 +199,8 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkIn, checkOut]); // only when dates resolve from empty string
 
-  // When room category changes, reset preferred physical room number
   const handleRoomSelect = (room: RoomItem) => {
     setSelectedRoom(room);
-    const roomNums = CATEGORY_ROOM_NUMBERS[room.id] || [];
-    if (roomNums.length > 0) {
-      setPreferredRoomNumber(roomNums[0]);
-    } else {
-      setPreferredRoomNumber("");
-    }
   };
 
   // Calculate nights
@@ -261,9 +232,14 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   }, [adults, childrenCount, maxAllowedGuests, remainingChildLimit]);
 
   // Pricing calculations
-  const roomTotal = selectedRoom ? selectedRoom.price * nights * roomsCount : 0;
-  const taxes = Math.round(roomTotal * 0.12);
-  const grandTotal = roomTotal + taxes;
+  const pricing = calculateRoomPrice(
+    selectedRoom?.id ?? "",
+    selectedRoom?.price ?? 0,
+    nights,
+    roomsCount,
+    adults + childrenCount
+  );
+  const { roomTotal, additionalGuestTotal, taxes, grandTotal } = pricing;
 
   const handleBookingSubmit = () => {
     if (!session?.user) {
@@ -291,7 +267,6 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
         roomsCount,
         adults,
         children: childrenCount,
-        preferredRoomNumber,
       })
     );
     router.push("/book/payment");
@@ -327,7 +302,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
             Complete Your Room Booking
           </h1>
           <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-            Select dates, choose your preferred room number, and confirm with Pay at Hotel.
+            Select your dates and room category, then confirm with Pay at Hotel.
           </p>
         </div>
 
@@ -436,7 +411,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
               </div>
             </div>
 
-            {/* Box 2: Selected Room & Physical Room Number Picker */}
+            {/* Box 2: Selected Room */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200/80">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-800 flex items-center gap-2">
@@ -511,55 +486,6 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     </div>
                   </div>
 
-                  {/* Physical Room Number Selection for this specific category */}
-                  <div className="mt-5 pt-4 border-t border-neutral-100">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <KeyRound size={16} className="text-neutral-800" />
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-800">
-                        Room Preference
-                      </h3>
-                    </div>
-                    <p className="text-xs text-neutral-500 mb-3">
-                      Select a preferred room number. Final room assignment remains subject to availability at check-in:
-                    </p>
-
-                    <div className="flex flex-wrap gap-2.5">
-                      {(CATEGORY_ROOM_NUMBERS[selectedRoom.id] || ["Room Assigned at Check-in"]).map(
-                        (roomNum, idx) => {
-                          const isBooked = selectedRoom.totalRooms <= 0 || idx >= selectedRoom.totalRooms;
-                          const isChosen = !isBooked && preferredRoomNumber === roomNum;
-                          return (
-                            <button
-                              key={roomNum}
-                              type="button"
-                              disabled={isBooked}
-                              onClick={() => !isBooked && setPreferredRoomNumber(roomNum)}
-                              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border ${
-                                isBooked
-                                  ? "bg-neutral-100 text-neutral-400 border-neutral-200 opacity-50 cursor-not-allowed line-through"
-                                  : isChosen
-                                  ? "bg-black text-white border-black scale-102 cursor-pointer"
-                                  : "bg-white text-neutral-800 border-neutral-200 hover:border-black cursor-pointer"
-                              }`}
-                            >
-                              <CheckCircle2
-                                size={13}
-                                className={
-                                  isBooked
-                                    ? "text-neutral-300"
-                                    : isChosen
-                                    ? "text-emerald-400"
-                                    : "text-neutral-300"
-                                }
-                              />
-                              <span>{roomNum}</span>
-                              {isBooked && <span className="no-underline text-[10px] font-normal">(Booked)</span>}
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <div className="py-6 text-center text-sm text-neutral-500">
@@ -600,11 +526,6 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                       <h4 className="text-sm font-semibold text-neutral-900 leading-snug">
                         {selectedRoom.title}
                       </h4>
-                      {preferredRoomNumber && (
-                        <span className="inline-block mt-0.5 text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                          {preferredRoomNumber}
-                        </span>
-                      )}
                     </div>
                   </div>
 
@@ -629,13 +550,17 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                   {/* Price Calculations */}
                   <div className="space-y-2 pt-2 border-t border-neutral-100 text-xs">
                     <div className="flex justify-between text-neutral-600">
-                      <span>
-                        Room Fare (₹{selectedRoom.price} × {nights}N × {roomsCount}R):
-                      </span>
+                      <span>Room Fare (₹{selectedRoom.price} × {nights}N × {roomsCount}R):</span>
                       <span className="font-medium text-neutral-900">₹{roomTotal}</span>
                     </div>
+                    {additionalGuestTotal > 0 && (
+                      <div className="flex justify-between text-neutral-600">
+                        <span>Extra guest (₹250 × {nights} night(s)):</span>
+                        <span className="font-medium text-neutral-900">₹{additionalGuestTotal}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-neutral-600">
-                      <span>Taxes & GST (12%):</span>
+                      <span>{taxes > 0 ? "GST (5%):" : "GST:"}</span>
                       <span className="font-medium text-neutral-900">₹{taxes}</span>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-neutral-200 text-sm font-bold text-neutral-900 font-poppins">

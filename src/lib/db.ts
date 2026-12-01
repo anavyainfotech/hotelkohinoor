@@ -1,4 +1,6 @@
 import { Pool } from "pg";
+import { getRoomCapacity, normalizeRoom } from "@/lib/room-pricing";
+import { assignPhysicalRooms, getPhysicalRoomNumbers } from "@/lib/room-inventory";
 
 const connectionString =
   process.env.DATABASE_URL;
@@ -61,6 +63,7 @@ export interface BookingItem {
   checkOut: string;
   nights: number;
   roomsCount: number;
+  assignedRoomNumbers: string[];
   adults: number;
   children: number;
   roomPrice: number;
@@ -68,7 +71,7 @@ export interface BookingItem {
   taxes: number;
   grandTotal: number;
   status: "CONFIRMED" | "CANCELLED" | "COMPLETED";
-  paymentMethod: "AT_HOTEL" | "ONLINE";
+  paymentMethod: "AT_HOTEL" | "ONLINE" | "UPI";
   paymentStatus: "PENDING" | "PAID";
   guestName: string;
   guestPhone: string;
@@ -93,6 +96,7 @@ export const db = {
               check_in, check_out, nights, rooms_count, adults, children, room_price,
               total_amount, taxes, grand_total, status, payment_method, payment_status,
               guest_name, guest_phone, guest_email, special_request, created_at,
+              assigned_room_numbers,
               idempotency_key
        FROM bookings WHERE idempotency_key = $1 LIMIT 1`,
       [key]
@@ -111,6 +115,7 @@ export const db = {
       checkOut: b.check_out,
       nights: b.nights,
       roomsCount: b.rooms_count,
+      assignedRoomNumbers: b.assigned_room_numbers ?? [],
       adults: b.adults,
       children: b.children,
       roomPrice: b.room_price,
@@ -158,7 +163,10 @@ export const db = {
              AND expires_at > NOW()), 0) AS occupied`,
         [roomId, checkIn, checkOut]
       );
-      const totalRooms = Number(roomResult.rows[0].total_rooms || 0);
+      const totalRooms = Math.min(
+        getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0)),
+        getPhysicalRoomNumbers(roomId).length
+      );
       if (Number(occupied.rows[0].occupied) + roomsCount > totalRooms) {
         throw new BookingUnavailableError("Not enough rooms available");
       }
@@ -187,7 +195,7 @@ export const db = {
       const res = await pool.query(
         "SELECT id, slug, title, type, price, image, guests, size, bed, description, amenities, total_rooms FROM rooms ORDER BY price ASC"
       );
-      return res.rows.map((r) => ({
+      return res.rows.map((r) => normalizeRoom({
         id: r.id,
         slug: r.slug,
         title: r.title,
@@ -215,7 +223,7 @@ export const db = {
       );
       if (res.rows.length === 0) return undefined;
       const r = res.rows[0];
-      return {
+      return normalizeRoom({
         id: r.id,
         slug: r.slug,
         title: r.title,
@@ -228,7 +236,7 @@ export const db = {
         description: r.description,
         amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
         totalRooms: r.total_rooms,
-      };
+      });
     } catch {
       return undefined;
     }
@@ -265,7 +273,7 @@ export const db = {
       [roomId, checkIn, checkOut]
     );
 
-    const totalRooms = Number(roomResult.rows[0].total_rooms || 0);
+    const totalRooms = getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0));
     const occupied = Number(bookingResult.rows[0].occupied || 0);
     const held = Number(holdResult.rows[0].held || 0);
     return Math.max(totalRooms - occupied - held, 0);
@@ -372,7 +380,8 @@ export const db = {
         `SELECT id, booking_number, user_id, user_email, room_id, room_title, room_image,
                 check_in, check_out, nights, rooms_count, adults, children, room_price,
                 total_amount, taxes, grand_total, status, payment_method, payment_status,
-                guest_name, guest_phone, guest_email, special_request, created_at
+                guest_name, guest_phone, guest_email, special_request, created_at,
+                assigned_room_numbers
          FROM bookings
          WHERE user_id = $1
          ORDER BY created_at DESC`,
@@ -390,6 +399,7 @@ export const db = {
         checkOut: b.check_out,
         nights: b.nights,
         roomsCount: b.rooms_count,
+        assignedRoomNumbers: b.assigned_room_numbers ?? [],
         adults: b.adults,
         children: b.children,
         roomPrice: b.room_price,
@@ -412,7 +422,7 @@ export const db = {
   },
 
   createBooking: async (
-    booking: Omit<BookingItem, "id" | "bookingNumber" | "createdAt">
+    booking: Omit<BookingItem, "id" | "bookingNumber" | "createdAt" | "assignedRoomNumbers">
   ): Promise<BookingItem> => {
     const id = "bkg_" + Math.random().toString(36).substring(2, 11);
     const randomSuffix = Math.floor(100000 + Math.random() * 900000);
@@ -431,19 +441,39 @@ export const db = {
       }
 
       const overlapResult = await client.query(
-        `SELECT
-           COALESCE((SELECT SUM(rooms_count) FROM bookings
-             WHERE room_id = $1 AND status = 'CONFIRMED'
-             AND check_in < $3 AND check_out > $2), 0) +
-           COALESCE((SELECT SUM(rooms_count) FROM booking_holds
-             WHERE room_id = $1 AND expires_at > NOW()
-             AND check_in < $3 AND check_out > $2), 0) AS occupied`,
+        `SELECT rooms_count, assigned_room_numbers
+         FROM bookings
+         WHERE room_id = $1 AND status = 'CONFIRMED'
+           AND check_in < $3 AND check_out > $2`,
         [booking.roomId, booking.checkIn, booking.checkOut]
       );
-
-      const totalRooms = Number(roomResult.rows[0].total_rooms || 0);
-      const occupied = Number(overlapResult.rows[0].occupied || 0);
-      if (occupied + booking.roomsCount > totalRooms) {
+      const holdResult = await client.query(
+        `SELECT COALESCE(SUM(rooms_count), 0) AS held
+         FROM booking_holds
+         WHERE room_id = $1 AND expires_at > NOW()
+           AND check_in < $3 AND check_out > $2
+           AND idempotency_key IS DISTINCT FROM $4`,
+        [booking.roomId, booking.checkIn, booking.checkOut, booking.idempotencyKey || null]
+      );
+      const physicalRoomCount = getPhysicalRoomNumbers(booking.roomId).length;
+      const totalRooms = Math.min(
+        getRoomCapacity(booking.roomId, Number(roomResult.rows[0].total_rooms || 0)),
+        physicalRoomCount
+      );
+      const assignedRoomNumbers = assignPhysicalRooms(
+        booking.roomId,
+        booking.roomsCount,
+        overlapResult.rows.map((row) => ({
+          roomsCount: Number(row.rooms_count || 0),
+          assignedRoomNumbers: row.assigned_room_numbers ?? [],
+        })),
+        Number(holdResult.rows[0].held || 0)
+      );
+      if (!assignedRoomNumbers || assignedRoomNumbers.length > totalRooms) {
+        const occupied = overlapResult.rows.reduce(
+          (sum, row) => sum + Number(row.rooms_count || 0),
+          Number(holdResult.rows[0].held || 0)
+        );
         throw new BookingUnavailableError(
           `Only ${Math.max(totalRooms - occupied, 0)} room(s) are available for these dates`
         );
@@ -455,8 +485,8 @@ export const db = {
           check_in, check_out, nights, rooms_count, adults, children, room_price,
           total_amount, taxes, grand_total, status, payment_method, payment_status,
           guest_name, guest_phone, guest_email, special_request, created_at,
-          idempotency_key
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26)`,
+          idempotency_key, assigned_room_numbers
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)`,
         [
           id,
           bookingNumber,
@@ -484,19 +514,20 @@ export const db = {
           booking.specialRequest || null,
           createdAt,
           booking.idempotencyKey || null,
+          JSON.stringify(assignedRoomNumbers),
         ]
       );
       await client.query(
         `DELETE FROM booking_holds
          WHERE room_id = $1
-           AND check_in < $3
-           AND check_out > $2`,
-        [booking.roomId, booking.checkIn, booking.checkOut]
+           AND idempotency_key = $2`,
+        [booking.roomId, booking.idempotencyKey || null]
       );
       await client.query("COMMIT");
 
       return {
         ...booking,
+        assignedRoomNumbers,
         id,
         bookingNumber,
         createdAt,

@@ -3,12 +3,12 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Navigation, Clock, Compass, ArrowRight } from "lucide-react";
+import { Navigation, Clock, Compass, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Tourist Places near Bhabua Kaimur | Hotel Kohinoor",
+  title: "Places to Visit in Kaimur | Bhabua Travel Guide",
   description:
-    "Explore top attractions near Bhabua: Maa Mundeshwari Temple (12km), Telhar Kund Waterfall, Karamchat Dam & Karkatgarh Eco Sanctuary in Kaimur.",
+    "Explore places to visit near Bhabua, including Maa Mundeshwari Temple, Telhar Kund Waterfall, Karkatgarh, Karamchat Dam and Shergarh Fort.",
 };
 
 const allDestinations = [
@@ -17,22 +17,22 @@ const allDestinations = [
     category: "Spiritual Heritage",
     distance: "12 km from Hotel",
     driveTime: "25 mins",
-    image: "/mundeshwari.jpg",
+    image: "/mundeshwari-temple.jpg",
     href: "/destinations/mundeshwari-temple",
     description:
-      "Recognized as one of the oldest functional stone temples in India, dating back to 343 CE (Gupta era). Located atop the Pawra Hill, the temple features an unusual octagonal structure and famous non-violent satvik sacrifice traditions.",
-    tip: "Best to visit in morning hours or during Navratri festival.",
+      "A well-known pilgrimage place near Bhabua, set on Pawra Hill. Visitors come to see its historic stone temple, octagonal layout and four-faced Shivling.",
+    tip: "Visit during daylight and check current darshan timings locally.",
   },
   {
     title: "Telhar Kund Waterfall",
     category: "Scenic Nature & Waterfalls",
     distance: "32 km from Hotel",
     driveTime: "45 mins",
-    image: "/telhar-kund.jpg",
+    image: "/telhar-kund-waterfall-hero.png",
     href: "/destinations/telhar-kund",
     description:
-      "A majestic 80-meter waterfall roaring down the Kaimur Plateau into a natural spring pool. Surrounded by lush forest canopy, it is one of Bihar's most pristine eco-tourism destinations.",
-    tip: "Post-monsoon and winters (Oct - Feb) are peak viewing months.",
+      "A scenic waterfall on the Bhabua–Adhaura route, surrounded by the hills and forest landscape of Kaimur. Water flow and views change with the season.",
+    tip: "Check road and weather conditions; wet rocks can be slippery.",
   },
   {
     title: "Karamchat Dam (Durgavati Reservoir)",
@@ -42,8 +42,8 @@ const allDestinations = [
     image: "/karamchat-dam.jpg",
     href: "/destinations/karamchat-dam",
     description:
-      "A massive engineering wonder and serene reservoir framed by the rolling Vindhyan hills. Ideal for tranquil lake views, sunrise photography, and peaceful nature walks.",
-    tip: "Excellent evening picnic spot for families.",
+      "The Durgavati Reservoir is a peaceful place to enjoy open water and views of the Kaimur hills, around 26 km from Bhabua.",
+    tip: "Morning and evening offer cooler weather and softer light.",
   },
   {
     title: "Karkatgarh Eco Waterfall",
@@ -53,19 +53,19 @@ const allDestinations = [
     image: "/karkatgarh.jpg",
     href: "/destinations/karkatgarh",
     description:
-      "A wide natural cascade situated within the Kaimur hills, known as a natural crocodile sanctuary and tranquil eco-tourism hotspot developed by the government.",
-    tip: "Bring binoculars for birdwatching and scenic viewpoints.",
+      "A wide waterfall on the Karmanasa River, known for its rocky scenery and nearby mugger crocodile habitat. Wildlife sightings are not guaranteed.",
+    tip: "Stay on marked paths and keep a safe distance from wildlife.",
   },
   {
-    title: "Harsu Brahm Dham, Chainpur",
-    category: "Pilgrimage",
-    distance: "11 km from Hotel",
-    driveTime: "20 mins",
-    image: "/gallery-5.jpg",
-    href: "/contact",
+    title: "Shergarh Fort",
+    category: "Historic Fort",
+    distance: "",
+    driveTime: "",
+    image: "/shergarh-fort-reservoir.png",
+    href: "/destinations/shergarh-fort",
     description:
-      "A revered historic local spiritual shrine situated in Chainpur near Bhabua, drawing thousands of devotees seeking blessings and peace.",
-    tip: "Very easily reachable via the Chainpur main road directly from Hotel Kohinoor.",
+      "A historic fort with stone ruins and a striking setting beside the water. Explore its different views in the Shergarh Fort photo gallery.",
+    tip: "Check local route and access conditions before setting out.",
   },
   {
     title: "Bakhtiyar Khan’s Tomb & Fort",
@@ -86,7 +86,7 @@ export default function DestinationsPage() {
       <Navbar />
 
       {/* Header */}
-      <section className="pt-10 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto border-b border-neutral-100">
+      <section className="pt-10 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
         <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
           Explore Kaimur
         </span>
@@ -94,7 +94,7 @@ export default function DestinationsPage() {
           Popular Attractions & Day Trips
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
-          From ancient 4th-century shrines to roaring waterfalls and serene lakes, discover the finest heritage and natural treasures surrounding Bhabua.
+          Looking for places to visit in Kaimur or tourist attractions near Bhabua? Explore local temples, waterfalls, a reservoir, a historic fort and nature spots, with travel notes to help plan a day trip.
         </p>
       </section>
 
@@ -104,7 +104,7 @@ export default function DestinationsPage() {
           {allDestinations.map((dest) => (
             <div
               key={dest.title}
-              className="rounded-sm overflow-hidden bg-[#fcfbf9] border border-neutral-200/80 transition-all flex flex-col justify-between"
+              className="rounded-sm overflow-hidden transition-all flex flex-col justify-between"
             >
               <div>
                 <Link href={dest.href} className="block relative h-64 sm:h-72 w-full overflow-hidden group">
@@ -117,10 +117,12 @@ export default function DestinationsPage() {
                   <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-3 py-1 rounded-sm text-white text-xs font-medium">
                     {dest.category}
                   </div>
-                  <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md px-3 py-1 rounded-sm text-neutral-900 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
-                    <Navigation size={13} className="text-amber-600" />
-                    <span>{dest.distance}</span>
-                  </div>
+                  {dest.distance && (
+                    <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md px-3 py-1 rounded-sm text-neutral-900 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                      <Navigation size={13} className="text-amber-600" />
+                      <span>{dest.distance}</span>
+                    </div>
+                  )}
                 </Link>
 
                 <div className="p-6">
@@ -128,19 +130,21 @@ export default function DestinationsPage() {
                     <Link href={dest.href} className="hover:text-amber-700 transition-colors">
                       <h3 className="text-2xl font-medium text-neutral-900">{dest.title}</h3>
                     </Link>
-                    <span className="text-xs text-neutral-500 flex items-center gap-1 font-light">
-                      <Clock size={13} />
-                      {dest.driveTime}
-                    </span>
+                    {dest.driveTime && (
+                      <span className="text-xs text-neutral-500 flex items-center gap-1 font-light">
+                        <Clock size={13} />
+                        {dest.driveTime}
+                      </span>
+                    )}
                   </div>
 
                   <p className="mt-3 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
                     {dest.description}
                   </p>
 
-                  <div className="mt-4 p-3 rounded-sm bg-neutral-100/70 border border-neutral-200/50 text-xs text-neutral-600 font-light flex items-start gap-2">
+                  <div className="mt-4 text-xs text-neutral-600 font-light flex items-start gap-2">
                     <Compass size={15} className="text-amber-600 shrink-0 mt-0.5" />
-                    <span><strong>Traveler Note:</strong> {dest.tip}</span>
+                    <span><strong>Traveler tip:</strong> {dest.tip}</span>
                   </div>
                 </div>
               </div>

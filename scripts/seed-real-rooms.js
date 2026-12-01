@@ -24,7 +24,7 @@ const realRooms = [
     slug: "super-deluxe-ac-room",
     title: "Super Deluxe AC Room",
     type: "Premium Luxury",
-    price: 1999,
+    price: 2499,
     image: "/luxury-room.jpg",
     guests: "2-3 Guests",
     size: "320 sq ft",
@@ -40,7 +40,11 @@ const realRooms = [
       "24/7 Power Generator Backup",
       "Round-the-clock Room Service",
       "Daily Housekeeping & Fresh Linens",
-      "Free Secure Parking"
+      "Free Secure Parking",
+      "Complimentary Breakfast",
+      "Free Bath Kit",
+      "Complimentary Driver / Staff Room",
+      "In-Room Food Service"
     ],
     total_rooms: 1
   },
@@ -49,14 +53,14 @@ const realRooms = [
     slug: "deluxe-double-ac-room",
     title: "Deluxe Double AC Room",
     type: "Most Popular",
-    price: 1499,
+    price: 1799,
     image: "/room-super-deluxe.jpg",
-    guests: "2 Guests",
+    guests: "2-3 Guests",
     size: "260 sq ft",
     bed: "Double / King Bed",
-    description: "Executive air-conditioned rooms (Rooms 101, 109, 110, 111) equipped with geyser, silent AC, and top-tier amenities for pilgrims and business travellers.",
+    description: "Executive air-conditioned rooms (109, 110, 111) with geyser, tea and coffee, bath kit, and complimentary driver / staff accommodation.",
     amenities: [
-      "Rooms: 101, 109, 110, 111 (1st Floor)",
+      "Rooms: 109, 110, 111 (1st Floor)",
       "Air Conditioning (AC)",
       "Hot Water Geyser in Bathroom",
       "King / Double Bed with Spring Mattress",
@@ -64,53 +68,66 @@ const realRooms = [
       "Free High-Speed Wi-Fi",
       "24/7 Generator Power Backup",
       "Room Dining & Tea/Coffee Service",
-      "Clean Towels & Toiletries"
+      "Clean Towels & Toiletries",
+      "Complimentary Tea & Coffee",
+      "Free Bath Kit",
+      "Complimentary Driver / Staff Room",
+      "Free Parking",
+      "In-Room Food Service"
     ],
-    total_rooms: 4
+    total_rooms: 3
   },
   {
     id: "room-standard-double-ac",
     slug: "standard-double-ac-room",
     title: "Standard Double Bed AC",
     type: "Comfort Double",
-    price: 1199,
+    price: 1499,
     image: "/room-deluxe.jpg",
-    guests: "2 Guests",
+    guests: "2-3 Guests",
     size: "220 sq ft",
     bed: "Double Bed",
-    description: "Comfortable air-conditioned double rooms (Rooms 113, 114, 204, 208) offering cooling, cozy double bed, and attached clean bathroom.",
+    description: "Comfortable air-conditioned double rooms (Rooms 101, 113, 114, 204, 208) offering cooling, cozy double bed, geyser, and attached clean bathroom.",
     amenities: [
-      "Rooms: 113, 114 (1st Floor) & 204, 208 (2nd Floor)",
+      "Rooms: 101, 113, 114 (1st Floor) & 204, 208 (2nd Floor)",
       "Cooling Split / Window AC",
+      "Hot Water Geyser",
       "Cozy Double Bed",
       "Attached Private Bathroom",
       "LED TV with Cable Channels",
       "Complimentary Wi-Fi Access",
       "24/7 Generator Power Backup",
-      "Prompt Room Service"
+      "Prompt Room Service",
+      "Complimentary Driver / Staff Room",
+      "Free Parking",
+      "In-Room Food Service"
     ],
-    total_rooms: 4
+    total_rooms: 5
   },
   {
     id: "room-standard-single-ac",
     slug: "standard-single-ac-room",
     title: "Standard Single Bed AC",
     type: "Solo Business AC",
-    price: 899,
+    price: 1199,
     image: "/room-deluxe.jpg",
-    guests: "1 Guest",
+    guests: "2-3 Guests",
     size: "160 sq ft",
     bed: "Single Bed",
-    description: "Private air-conditioned room for solo travellers, corporate representatives, and solo pilgrims (Rooms 103, 115, 207).",
+    description: "Air-conditioned single-bed rooms with geyser, room service, and complimentary driver / staff accommodation (Rooms 103, 115, 207).",
     amenities: [
       "Rooms: 103, 115 (1st Floor) & 207 (2nd Floor)",
       "Air Conditioning (AC)",
+      "Hot Water Geyser",
       "Single Comfortable Bed",
       "Attached Private Bathroom",
       "Free High-Speed Wi-Fi",
       "LED Television",
       "24/7 Power Backup",
-      "Room Service"
+      "Room Service",
+      "Complimentary Driver / Staff Room",
+      "Free Parking",
+      "In-Room Food Service"
     ],
     total_rooms: 3
   },
@@ -119,9 +136,9 @@ const realRooms = [
     slug: "double-bed-non-ac-cooler",
     title: "Double Bed Non-AC (Cooler)",
     type: "Budget Double",
-    price: 799,
+    price: 999,
     image: "/room-deluxe.jpg",
-    guests: "2 Guests",
+    guests: "2-3 Guests",
     size: "200 sq ft",
     bed: "Double Bed",
     description: "Budget-friendly non-AC double rooms fitted with high-speed air coolers (Rooms 102, 104, 108, 205, 210). Clean, well-ventilated, and affordable.",
@@ -132,7 +149,8 @@ const realRooms = [
       "Attached Clean Bathroom",
       "Free Wi-Fi Connection",
       "24/7 Generator Power Backup",
-      "In-Room Dining Available"
+      "In-Room Dining Available",
+      "Free Parking"
     ],
     total_rooms: 5
   },
@@ -141,9 +159,9 @@ const realRooms = [
     slug: "single-bed-non-ac-cooler",
     title: "Single Bed Non-AC (Cooler)",
     type: "Economy Single",
-    price: 499,
+    price: 599,
     image: "/room-deluxe.jpg",
-    guests: "1 Guest",
+    guests: "2-3 Guests",
     size: "140 sq ft",
     bed: "Single Bed",
     description: "Economy single bed room with air cooler (Rooms 105, 106, 107, 203, 209). Best economical stay at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.",
@@ -153,14 +171,16 @@ const realRooms = [
       "Single Bed with Fresh Bedding",
       "Attached Bathroom",
       "Free Wi-Fi Access",
-      "24/7 Generator Power Backup"
+      "24/7 Generator Power Backup",
+      "Free Parking",
+      "In-Room Food Service"
     ],
     total_rooms: 5
   },
   {
     id: "room-group-hall-room",
     slug: "group-hall-family-dormitory",
-    title: "Group Hall + Room (20 Person)",
+    title: "Meeting Hall (20 Person)",
     type: "Group Stay / Barat",
     price: 3499,
     image: "/room-executive-suite.jpg",
@@ -176,6 +196,8 @@ const realRooms = [
       "Multiple Washrooms Access",
       "High-Speed Wi-Fi",
       "24/7 Power Generator Backup",
+      "Free Parking",
+      "In-Room Food Service",
       "Dedicated Group Room Service Support",
       "Luggage Storage Space"
     ],

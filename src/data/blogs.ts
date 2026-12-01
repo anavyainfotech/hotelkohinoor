@@ -35,12 +35,12 @@ export const blogPosts: BlogPost[] = [
     readTime: "4 min read",
     date: "14 Nov 2026",
     author: "Hotel Kohinoor Concierge",
-    image: "/mundeshwari.jpg",
+    image: "/mundeshwari-temple.jpg",
   },
   {
     id: "2",
     slug: "top-waterfalls-kaimur-telhar-kund-karkatgarh",
-    title: "Exploring Kaimur's Majestic Cascades: Telhar Kund & Karkatgarh",
+    title: "Kaimur Waterfalls: Telhar Kund & Karkatgarh Guide",
     excerpt: "Discover the hidden natural gems of the Kaimur plateau featuring roaring plunge pools and crocodile eco-sanctuaries.",
     content: `
       Kaimur plateau is nature's hidden paradise in Bihar. From sheer escarpments to verdant forested gorges, the region hosts several spectacular waterfalls that make for an unforgettable day excursion from Bhabua.
@@ -62,7 +62,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: "3",
     slug: "staying-at-patel-chowk-bhabua-travel-tips",
-    title: "Why Jay Prakash Chowk is the Best Location to Stay in Bhabua",
+    title: "Where to Stay in Bhabua: Jay Prakash Chowk",
     excerpt: "Central connectivity, easy transit to Bhabua Road station, and instant access to key commercial hubs and pilgrimage routes.",
     content: `
       Choosing the right base makes all the difference when visiting Bhabua for business meetings, weddings, or spiritual pilgrimages. Here is why staying at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 offers unmatched convenience.

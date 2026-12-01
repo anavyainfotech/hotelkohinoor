@@ -22,6 +22,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/my-bookings", "/login"],
       },
     ],
-    sitemap: "https://hotelkohinoorbhabua.com/sitemap.xml",
+    sitemap: "https://kohinoorhotel.in/sitemap.xml",
   };
 }

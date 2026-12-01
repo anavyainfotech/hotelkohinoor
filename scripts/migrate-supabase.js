@@ -73,6 +73,7 @@ async function runMigration() {
       check_out TEXT NOT NULL,
       nights INTEGER NOT NULL,
       rooms_count INTEGER DEFAULT 1,
+      assigned_room_numbers JSONB NOT NULL DEFAULT '[]'::jsonb,
       adults INTEGER DEFAULT 1,
       children INTEGER DEFAULT 0,
       room_price INTEGER NOT NULL,
@@ -91,6 +92,7 @@ async function runMigration() {
   `);
 
   await client.query(`
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS assigned_room_numbers JSONB NOT NULL DEFAULT '[]'::jsonb;
     ALTER TABLE bookings ADD COLUMN IF NOT EXISTS hold_expires_at TIMESTAMP WITH TIME ZONE;
     ALTER TABLE bookings ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
     ALTER TABLE bookings ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'DIRECT';

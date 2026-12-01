@@ -20,6 +20,7 @@ import {
   Building,
 } from "lucide-react";
 import { toast } from "sonner";
+import { UpiPaymentQr } from "@/components/upi-payment-qr";
 
 interface Booking {
   id: string;
@@ -31,6 +32,7 @@ interface Booking {
   checkOut: string;
   nights: number;
   roomsCount: number;
+  assignedRoomNumbers: string[];
   adults: number;
   children: number;
   roomPrice: number;
@@ -38,7 +40,7 @@ interface Booking {
   taxes: number;
   grandTotal: number;
   status: "CONFIRMED" | "CANCELLED" | "COMPLETED";
-  paymentMethod: "AT_HOTEL" | "ONLINE";
+  paymentMethod: "AT_HOTEL" | "ONLINE" | "UPI";
   paymentStatus: "PENDING" | "PAID";
   guestName: string;
   guestPhone: string;
@@ -275,6 +277,7 @@ export default function MyBookingsPage() {
             {filteredBookings.map((b) => {
               const inDate = formatDisplayDate(b.checkIn);
               const outDate = formatDisplayDate(b.checkOut);
+              const awaitingUpiPayment = b.paymentMethod === "UPI" && b.paymentStatus === "PENDING";
 
               return (
                 <div
@@ -296,12 +299,14 @@ export default function MyBookingsPage() {
                     <div className="flex items-center self-start sm:self-auto">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${
-                          b.status === "CONFIRMED"
+                          awaitingUpiPayment
+                            ? "bg-amber-50 text-amber-800 border border-amber-200"
+                            : b.status === "CONFIRMED"
                             ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                             : "bg-neutral-100 text-neutral-600 border border-neutral-200"
                         }`}
                       >
-                        {b.status === "CONFIRMED" ? "Confirmed Reservation" : "Cancelled"}
+                        {awaitingUpiPayment ? "Payment Pending" : b.status === "CONFIRMED" ? "Confirmed Reservation" : "Cancelled"}
                       </span>
                     </div>
                   </div>
@@ -324,6 +329,12 @@ export default function MyBookingsPage() {
                         <h3 className="text-base sm:text-xl font-semibold text-neutral-900">
                           {b.roomTitle}
                         </h3>
+                        {!awaitingUpiPayment && b.assignedRoomNumbers?.length > 0 && (
+                          <p className="mt-1 text-xs font-semibold text-emerald-800">
+                            Assigned room{b.assignedRoomNumbers.length > 1 ? "s" : ""}:{" "}
+                            {b.assignedRoomNumbers.map((roomNumber) => `Room ${roomNumber}`).join(", ")}
+                          </p>
+                        )}
                         <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-0.5">
                           <MapPin size={13} className="text-neutral-400 shrink-0" />
                           <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
@@ -382,7 +393,11 @@ export default function MyBookingsPage() {
                         </div>
                         <div className="flex lg:block items-center justify-between text-[11px] sm:text-xs text-neutral-600 mt-0.5">
                           <span>
-                            {b.paymentMethod === "AT_HOTEL" ? "Pay at Hotel (Cash / UPI)" : "Paid Online"}
+                            {b.paymentMethod === "AT_HOTEL"
+                              ? "Pay at Hotel (Cash / UPI)"
+                              : b.paymentMethod === "UPI"
+                                ? b.paymentStatus === "PAID" ? "UPI paid" : "UPI payment pending verification"
+                                : b.paymentStatus === "PAID" ? "Paid Online" : "Online payment pending"}
                           </span>
                           <span className="text-[10px] sm:text-[11px] text-neutral-500 lg:block">
                             (Incl. ₹{b.taxes.toLocaleString()} GST)
@@ -499,10 +514,27 @@ export default function MyBookingsPage() {
                       {voucherBooking.children > 0 ? `, ${voucherBooking.children} Children` : ""})
                     </span>
                   </div>
+                  {!(voucherBooking.paymentMethod === "UPI" && voucherBooking.paymentStatus === "PENDING") &&
+                    voucherBooking.assignedRoomNumbers?.length > 0 && (
+                    <div>
+                      <span className="text-neutral-500 block text-[11px] sm:text-xs">Assigned Room</span>
+                      <span className="font-semibold text-emerald-800">
+                        {voucherBooking.assignedRoomNumbers
+                          .map((roomNumber) => `Room ${roomNumber}`)
+                          .join(", ")}
+                      </span>
+                    </div>
+                  )}
                   <div>
                     <span className="text-neutral-500 block text-[11px] sm:text-xs">Status</span>
-                    <span className={`font-semibold ${voucherBooking.status === "CONFIRMED" ? "text-emerald-700" : "text-neutral-600"}`}>
-                      {voucherBooking.status}
+                    <span className={`font-semibold ${
+                      voucherBooking.paymentMethod === "UPI" && voucherBooking.paymentStatus === "PENDING"
+                        ? "text-amber-700"
+                        : voucherBooking.status === "CONFIRMED" ? "text-emerald-700" : "text-neutral-600"
+                    }`}>
+                      {voucherBooking.paymentMethod === "UPI" && voucherBooking.paymentStatus === "PENDING"
+                        ? "Payment Pending"
+                        : voucherBooking.status}
                     </span>
                   </div>
                 </div>
@@ -518,7 +550,7 @@ export default function MyBookingsPage() {
                     <span className="font-medium text-neutral-900">₹{voucherBooking.totalAmount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-neutral-600">Taxes (GST 12%):</span>
+                    <span className="text-neutral-600">Taxes (GST):</span>
                     <span className="font-medium text-neutral-900">₹{voucherBooking.taxes.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between py-2 border-t border-b border-neutral-200 font-semibold text-neutral-900 text-sm">
@@ -528,10 +560,26 @@ export default function MyBookingsPage() {
                   <div className="flex justify-between text-xs pt-1">
                     <span className="text-neutral-500">Payment Option:</span>
                     <span className="font-medium text-neutral-900">
-                      {voucherBooking.paymentMethod === "AT_HOTEL" ? "Pay at Hotel on Arrival" : "Online Pre-paid"}
+                      {voucherBooking.paymentMethod === "AT_HOTEL"
+                        ? "Pay at Hotel on Arrival"
+                        : voucherBooking.paymentMethod === "UPI"
+                          ? "UPI transfer"
+                          : voucherBooking.paymentStatus === "PAID" ? "Online prepaid" : "Online payment pending"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-neutral-500">Payment Status:</span>
+                    <span className={`font-medium ${voucherBooking.paymentStatus === "PAID" ? "text-emerald-700" : "text-amber-700"}`}>
+                      {voucherBooking.paymentStatus === "PAID" ? "Paid" : "Pending verification"}
                     </span>
                   </div>
                 </div>
+                {voucherBooking.paymentMethod === "UPI" && voucherBooking.paymentStatus === "PENDING" && (
+                  <UpiPaymentQr
+                    amount={voucherBooking.grandTotal}
+                    bookingNumber={voucherBooking.bookingNumber}
+                  />
+                )}
               </div>
 
               <div>

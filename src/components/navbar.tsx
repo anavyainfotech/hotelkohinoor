@@ -52,7 +52,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
             <Link href="/" className="flex items-center gap-2.5 group">
               <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">
                 <Image
-                  src="/kohinoor-logo.png"
+                  src="/kohinoor-logo-gold-cuts.png"
                   alt="Hotel Kohinoor Diamond Logo"
                   width={64}
                   height={64}

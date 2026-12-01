@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ROOMS_DATA } from "@/data/rooms-data";
+import { isContactOnlyRoom } from "@/lib/room-pricing";
 import { AmenityIcon } from "@/components/amenity-icon";
 import {
   Users,
@@ -35,11 +36,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const room = ROOMS_DATA.find((r) => r.slug === slug);
-  if (!room) return { title: "Room Not Found | Hotel Kohinoor" };
+  if (!room) {
+    return {
+      title: "Room Not Found | Hotel Kohinoor",
+      description: "Browse hotel rooms and booking options at Hotel Kohinoor in Bhabua, Kaimur.",
+    };
+  }
 
   return {
-    title: `${room.title} in Bhabua | Hotel Kohinoor`,
-    description: `Book ${room.title} at Hotel Kohinoor, Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Starting ₹${room.price}/night. Includes Wi-Fi, 24/7 power backup, and pristine attached bath.`,
+    title: `${room.title} in Bhabua | Kohinoor`,
+    description: isContactOnlyRoom(room.slug)
+      ? `Enquire about ${room.title} availability and arrangements at Hotel Kohinoor in Bhabua, Kaimur.`
+      : `Book ${room.title} in Bhabua at Hotel Kohinoor. Starting ₹${room.price}/night. Check room details, amenities and availability.`,
   };
 }
 

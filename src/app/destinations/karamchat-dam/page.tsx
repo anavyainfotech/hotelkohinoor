@@ -3,13 +3,31 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Navigation, Clock, ShieldCheck, ArrowLeft, Waves, Sunset, Fish } from "lucide-react";
+import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Karamchat Dam Durgavati Reservoir | Hotel in Bhabua",
+  title: "Karamchat Dam, Kaimur | Durgavati Reservoir",
   description:
-    "Explore Karamchat Durgavati Dam, 26 km from Hotel Kohinoor Bhabua. Perfect eco-tourism lake picnic spot with scenic sunset views in Kaimur.",
+    "Visit Karamchat Dam, also known as Durgavati Reservoir, near Bhabua. Find travel tips for a peaceful day trip in Kaimur.",
 };
+
+const galleryItems = [
+  {
+    src: "/karamchat-dam-reservoir-view.png",
+    alt: "Durgavati Reservoir and the green hill at Karamchat Dam",
+    caption: "Karamchat Dam & Reservoir",
+  },
+  {
+    src: "/karamchat-dam-cliff-reservoir.png",
+    alt: "Rocky cliffs beside the water at Karamchat Dam",
+    caption: "Reservoir Cliffs",
+  },
+  {
+    src: "/karamchat-dam-rocky-hill.png",
+    alt: "Rocky hill rising above the Durgavati Reservoir",
+    caption: "Kaimur Hills & Water",
+  },
+];
 
 export default function KaramchatDamPage() {
   return (
@@ -56,49 +74,40 @@ export default function KaramchatDamPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
           <div className="lg:col-span-8 space-y-8">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Karamchat Reservoir</h2>
+              <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Karamchat Dam in Kaimur</h2>
               <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Karamchat Dam, also known widely as the Durgavati Reservoir, is one of the most magnificent water bodies in south-western Bihar. Spanning across vast valleys framed by the undulating green ridges of the Kaimur hills, the dam provides vital irrigation while serving as an exceptionally peaceful tourist getaway.
+                Karamchat Dam, also called the Durgavati Reservoir, is a large water body in Kaimur district. The reservoir sits among the hills and open countryside, making it a quiet stop for visitors exploring places to visit near Bhabua.
               </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                The placid waters reflect blue skies and mountain silhouettes, making it a favorite for landscape photographers, bird lovers, and travelers seeking quiet contemplation away from city hustle.
+                Many people visit for the open views, fresh air and changing colours around sunrise or sunset. Karamchat Dam is about 26 km from Hotel Kohinoor in Bhabua. Conditions and access can vary, so check locally before planning your trip.
               </p>
             </div>
 
-            {/* Highlights */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-sm bg-[#fcfbf9] border border-neutral-200/60">
-                <Sunset className="text-amber-600 mb-2" size={22} />
-                <h4 className="text-sm font-medium text-neutral-900">Golden Hour Views</h4>
-                <p className="text-xs text-neutral-500 font-light mt-1">Stunning sunrises and sunsets mirroring across the reservoir.</p>
-              </div>
-              <div className="p-5 rounded-sm bg-[#fcfbf9] border border-neutral-200/60">
-                <Waves className="text-amber-600 mb-2" size={22} />
-                <h4 className="text-sm font-medium text-neutral-900">Fresh Breeze</h4>
-                <p className="text-xs text-neutral-500 font-light mt-1">Continuous cooling breeze straight off the hills and water.</p>
-              </div>
-              <div className="p-5 rounded-sm bg-[#fcfbf9] border border-neutral-200/60">
-                <Fish className="text-amber-600 mb-2" size={22} />
-                <h4 className="text-sm font-medium text-neutral-900">Eco Bird Habitat</h4>
-                <p className="text-xs text-neutral-500 font-light mt-1">Winter home to several migratory wetland bird species.</p>
-              </div>
+            <div>
+              <h3 className="text-xl font-medium text-neutral-900 mb-3">Why Visit Karamchat Dam?</h3>
+              <ul className="list-disc pl-5 space-y-2 text-sm text-neutral-600 font-light leading-relaxed">
+                <li>Take in views of the Durgavati Reservoir and surrounding Kaimur hills.</li>
+                <li>Visit in the cooler hours of the morning or near sunset for softer light.</li>
+                <li>Enjoy a quiet break outdoors and take your litter back with you.</li>
+                <li>Stay in marked public areas and keep a safe distance from the water’s edge.</li>
+              </ul>
             </div>
           </div>
 
           {/* Right Sidebar */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+            <div>
               <h3 className="text-lg font-medium text-neutral-900">Excursion Assistance</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">
-                Easily planned as an afternoon or sunset trip from Hotel Kohinoor, Bhabua.
+                Karamchat Dam is about 26 km from Hotel Kohinoor, Bhabua. It can be planned as a short day trip; travel time depends on road and traffic conditions.
               </p>
 
-              <div className="mt-5 space-y-3 text-xs text-neutral-700">
-                <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-amber-600" /> Round-Trip Taxi Booking Available</div>
-                <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-amber-600" /> Combine with Mundeshwari or Telhar</div>
-              </div>
+              <ul className="mt-4 list-disc pl-5 space-y-2 text-xs text-neutral-700">
+                <li>Ask the hotel team about local transport options.</li>
+                <li>Check access and weather before leaving.</li>
+              </ul>
 
-              <div className="mt-6 pt-5 border-t border-neutral-200 flex flex-col gap-2.5">
+              <div className="mt-5 flex flex-col gap-2.5">
                 <Link
                   href="/rooms"
                   className="w-full py-3 rounded-full bg-black text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-neutral-800 transition-all"
@@ -114,6 +123,35 @@ export default function KaramchatDamPage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 max-w-[1440px] 2xl:max-w-8xl mx-auto">
+        <div className="mb-6">
+          <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
+            Photo Gallery
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 mt-1">
+            Karamchat Dam & Durgavati Reservoir
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          {galleryItems.map((item) => (
+            <figure key={item.src}>
+              <div className="relative aspect-[4/3] xl:aspect-auto xl:h-72 overflow-hidden rounded-sm">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-2 text-sm text-neutral-600">
+                {item.caption}
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

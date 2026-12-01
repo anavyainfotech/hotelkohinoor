@@ -5,9 +5,9 @@ import { Wifi, Zap, Car, UtensilsCrossed, ShieldCheck, Clock, Luggage, Sparkles,
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Amenities & Facilities | Hotel Kohinoor Bhabua",
+  title: "Hotel Amenities in Bhabua | Kohinoor",
   description:
-    "Experience 100% generator backup, fast Wi-Fi, 24/7 room service, in-house restaurant & secure parking at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.",
+    "Explore AC rooms, Wi-Fi, 24-hour front desk, in-house dining and parking at Hotel Kohinoor in Bhabua, Kaimur.",
 };
 
 const allAmenities = [

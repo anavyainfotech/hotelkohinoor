@@ -92,10 +92,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  // Ensure title <= 60 chars and description <= 150 chars
-  const title = post.title.length > 55 ? post.title.slice(0, 52) + "..." : post.title;
+  // Keep generated metadata within the 60/150-character limits.
+  const title = post.title.length > 60 ? post.title.slice(0, 57) + "..." : post.title;
   const description =
-    post.excerpt.length > 145 ? post.excerpt.slice(0, 142) + "..." : post.excerpt;
+    post.excerpt.length > 150 ? post.excerpt.slice(0, 147) + "..." : post.excerpt;
 
   return {
     title,

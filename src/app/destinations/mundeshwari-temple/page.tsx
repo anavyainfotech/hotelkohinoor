@@ -3,13 +3,31 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Navigation, Clock, Compass, PhoneCall, ArrowLeft, Calendar, ShieldCheck } from "lucide-react";
+import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Maa Mundeshwari Temple Guide | Hotel in Bhabua",
+  title: "Maa Mundeshwari Temple, Kaimur | Guide",
   description:
-    "Complete pilgrimage guide to Maa Mundeshwari Temple (343 CE), Pawra Hill. Just 12 km from Hotel Kohinoor, Bhabua. Taxi assistance & AC stay.",
+    "Plan a visit to Maa Mundeshwari Temple in Kaimur. Find temple history, darshan tips, distance from Bhabua and places to stay.",
 };
+
+const galleryItems = [
+  {
+    src: "/mundeshwari-temple.jpg",
+    alt: "Maa Mundeshwari Temple on Pawra Hill",
+    caption: "Maa Mundeshwari Temple",
+  },
+  {
+    src: "/mundeshwari-wildlife-eco-park.jpg",
+    alt: "Aerial view of the Wildlife Eco Park near Mundeshwari",
+    caption: "Wildlife Eco Park",
+  },
+  {
+    src: "/mundeshwari-chaturmukhi-shivling.jpg",
+    alt: "Flower-adorned Chaturmukhi Shivling at Maa Mundeshwari Temple",
+    caption: "Chaturmukhi Shivling",
+  },
+];
 
 export default function MundeshwariPage() {
   return (
@@ -19,7 +37,7 @@ export default function MundeshwariPage() {
       {/* Hero Banner */}
       <section className="relative h-[55vh] sm:h-[60vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
         <Image
-          src="/mundeshwari.jpg"
+          src="/mundeshwari-temple.jpg"
           alt="Maa Mundeshwari Devi Temple - Bhabua, Kaimur"
           fill
           priority
@@ -56,54 +74,52 @@ export default function MundeshwariPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
           <div className="lg:col-span-8 space-y-8">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">Historical & Spiritual Significance</h2>
+              <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Maa Mundeshwari Temple in Kaimur</h2>
               <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Erected at an elevation of roughly 600 feet on the summit of Pawra Hill, the Maa Mundeshwari Temple is officially acknowledged by the Archaeological Survey of India (ASI) as the oldest functional temple in the Indian subcontinent, with verified inscriptions dating back to 343 CE during the Gupta dynasty.
+                Maa Mundeshwari Temple stands on Pawra Hill near Bhagwanpur in Kaimur district. It is often described as one of India’s oldest functional temples. An inscription at the site dates to 343 CE, making this an important place for pilgrims and people interested in the history of Kaimur.
               </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Dedicated to Goddess Shakti (Mundeshwari) and Lord Shiva (represented by a rare Chaturmukhi / Four-faced Shivling), the temple was masterfully crafted in Nagara-style stone architecture with an extremely rare octagonal plan.
+                The temple is dedicated to Goddess Mundeshwari and Lord Shiva. Visitors come to see its stone architecture, octagonal layout and the four-faced Shivling. The hilltop setting also gives the temple a peaceful atmosphere above the surrounding countryside.
+              </p>
+              <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
+                If you are looking for places to visit in Kaimur or a temple near Bhabua, Maa Mundeshwari is a popular choice for a half-day trip. The temple is about 12 km from Hotel Kohinoor in Bhabua.
               </p>
             </div>
 
             {/* Special Ritual */}
-            <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+            <div>
               <h3 className="text-lg font-medium text-neutral-900">The Unique Satvik Bali (Bloodless Sacrifice)</h3>
               <p className="mt-2 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
-                One of the most remarkable rituals observed here is the bloodless offering of goats (*Satvik Bali*). The priest chants sacred mantras and sprinkles Akshat (consecrated rice) on the goat, which immediately falls unconscious before the Goddess. Moments later, water is sprinkled, reviving the goat unharmed, which is then set free.
+                The temple is known for a local Satvik Bali tradition, described as a bloodless offering. Rituals and visitor arrangements may change, so ask temple staff for current guidance and follow local customs during your visit.
               </p>
             </div>
 
             {/* Visitor Tips */}
             <div>
-              <h3 className="text-xl font-medium text-neutral-900 mb-4">Traveler & Pilgrim Guidelines</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-sm border border-neutral-200/60 bg-neutral-50/50">
-                  <h4 className="text-sm font-medium text-neutral-900">Darshan Timings</h4>
-                  <p className="text-xs text-neutral-500 font-light mt-1">Open 6:00 AM to 7:00 PM daily. Aarti is performed at sunrise and sunset.</p>
-                </div>
-                <div className="p-4 rounded-sm border border-neutral-200/60 bg-neutral-50/50">
-                  <h4 className="text-sm font-medium text-neutral-900">Best Time to Visit</h4>
-                  <p className="text-xs text-neutral-500 font-light mt-1">October to March (pleasant hill breeze) and during Chaitra / Sharad Navratri.</p>
-                </div>
-              </div>
+              <h3 className="text-xl font-medium text-neutral-900 mb-3">Visitor Tips</h3>
+              <ul className="list-disc pl-5 space-y-2 text-sm text-neutral-600 font-light leading-relaxed">
+                <li>Visit during daylight and check locally for current darshan and aarti timings.</li>
+                <li>October to March is usually more comfortable for the hill visit. Navratri can be busy.</li>
+                <li>Wear comfortable shoes and follow the temple’s instructions at the site.</li>
+              </ul>
             </div>
           </div>
 
           {/* Right Sidebar: Route & Hotel Kohinoor Assistance */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+            <div>
               <h3 className="text-lg font-medium text-neutral-900">Stay & Visit Assistance</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">
-                Hotel Kohinoor is one of the closest and most convenient places to stay for devotees visiting Maa Mundeshwari Temple.
+                Hotel Kohinoor is a hotel in Bhabua, around 12 km from Maa Mundeshwari Temple. Guests can ask the front desk about local transport and planning a temple visit.
               </p>
 
-              <div className="mt-5 space-y-3 text-xs text-neutral-700">
-                <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-amber-600" /> Direct Taxi & Auto Booking at Desk</div>
-                <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-amber-600" /> Morning Darshan Wakeup Calls</div>
-                <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-amber-600" /> Pure Homestyle Vegetarian Food</div>
-              </div>
+              <ul className="mt-4 list-disc pl-5 space-y-2 text-xs text-neutral-700">
+                <li>Ask about taxi or auto options at the desk.</li>
+                <li>Check meal options and timings with the hotel team.</li>
+                <li>Allow extra travel time during festivals and busy days.</li>
+              </ul>
 
-              <div className="mt-6 pt-5 border-t border-neutral-200 flex flex-col gap-2.5">
+              <div className="mt-5 flex flex-col gap-2.5">
                 <Link
                   href="/rooms"
                   className="w-full py-3 rounded-full bg-black text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-neutral-800 transition-all"
@@ -119,6 +135,35 @@ export default function MundeshwariPage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 max-w-[1440px] 2xl:max-w-8xl mx-auto">
+        <div className="mb-6">
+          <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
+            Photo Gallery
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 mt-1">
+            Maa Mundeshwari Temple & Wildlife Eco Park
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          {galleryItems.map((item) => (
+            <figure key={item.src}>
+              <div className="relative aspect-[4/3] xl:aspect-auto xl:h-72 overflow-hidden rounded-sm">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-2 text-sm text-neutral-600">
+                {item.caption}
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

@@ -10,15 +10,12 @@ import { BookingModal, BookingData } from "./booking-modal";
 import { DualCalendarDayPicker } from "./dual-calendar-day-picker";
 
 const roomOptions = [
-  { id: "Super Deluxe AC Room", name: "Super Deluxe AC Room", price: "₹1,999", desc: "Room 112 • King Bed + Sofa • Geyser" },
-  { id: "Deluxe Double AC Room", name: "Deluxe Double AC Room", price: "₹1,499", desc: "Rooms 101, 109-111 • AC + Geyser" },
-  { id: "Standard Double Bed AC", name: "Standard Double Bed AC", price: "₹1,199", desc: "Rooms 113, 114, 204, 208 • AC Double" },
-  { id: "Standard Single Bed AC", name: "Standard Single Bed AC", price: "₹899", desc: "Rooms 103, 115, 207 • Single AC" },
-  { id: "Double Bed Non-AC (Cooler)", name: "Double Bed Non-AC (Cooler)", price: "₹799", desc: "Rooms 102, 104, 108, 205, 210" },
-  { id: "Single Bed Non-AC (Cooler)", name: "Single Bed Non-AC (Cooler)", price: "₹499", desc: "Rooms 105-107, 203, 209 • Economy" },
-  { id: "Group Hall + Room (20 Person)", name: "Group Hall + Room (20 Person)", price: "₹3,499", desc: "Units 201 & 202 • 20 Guests" },
-  { id: "Staff Room", name: "Staff Room", price: "₹400", desc: "Room 206 • 2nd Floor Staff Stay" },
-  { id: "Rooftop Banquet & Marriage Hall", name: "Rooftop Banquet & Marriage Hall", price: "₹15,000", desc: "Upper Floor Event Venue • 50-250 Guests" },
+  { id: "Super Deluxe AC Room", name: "Super Deluxe AC Room", price: "₹2,499 + GST", desc: "Breakfast • Tea/Coffee • Bath Kit" },
+  { id: "Deluxe Double AC Room", name: "Deluxe Double AC Room", price: "₹1,799 + GST", desc: "Tea/Coffee • Bath Kit" },
+  { id: "Standard Double Bed AC", name: "Standard Double Bed AC", price: "₹1,499 + GST", desc: "AC + Geyser" },
+  { id: "Standard Single Bed AC", name: "Standard Single Bed AC", price: "₹1,199 + GST", desc: "AC + Geyser" },
+  { id: "Double Bed Non-AC (Cooler)", name: "Double Bed Non-AC (Cooler)", price: "₹999", desc: "Air Cooler" },
+  { id: "Single Bed Non-AC (Cooler)", name: "Single Bed Non-AC (Cooler)", price: "₹599", desc: "Economy • Air Cooler" },
 ];
 
 export function Hero() {
