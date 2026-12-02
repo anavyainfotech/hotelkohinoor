@@ -267,7 +267,7 @@ export default function MyBookingsPage() {
             <Building className="mx-auto text-neutral-400 mb-2" size={32} />
             <h3 className="text-sm sm:text-base font-semibold text-neutral-900">No Reservations In This View</h3>
             <p className="text-xs text-neutral-500 mt-1 max-w-sm mx-auto">
-              Plan your visit to Bhabua with Hotel Kohinoor. Clean rooms, 24x7 service and dining at Jay Prakash Chowk, Ward No. 4, Chainpur Road.
+              Plan your visit to Bhabua with Hotel Kohinoor. Clean rooms, 24x7 service and dining at Jai Prakash Chowk, Ward No. 4, Chainpur Road.
             </p>
             <Link
               href="/book"
@@ -342,7 +342,7 @@ export default function MyBookingsPage() {
                         )}
                         <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-0.5">
                           <MapPin size={13} className="text-neutral-400 shrink-0" />
-                          <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
+                          <span>Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
                         </div>
                       </div>
 
@@ -457,7 +457,7 @@ export default function MyBookingsPage() {
 
         {/* Footer Support Info */}
         <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-neutral-600 gap-2 border-t border-neutral-200 pt-4">
-          <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 - 24x7 Front Desk</span>
+          <span>Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 - 24x7 Front Desk</span>
           <a href="tel:06189223608" className="font-medium text-neutral-900 hover:underline">
             Reception Desk: 06189-223608 / +91 94310 88200
           </a>

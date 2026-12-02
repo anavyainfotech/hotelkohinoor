@@ -21,7 +21,7 @@ export const blogPosts: BlogPost[] = [
       Perched atop the tranquil Pawra Hill near Bhabua, Maa Mundeshwari Temple is widely recognized by historians and archaeologists as one of the oldest functional temples in India, with inscriptions dating back to 635 CE during the Gupta era.
 
       ### How to Reach from Hotel Kohinoor
-      The temple is situated roughly 12 to 14 km from Hotel Kohinoor at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. A comfortable taxi or private auto arranged from our reception can get you there in approximately 25 to 30 minutes. The uphill road is well-paved, and stone steps as well as a motorable road take you straight to the shrine area.
+      The temple is situated roughly 12 to 14 km from Hotel Kohinoor at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. A comfortable taxi or private auto arranged from our reception can get you there in approximately 25 to 30 minutes. The uphill road is well-paved, and stone steps as well as a motorable road take you straight to the shrine area.
 
       ### Timings & Aarti
       - **Morning Darshan:** 06:00 AM – 12:30 PM
@@ -62,16 +62,16 @@ export const blogPosts: BlogPost[] = [
   {
     id: "3",
     slug: "staying-at-patel-chowk-bhabua-travel-tips",
-    title: "Where to Stay in Bhabua: Jay Prakash Chowk",
+    title: "Where to Stay in Bhabua: Jai Prakash Chowk",
     excerpt: "Central connectivity, easy transit to Bhabua Road station, and instant access to key commercial hubs and pilgrimage routes.",
     content: `
-      Choosing the right base makes all the difference when visiting Bhabua for business meetings, weddings, or spiritual pilgrimages. Here is why staying at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 offers unmatched convenience.
+      Choosing the right base makes all the difference when visiting Bhabua for business meetings, weddings, or spiritual pilgrimages. Here is why staying at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 offers unmatched convenience.
 
       ### Seamless Transit & Connectivity
-      Jay Prakash Chowk acts as the junction connecting Bhabua city with Chainpur, Mohania (Bhabua Road Railway Station), and the Kaimur hill range. From here, local transport, shared autos, and intercity taxis are available 24 hours a day.
+      Jai Prakash Chowk acts as the junction connecting Bhabua city with Chainpur, Mohania (Bhabua Road Railway Station), and the Kaimur hill range. From here, local transport, shared autos, and intercity taxis are available 24 hours a day.
 
       ### Why Guests Choose Hotel Kohinoor
-      - **Central Comfort:** Situated at Jay Prakash Chowk, Ward No. 4, Chainpur Road, saving you valuable transit time.
+      - **Central Comfort:** Situated at Jai Prakash Chowk, Ward No. 4, Chainpur Road, saving you valuable transit time.
       - **Modern Facilities:** Generator power backup, fast Wi-Fi, air-conditioned rooms, and secure parking.
       - **Fresh In-House Dining:** Wholesome North Indian dishes served right to your room after a long travel day.
       - **Local Assistance:** Our 24/7 reception desk assists with travel arrangements, rental vehicles, and local itinerary planning.

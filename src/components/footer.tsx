@@ -41,7 +41,7 @@ export function Footer() {
               </Link>
 
               <p className="mt-5 text-sm text-neutral-300 font-normal leading-relaxed max-w-sm">
-                Located at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur. Experience warm traditional hospitality, modern amenities, and peaceful stays in the heart of Kaimur.
+                Located at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur. Experience warm traditional hospitality, modern amenities, and peaceful stays in the heart of Kaimur.
               </p>
             </div>
           </div>

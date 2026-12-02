@@ -46,7 +46,7 @@ export default function DiningPage() {
           In-House Hotel Dining in Bhabua
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
-          Savor freshly prepared vegetarian and non-vegetarian flavors crafted with hygienic ingredients and delivered right to your suite. Enjoy the best dining experience at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.
+          Savor freshly prepared vegetarian and non-vegetarian flavors crafted with hygienic ingredients and delivered right to your suite. Enjoy the best dining experience at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.
         </p>
       </section>
 

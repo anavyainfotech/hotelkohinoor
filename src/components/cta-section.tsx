@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, PhoneCall, CheckCircle2 } from "lucide-react";
 
@@ -65,15 +66,15 @@ export function CtaSection() {
 
             {/* CTA Buttons */}
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <button className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-black text-white hover:bg-neutral-800 text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer shadow-sm">
+              <Link href="/rooms" className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-black text-white hover:bg-neutral-800 text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer shadow-sm">
                 <span>Book Your Stay</span>
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </button>
+              </Link>
 
-              <button className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-neutral-300 hover:border-black bg-transparent text-neutral-900 text-sm font-medium tracking-wide transition-all active:scale-95 cursor-pointer">
+              <Link href="/contact" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-neutral-300 hover:border-black bg-transparent text-neutral-900 text-sm font-medium tracking-wide transition-all active:scale-95 cursor-pointer">
                 <PhoneCall size={16} className="text-neutral-700" />
                 <span>Contact Desk</span>
-              </button>
+              </Link>
             </div>
           </motion.div>
         </div>

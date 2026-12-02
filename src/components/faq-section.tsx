@@ -13,7 +13,7 @@ const faqs = [
   {
     question: "How far is Maa Mundeshwari Temple from the hotel?",
     answer:
-      "The historic Maa Mundeshwari Temple is approximately 12 to 14 km (around 25–30 minutes drive) from Hotel Kohinoor at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Our front desk can also assist you with local taxi or auto arrangements.",
+      "The historic Maa Mundeshwari Temple is approximately 12 to 14 km (around 25–30 minutes drive) from Hotel Kohinoor at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Our front desk can also assist you with local taxi or auto arrangements.",
   },
   {
     question: "Do you have power backup and 24-hour room service?",
@@ -33,7 +33,7 @@ const faqs = [
   {
     question: "How can I reach Hotel Kohinoor from the railway station or bus stand?",
     answer:
-      "The Bhabua Bus Stand is just 3 km away. For train travelers, Bhabua Road (Mohania) Railway Station is the nearest major railhead, well connected by direct autos and taxis to our hotel at Jay Prakash Chowk, Ward No. 4, Chainpur Road.",
+      "The Bhabua Bus Stand is just 3 km away. For train travelers, Bhabua Road (Mohania) Railway Station is the nearest major railhead, well connected by direct autos and taxis to our hotel at Jai Prakash Chowk, Ward No. 4, Chainpur Road.",
   },
 ];
 

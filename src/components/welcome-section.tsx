@@ -2,15 +2,16 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "motion/react";
-import { MapPin, Clock, Utensils, ShieldCheck, PhoneCall } from "lucide-react";
+import { MapPin, Clock, Utensils, ShieldCheck } from "lucide-react";
 
 export function WelcomeSection() {
   const highlights = [
     {
       icon: MapPin,
       title: "Prime Location",
-      desc: "Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua — near Maa Mundeshwari Temple & main market.",
+      desc: "Convenient access to Maa Mundeshwari Temple and the main market.",
     },
     {
       icon: Clock,
@@ -67,7 +68,7 @@ export function WelcomeSection() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed font-light">
-            Hotel Kohinoor offers AC and cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur. It is a convenient base for family and business visits, or a trip to Maa Mundeshwari Temple, about 12 km away.
+            Hotel Kohinoor offers AC and cooler rooms in Bhabua, Kaimur. It is a convenient base for family and business visits, or a trip to Maa Mundeshwari Temple, about 12 km away.
           </p>
 
           <p className="mt-2 text-sm sm:text-base text-neutral-500 leading-relaxed font-light">
@@ -91,13 +92,9 @@ export function WelcomeSection() {
 
           {/* Action Call */}
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <button className="flex items-center gap-2 px-7 py-3 rounded-full bg-black text-white hover:bg-neutral-800 text-sm font-normal tracking-wide shadow-md active:scale-95 transition-all cursor-pointer">
+            <Link href="/rooms" className="flex items-center gap-2 px-7 py-3 rounded-full bg-black text-white hover:bg-neutral-800 text-sm font-normal tracking-wide shadow-md active:scale-95 transition-all cursor-pointer">
               <span>Explore Our Rooms</span>
-            </button>
-            <div className="flex items-center gap-2 text-sm font-normal text-neutral-600">
-              <PhoneCall size={16} className="text-neutral-800" />
-              <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
-            </div>
+            </Link>
           </div>
         </motion.div>
       </div>

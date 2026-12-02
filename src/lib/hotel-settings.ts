@@ -12,6 +12,6 @@ export const DEFAULT_HOTEL_SETTINGS: HotelSettings = {
   mobile: "+91 77396 50099",
   landline: "06189-223608",
   whatsappNumber: "917739650099",
-  address: "Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur, Bihar – 821101",
+  address: "Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur, Bihar – 821101",
   upiId: "paytm.s21hdas@pty",
 };

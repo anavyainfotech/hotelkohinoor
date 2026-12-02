@@ -17,6 +17,7 @@ const rooms = [
     image: "/luxury-room.jpg",
     guests: "2-3 Guests",
     size: "320 sq ft",
+    features: ["Split AC", "King Bed", "Smart TV", "Geyser"]
   },
   {
     id: "room-deluxe-double-ac",
@@ -26,8 +27,9 @@ const rooms = [
     priceNote: "5% GST extra",
     period: "/ night",
     image: "/room-super-deluxe.jpg",
-    guests: "2-3 Guests",
+    guests: "2 Guests",
     size: "260 sq ft",
+    features: ["Split AC", "Geyser", "Wi-Fi", "LED TV"]
   },
   {
     id: "room-standard-double-ac",
@@ -37,8 +39,9 @@ const rooms = [
     priceNote: "5% GST extra",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "2-3 Guests",
+    guests: "2 Guests",
     size: "220 sq ft",
+    features: ["AC", "Geyser", "Wi-Fi", "Parking"]
   },
   {
     id: "room-standard-single-ac",
@@ -48,8 +51,9 @@ const rooms = [
     priceNote: "5% GST extra",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "2-3 Guests",
+    guests: "1-2 Guests",
     size: "160 sq ft",
+    features: ["AC", "Geyser", "Wi-Fi", "Room Service"]
   },
   {
     id: "room-double-bed-non-ac",
@@ -59,7 +63,7 @@ const rooms = [
     priceNote: "No GST",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "2-3 Guests",
+    guests: "2 Guests",
     size: "200 sq ft",
   },
   {
@@ -70,7 +74,7 @@ const rooms = [
     priceNote: "No GST",
     period: "/ night",
     image: "/room-deluxe.jpg",
-    guests: "2-3 Guests",
+    guests: "1 Guest",
     size: "140 sq ft",
   },
   {
@@ -181,12 +185,17 @@ export function RoomsSection() {
                       <Maximize2 size={13} className="text-neutral-400" />
                       {room.size}
                     </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Wind size={13} className="text-neutral-400" />
-                      AC
-                    </span>
                   </div>
+                  {/* Features Chips */}
+                  {room.features && (
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {room.features.map((feature) => (
+                        <span key={feature} className="text-[10px] bg-neutral-100 text-neutral-600 px-2 py-0.5 rounded-full font-medium">
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

@@ -41,7 +41,7 @@ export default function RootLayout({
     name: "Hotel Kohinoor",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Jay Prakash Chowk, Ward No. 4, Chainpur Road",
+      streetAddress: "Jai Prakash Chowk, Ward No. 4, Chainpur Road",
       addressLocality: "Bhabua",
       addressRegion: "Bihar",
       postalCode: "821101",

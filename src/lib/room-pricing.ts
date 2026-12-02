@@ -13,9 +13,9 @@ const ROOM_CONFIGURATION: Record<
   "room-super-deluxe-ac": { price: 2499, guests: "2-3 Guests", description: "Premium air-conditioned room with a king bed, sofa seating, Wi-Fi, power backup, and an attached bathroom with a geyser.", taxable: true, includesDriverRoom: true, totalRooms: 1 },
   "room-deluxe-double-ac": { price: 1799, guests: "2-3 Guests", description: "Popular double AC room with an attached bathroom, geyser, Wi-Fi, tea and coffee, and a free bath kit.", taxable: true, includesDriverRoom: true, totalRooms: 3 },
   "room-standard-double-ac": { price: 1499, guests: "2-3 Guests", description: "Comfortable double AC room with an attached bathroom, geyser, Wi-Fi, and power backup.", taxable: true, includesDriverRoom: true, totalRooms: 5 },
-  "room-standard-single-ac": { price: 1199, guests: "2-3 Guests", description: "Affordable single-bed AC room with an attached bathroom, geyser, Wi-Fi, and room service.", taxable: true, includesDriverRoom: true, totalRooms: 3 },
+  "room-standard-single-ac": { price: 1199, guests: "1-2 Guests", description: "Affordable single-bed AC room with an attached bathroom, geyser, Wi-Fi, and room service.", taxable: true, includesDriverRoom: true, totalRooms: 3 },
   "room-double-bed-non-ac": { price: 999, guests: "2-3 Guests", description: "Budget double-bed room with an air cooler, attached bathroom, Wi-Fi, and food service.", taxable: false, totalRooms: 5 },
-  "room-single-bed-non-ac": { price: 599, guests: "2-3 Guests", description: "Economy single-bed room with an air cooler, attached bathroom, Wi-Fi, and food service.", taxable: false, totalRooms: 5 },
+  "room-single-bed-non-ac": { price: 599, guests: "1 Guest", description: "Economy single-bed room with an air cooler, attached bathroom, Wi-Fi, and food service.", taxable: false, totalRooms: 5 },
   "room-group-hall-room": { price: 3499, title: "Meeting Hall (20 Person)", guests: "15-20 Guests", description: "A private meeting space for business meetings and group gatherings. Contact the hotel to discuss availability and arrangements.", taxable: false },
   "room-driver-staff": { price: 400, taxable: false },
 };
@@ -74,7 +74,8 @@ export function calculateRoomPrice(
   guestCount: number
 ): RoomPriceSummary {
   const roomTotal = roomPrice * nights * roomsCount;
-  const additionalGuestTotal = Math.max(guestCount - roomsCount * 2, 0) * 250 * nights;
+  const baseCapacityPerRoom = ["room-super-deluxe-ac", "room-deluxe-double-ac", "room-standard-double-ac", "room-double-bed-non-ac"].includes(roomId) ? 3 : (roomId === "room-standard-single-ac" ? 2 : 1);
+  const additionalGuestTotal = Math.max(guestCount - roomsCount * baseCapacityPerRoom, 0) * 250 * nights;
   const taxable = ROOM_CONFIGURATION[roomId]?.taxable ?? roomPrice > 1000;
   const taxes = taxable ? Math.round((roomTotal + additionalGuestTotal) * 0.05) : 0;
 

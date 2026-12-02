@@ -73,7 +73,7 @@ export default function RoomsPage() {
       {/* Page Header */}
       <section className="pt-6 sm:pt-10 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto border-b border-neutral-100">
         <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
-          Hotel Kohinoor • Jay Prakash Chowk, Ward No. 4, Chainpur Road
+          Hotel Kohinoor • Jai Prakash Chowk, Ward No. 4, Chainpur Road
         </span>
         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
           Hotel Rooms &amp; Event Spaces in Bhabua

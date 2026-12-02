@@ -246,8 +246,11 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
 
   const maxGuestsPerRoom = React.useMemo(() => {
     if (!selectedRoom) return 1;
+    // Single non-AC = 1, Single AC = 2, Double = 3
+    if (selectedRoom.id === "room-single-bed-non-ac") return 1;
+    if (selectedRoom.id === "room-standard-single-ac") return 2;
     const match = selectedRoom.guests.match(/(\d+)(?:-(\d+))?\s*Guests?/i);
-    return match ? Number(match[2] || match[1]) : 1;
+    return match ? Number(match[2] || match[1]) : 3;
   }, [selectedRoom]);
 
   const maxAllowedGuests = maxGuestsPerRoom * roomsCount;
@@ -361,7 +364,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                 <span>Stay Dates & Occupancy</span>
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
                     Check-in Date
@@ -398,14 +401,15 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                   />
                 </div>
 
-                <div>
+                <div className="relative">
                   <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
                     Adults (12+ yrs)
                   </label>
                   <select
                     value={adults}
                     onChange={(e) => setAdults(Number(e.target.value))}
-                    className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
+                    className="w-full text-sm py-2 px-3 bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-1 focus:ring-black outline-none transition-all cursor-pointer appearance-none"
+                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.75rem center', backgroundSize: '1.5em' }}
                   >
                     {Array.from({ length: remainingGuestLimit }, (_, index) => index + 1).map((num) => (
                       <option key={num} value={num}>
@@ -415,14 +419,15 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                   </select>
                 </div>
 
-                <div>
+                <div className="relative">
                   <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
                     Children (below 12 yrs)
                   </label>
                   <select
                     value={childrenCount}
                     onChange={(e) => setChildrenCount(Number(e.target.value))}
-                    className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
+                    className="w-full text-sm py-2 px-3 bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-1 focus:ring-black outline-none transition-all cursor-pointer appearance-none"
+                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.75rem center', backgroundSize: '1.5em' }}
                   >
                     {Array.from({ length: remainingChildLimit + 1 }, (_, index) => index).map((num) => (
                       <option key={num} value={num}>
@@ -432,14 +437,15 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                   </select>
                 </div>
 
-                <div>
+                <div className="relative">
                   <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
                     Number of Rooms
                   </label>
                   <select
                     value={roomsCount}
                     onChange={(e) => setRoomsCount(Number(e.target.value))}
-                    className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
+                    className="w-full text-sm py-2 px-3 bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-1 focus:ring-black outline-none transition-all cursor-pointer appearance-none"
+                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.75rem center', backgroundSize: '1.5em' }}
                   >
                     {[1, 2, 3, 4, 5].map((num) => (
                       <option key={num} value={num}>
@@ -663,7 +669,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                 <span>Need Phone Booking Help?</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                Contact Hotel Kohinoor reception desk at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101:
+                Contact Hotel Kohinoor reception desk at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101:
               </p>
               <a
                 href="tel:06189223608"

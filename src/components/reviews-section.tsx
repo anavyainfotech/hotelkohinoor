@@ -12,7 +12,7 @@ const reviews = [
     rating: 5,
     title: "Best stay near Maa Mundeshwari Temple",
     comment:
-      "Visited Bhabua with my family for Mundeshwari temple darshan. Hotel Kohinoor at Jay Prakash Chowk, Ward No. 4, Chainpur Road was very convenient. The staff was extremely polite and helped us arrange transport. Rooms were clean and food was delicious.",
+      "Visited Bhabua with my family for Mundeshwari temple darshan. Hotel Kohinoor at Jai Prakash Chowk, Ward No. 4, Chainpur Road was very convenient. The staff was extremely polite and helped us arrange transport. Rooms were clean and food was delicious.",
   },
   {
     name: "Amitabh Verma",
