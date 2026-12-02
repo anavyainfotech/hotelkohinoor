@@ -35,6 +35,31 @@ const reviews = [
 ];
 
 export function ReviewsSection() {
+  const carouselRef = React.useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isPaused) return;
+
+    const interval = window.setInterval(() => {
+      const carousel = carouselRef.current;
+      if (!carousel) return;
+
+      const card = carousel.querySelector<HTMLElement>("[data-review-card]");
+      const gap = 24;
+      const distance = card ? card.offsetWidth + gap : carousel.clientWidth;
+      const reachesEnd = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 8;
+
+      if (reachesEnd) {
+        carousel.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        carousel.scrollBy({ left: distance, behavior: "smooth" });
+      }
+    }, 4000);
+
+    return () => window.clearInterval(interval);
+  }, [isPaused]);
+
   return (
     <section className="bg-[#fcfbf9] border-y border-neutral-100 py-12 sm:py-16 overflow-hidden">
       <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -51,16 +76,26 @@ export function ReviewsSection() {
           </p>
         </div>
 
-        {/* Reviews Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Auto-scrolling Reviews Carousel */}
+        <div
+          ref={carouselRef}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          className="flex gap-6 overflow-x-auto scroll-smooth pb-2"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none", scrollSnapType: "x mandatory" }}
+        >
           {reviews.map((rev, index) => (
             <motion.div
               key={rev.name}
+              data-review-card
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
-              className="bg-white rounded-sm p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow duration-300"
+              className="w-[88%] sm:w-[48.5%] lg:w-[calc((100%-48px)/3)] shrink-0 bg-white rounded-sm p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow duration-300"
+              style={{ scrollSnapAlign: "start" }}
             >
               <div>
                 {/* Stars & Quote */}

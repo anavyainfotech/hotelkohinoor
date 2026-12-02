@@ -34,10 +34,10 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 relative h-[420px] sm:h-[480px] w-full rounded-sm overflow-hidden shadow-sm">
             <Image
-              src="/reception-staff.jpg"
+              src="/hotel-reception.jpg"
               alt="Hotel Kohinoor Reception & Staff"
               fill
-              className="object-cover object-center"
+              className="object-cover object-[50%_20%]"
             />
           </div>
 

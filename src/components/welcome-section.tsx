@@ -44,11 +44,11 @@ export function WelcomeSection() {
           <div className="relative mx-auto max-w-md lg:max-w-none">
             <div className="relative h-[460px] sm:h-[520px] w-full rounded-sm overflow-hidden shadow-md">
               <Image
-                src="/reception-staff.jpg"
+                src="/hotel-reception.jpg"
                 alt="Hotel Kohinoor Reception Front Desk"
                 fill
                 priority
-                className="object-cover object-center hover:scale-105 transition-transform duration-500"
+                className="object-cover object-[50%_20%] hover:scale-105 transition-transform duration-500"
               />
             </div>
           </div>
