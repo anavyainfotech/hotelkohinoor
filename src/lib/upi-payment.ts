@@ -1,6 +1,12 @@
-export const HOTEL_UPI_ID = "paytm.s21hdas@pty";
+import { DEFAULT_HOTEL_SETTINGS } from "@/lib/hotel-settings";
 
-export function createUpiPaymentUri(amount: number, bookingNumber: string) {
+export const HOTEL_UPI_ID = DEFAULT_HOTEL_SETTINGS.upiId;
+
+export function createUpiPaymentUri(
+  amount: number,
+  bookingNumber: string,
+  upiId = HOTEL_UPI_ID
+) {
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error("UPI payment amount must be greater than zero");
   }
@@ -9,7 +15,7 @@ export function createUpiPaymentUri(amount: number, bookingNumber: string) {
   }
 
   const params = new URLSearchParams({
-    pa: HOTEL_UPI_ID,
+    pa: upiId,
     pn: "Hotel Kohinoor",
     am: amount.toFixed(2),
     cu: "INR",

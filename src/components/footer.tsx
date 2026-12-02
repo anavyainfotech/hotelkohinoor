@@ -4,8 +4,10 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, ArrowUp, ArrowRight } from "lucide-react";
+import { useHotelSettings } from "@/lib/use-hotel-settings";
 
 export function Footer() {
+  const settings = useHotelSettings();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -135,23 +137,25 @@ export function Footer() {
             <ul className="space-y-3.5 text-sm font-normal text-neutral-200">
               <li className="flex items-start gap-2.5">
                 <MapPin size={18} className="text-amber-400 shrink-0 mt-0.5" />
-                <span>Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur, Bihar – 821101</span>
+                <span>{settings.address}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone size={17} className="text-amber-400 shrink-0" />
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-                  <a href="tel:06189223608" className="hover:text-amber-400 transition-colors">
-                    06189-223608
+                  <a href={`tel:${settings.landline.replace(/[^\d+]/g, "")}`} className="hover:text-amber-400 transition-colors">
+                    {settings.landline}
                   </a>
                   <span className="hidden sm:inline text-neutral-500">/</span>
-                  <a href="tel:+917739650099" className="hover:text-amber-400 transition-colors">
-                    +91 77396 50099
+                  <a href={`tel:${settings.mobile.replace(/[^\d+]/g, "")}`} className="hover:text-amber-400 transition-colors">
+                    {settings.mobile}
                   </a>
                 </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail size={17} className="text-amber-400 shrink-0" />
-                <span>kohinoorandsons@gmail.com</span>
+                <a href={`mailto:${settings.email}`} className="hover:text-amber-400 transition-colors">
+                  {settings.email}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Clock size={17} className="text-amber-400 shrink-0" />
@@ -167,56 +171,6 @@ export function Footer() {
               >
                 <span>Book Direct Online</span>
                 <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* SEO Keywords Strip (Horizontal, Clean Editorial Layout) */}
-        <div className="py-6 border-b border-neutral-800">
-          <div className="flex flex-col gap-2.5">
-            <span className="text-xs uppercase tracking-[0.2em] font-medium text-neutral-300">
-              Popular Searches & Hotel in Bhabua
-            </span>
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-sm text-neutral-200 font-normal leading-relaxed">
-              <Link href="/rooms" className="hover:text-amber-400 transition-colors">
-                Best Hotel in Bhabua Kaimur
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/contact" className="hover:text-amber-400 transition-colors">
-                Hotel near Jay Prakash Chowk Bhabua
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/destinations/mundeshwari-temple" className="hover:text-amber-400 transition-colors">
-                Hotel near Maa Mundeshwari Temple
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/rooms" className="hover:text-amber-400 transition-colors">
-                Budget AC Rooms in Bhabua
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/rooms" className="hover:text-amber-400 transition-colors">
-                Luxury Family Hotel in Bhabua Bihar
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/contact" className="hover:text-amber-400 transition-colors">
-                Hotels near Bhabua Road Railway Station
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/destinations/telhar-kund" className="hover:text-amber-400 transition-colors">
-                Hotel near Telhar Kund Waterfall Kaimur
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/contact" className="hover:text-amber-400 transition-colors">
-                24 Hours Check-in Hotel in Bhabua
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/rooms" className="hover:text-amber-400 transition-colors">
-                Safe Couple & Family Stay in Bhabua
-              </Link>
-              <span className="text-neutral-600">•</span>
-              <Link href="/dining" className="hover:text-amber-400 transition-colors">
-                Hotel with Restaurant & Parking in Bhabua
               </Link>
             </div>
           </div>

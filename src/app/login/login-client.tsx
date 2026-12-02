@@ -42,8 +42,18 @@ export default function LoginPage() {
 
     try {
       const cleanPhone = phone.replace(/\D/g, "");
-      if (cleanPhone.length < 10) {
+      const identifier = isRegister
+        ? cleanPhone
+        : phone.includes("@")
+          ? phone.trim().toLowerCase()
+          : cleanPhone;
+      if (isRegister && cleanPhone.length < 10) {
         toast.error("Please enter a valid 10-digit mobile number");
+        setLoading(false);
+        return;
+      }
+      if (!identifier) {
+        toast.error("Enter your mobile number or email address");
         setLoading(false);
         return;
       }
@@ -97,13 +107,13 @@ export default function LoginPage() {
         }
       } else {
         const res = await signIn("credentials", {
-          identifier: cleanPhone,
+          identifier,
           password,
           redirect: false,
         });
 
         if (res?.error) {
-          toast.error(res.error || "Invalid mobile number or password");
+          toast.error(res.error || "Invalid email/mobile number or password");
         } else {
           toast.success("Welcome back! Logged in successfully.");
           router.push(safeCallbackUrl);
@@ -150,7 +160,7 @@ export default function LoginPage() {
           <p className="mt-1 text-xs text-neutral-600 font-normal">
             {isRegister
               ? "Join us to manage your stays and enjoy personalized concierge services."
-              : "Sign in with your mobile number to view and manage your reservations."}
+              : "Sign in with your mobile number or email address to view and manage your reservations."}
           </p>
         </div>
 
@@ -177,16 +187,16 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-xs font-medium text-neutral-800 mb-1">
-              Mobile Number
+              {isRegister ? "Mobile Number" : "Email Address or Mobile Number"}
             </label>
             <div className="relative">
               <Phone className="absolute left-3.5 top-3 text-neutral-400" size={16} />
               <input
-                type="tel"
+                type={isRegister ? "tel" : "text"}
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="10-digit mobile number"
+                placeholder={isRegister ? "10-digit mobile number" : "Email address or mobile number"}
                 className="w-full pl-10 pr-3.5 py-2 sm:py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all placeholder:text-neutral-400 bg-transparent"
               />
             </div>

@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import LoginPageClient from "./login-client";
 
 export const metadata: Metadata = {
-  title: "Guest Login | Hotel Kohinoor Bhabua",
+  title: "Sign In | Hotel Kohinoor Bhabua",
   description:
-    "Log in to Hotel Kohinoor to view or manage your room reservations using your registered mobile number.",
+    "Sign in to Hotel Kohinoor with your registered mobile number or email address to view and manage reservations.",
 };
 
 export default function LoginPage() {

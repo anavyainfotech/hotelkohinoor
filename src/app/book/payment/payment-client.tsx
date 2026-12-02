@@ -91,11 +91,37 @@ export default function PaymentClient() {
       <div className="min-h-screen bg-white text-neutral-900 font-poppins">
         <Navbar logoOnlyOnDesktop />
         <main className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
-          <section className="rounded-2xl border border-neutral-200 p-5 text-center sm:p-8">
-            <h1 className="text-xl font-semibold sm:text-2xl">Payment at hotel</h1>
-            <p className="mt-2 text-sm text-neutral-600">
-              Payment can be made at the hotel on arrival.
-            </p>
+          <section className="rounded-2xl border border-neutral-200 p-5 sm:p-8">
+            <div className="text-center">
+              <h1 className="text-xl font-semibold sm:text-2xl">Booking confirmed</h1>
+              <p className="mt-2 text-sm text-neutral-600">
+                Payment can be made at the hotel on arrival. Keep this reference for check-in.
+              </p>
+            </div>
+            <dl className="mt-6 space-y-3 rounded-xl bg-neutral-50 p-4 text-sm">
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-neutral-600">Booking reference</dt>
+                <dd className="font-semibold text-neutral-900">{confirmedBooking.bookingNumber}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-neutral-200 pt-3">
+                <dt className="text-neutral-600">Payable at hotel</dt>
+                <dd className="font-semibold text-neutral-900">₹{confirmedBooking.grandTotal.toLocaleString("en-IN")}</dd>
+              </div>
+            </dl>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <Link
+                href="/my-bookings"
+                className="rounded-xl bg-black px-4 py-3 text-center text-sm font-semibold text-white hover:bg-neutral-800"
+              >
+                View booking voucher
+              </Link>
+              <Link
+                href="/"
+                className="rounded-xl border border-neutral-300 px-4 py-3 text-center text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
+              >
+                Back to home
+              </Link>
+            </div>
           </section>
         </main>
       </div>

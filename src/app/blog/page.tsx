@@ -22,7 +22,7 @@ export default function BlogListingPage() {
           Stories & Insights
         </span>
         <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Hotel Blog & Travel Guides
+          Bhabua Travel Guides & Kaimur Attractions
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
           Explore local insights about Bhabua, sacred pilgrim shrines like Maa Mundeshwari, the enchanting waterfalls of Kaimur, and hotel hospitality updates.

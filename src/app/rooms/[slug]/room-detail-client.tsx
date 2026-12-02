@@ -24,6 +24,36 @@ import {
 
 export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
   const [activeImageIndex, setActiveImageIndex] = React.useState(0);
+  const [currentPrice, setCurrentPrice] = React.useState(room.price);
+  const [isListed, setIsListed] = React.useState(true);
+
+  React.useEffect(() => {
+    if (isContactOnlyRoom(room.slug)) return;
+    const controller = new AbortController();
+    fetch("/api/rooms", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json() as {
+          rooms?: Array<{ slug: string; price: number }>;
+          error?: string;
+        };
+        if (!response.ok || !Array.isArray(data.rooms)) {
+          throw new Error(data.error || "Could not load current room rate.");
+        }
+        const currentRoom = data.rooms.find((item) => item.slug === room.slug);
+        if (currentRoom) {
+          setCurrentPrice(currentRoom.price.toLocaleString("en-IN"));
+        } else {
+          setIsListed(false);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error("Could not load current room rate:", error);
+        }
+      });
+
+    return () => controller.abort();
+  }, [room.slug]);
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
@@ -59,7 +89,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
               </span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-neutral-900">
-              {room.title}
+              {room.title} at Hotel Kohinoor, Bhabua
             </h1>
           </div>
 
@@ -68,7 +98,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
           ) : (
             <div className="flex items-baseline gap-2">
               <span className="text-3xl sm:text-4xl font-bold text-neutral-900 font-poppins">
-                ₹{room.price}
+                ₹{currentPrice}
               </span>
               <span className="text-xs text-neutral-500">{room.period}</span>
             </div>
@@ -224,7 +254,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
               ) : (
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="text-3xl sm:text-4xl font-bold text-neutral-900 font-poppins">
-                    ₹{room.price}
+                    ₹{currentPrice}
                   </span>
                   <span className="text-xs text-neutral-500">{room.period}</span>
                 </div>
@@ -232,7 +262,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
               <span className="text-[11px] text-neutral-500 block mt-1">
                 {isContactOnlyRoom(room.slug)
                   ? "Contact the hotel to discuss event dates and pricing"
-                  : `${Number(room.price.replace(/,/g, "")) > 1000 ? "5% GST extra" : "No GST"} • ₹250 per extra guest (max 3) • Pay at Hotel`}
+                  : `${Number(currentPrice.replace(/,/g, "")) > 1000 ? "5% GST extra" : "No GST"} • ₹250 per extra guest (max 3) • Pay at Hotel`}
               </span>
 
               <div className="mt-6 pt-4 space-y-3">
@@ -244,6 +274,10 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                     <Phone size={16} />
                     <span>Call to Enquire</span>
                   </a>
+                ) : !isListed ? (
+                  <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
+                    This room is temporarily unavailable for online booking. Please contact the hotel.
+                  </p>
                 ) : (
                   <Link
                     href={`/book?room=${encodeURIComponent(room.slug)}`}

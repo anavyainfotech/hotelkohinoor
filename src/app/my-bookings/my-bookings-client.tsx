@@ -64,6 +64,11 @@ function formatDisplayDate(dateStr: string) {
   }
 }
 
+function canCancelOnline(checkIn: string) {
+  const checkInAtNoon = Date.parse(`${checkIn.slice(0, 10)}T12:00:00+05:30`);
+  return Number.isFinite(checkInAtNoon) && checkInAtNoon > Date.now() + 24 * 60 * 60 * 1000;
+}
+
 export default function MyBookingsPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
@@ -142,7 +147,7 @@ export default function MyBookingsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#faf9f6] text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white flex flex-col justify-between">
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-neutral-200">
         <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
@@ -416,13 +421,19 @@ export default function MyBookingsPage() {
 
                         <div className="flex items-center justify-between text-xs pt-0.5">
                           {b.status === "CONFIRMED" ? (
-                            <button
-                              onClick={() => handleCancelBooking(b.id)}
-                              disabled={cancellingId === b.id}
-                              className="text-neutral-600 hover:text-red-700 underline cursor-pointer disabled:opacity-50 text-[11px] sm:text-xs"
-                            >
-                              {cancellingId === b.id ? "Cancelling..." : "Cancel Booking"}
-                            </button>
+                            canCancelOnline(b.checkIn) ? (
+                              <button
+                                onClick={() => handleCancelBooking(b.id)}
+                                disabled={cancellingId === b.id}
+                                className="text-neutral-600 hover:text-red-700 underline cursor-pointer disabled:opacity-50 text-[11px] sm:text-xs"
+                              >
+                                {cancellingId === b.id ? "Cancelling..." : "Cancel Booking"}
+                              </button>
+                            ) : (
+                              <span className="text-neutral-500 text-[11px] sm:text-xs">
+                                Contact hotel for cancellation
+                              </span>
+                            )
                           ) : (
                             <span className="text-neutral-400 text-[11px] sm:text-xs">Reservation Cancelled</span>
                           )}
@@ -587,7 +598,7 @@ export default function MyBookingsPage() {
                   Important Hotel Instructions
                 </h4>
                 <p className="pt-1.5 text-xs text-neutral-600 leading-relaxed">
-                  Please present a valid Government-approved photo ID (Aadhar / Voter Card / Passport) for each adult guest at reception upon check-in. Free cancellation is allowed up to 24 hours prior to check-in.
+                  Please present a valid Government-approved photo ID (Aadhar / Voter Card / Passport) for each adult guest at reception upon check-in. Online cancellation is available until 24 hours before the scheduled 12:00 check-in; contact the hotel for later changes.
                 </p>
               </div>
             </div>

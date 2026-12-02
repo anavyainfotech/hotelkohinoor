@@ -12,19 +12,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Best Hotel in Bhabua | Hotel Kohinoor",
+  title: "Hotel in Bhabua | Hotel Kohinoor - AC Rooms & Dining",
   description:
-    "Hotel Kohinoor offers AC rooms, dining and parking in Bhabua, Kaimur, near Maa Mundeshwari Temple and Bhabua Road station.",
-  keywords: [
-    "Hotel in Bhabua",
-    "Best Hotel in Bhabua",
-    "Hotel in Bhabua Bihar",
-    "Hotel in Kaimur",
-    "Hotel near Bhabua Road Railway Station",
-    "Hotel near Maa Mundeshwari Temple",
-    "Places to visit in Kaimur",
-    "Places to visit near Bhabua",
-  ],
+    "Book AC and cooler rooms at Hotel Kohinoor in Bhabua, Kaimur. Enjoy in-house dining, on-site parking and a 24-hour front desk, about 12 km from Maa Mundeshwari Temple.",
   metadataBase: new URL("https://kohinoorhotel.in"),
   alternates: {
     canonical: "/",
@@ -34,9 +24,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "https://kohinoorhotel.in",
     siteName: "Hotel Kohinoor Bhabua",
-    title: "Best Hotel in Bhabua | Hotel Kohinoor",
+    title: "Hotel in Bhabua | Hotel Kohinoor - AC Rooms & Dining",
     description:
-      "Hotel Kohinoor offers AC rooms, dining and parking in Bhabua, Kaimur, near Maa Mundeshwari Temple and Bhabua Road station.",
+      "Book AC and cooler rooms at Hotel Kohinoor in Bhabua, Kaimur. Enjoy in-house dining, on-site parking and a 24-hour front desk, about 12 km from Maa Mundeshwari Temple.",
   },
 };
 

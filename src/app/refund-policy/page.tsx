@@ -29,8 +29,10 @@ export default function RefundPolicyPage() {
               1. Free Cancellation Window
             </h2>
             <p>
-              Bookings cancelled at least <strong>24 hours prior</strong> to the scheduled check-in
-              date (12:00 PM) are eligible for a 100% full refund with no cancellation fee.
+              Online cancellation is available until <strong>24 hours before</strong> the scheduled
+              check-in time (12:00 PM). Eligible cancellations have no cancellation fee. If payment
+              was collected, the hotel team handles the refund; the website does not process it
+              automatically.
             </p>
           </section>
 
@@ -40,12 +42,13 @@ export default function RefundPolicyPage() {
             </h2>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                Cancellations made within 24 hours of check-in will incur a charge equal to{" "}
-                <strong>1 night&apos;s room tariff</strong>.
+                For cancellation requests within 24 hours of check-in, contact the hotel directly.
+                The policy charge is <strong>1 night&apos;s room tariff</strong>; the website cannot
+                process late cancellations or apply this charge automatically.
               </li>
               <li>
-                In case of a no-show without prior notice, the first night&apos;s tariff will be
-                charged and the remaining nights may be released.
+                In case of a no-show without prior notice, the first night&apos;s tariff may be
+                charged and the remaining nights may be released. Hotel staff handle these cases.
               </li>
             </ul>
           </section>
@@ -55,9 +58,9 @@ export default function RefundPolicyPage() {
               3. Refund Processing Time
             </h2>
             <p>
-              Approved refunds are processed to the original payment method within{" "}
-              <strong>5–7 business days</strong>. For Pay at Hotel bookings, no advance refund is
-              required unless a deposit was collected.
+              Refund eligibility and timing are confirmed by the hotel team when the request is
+              reviewed. Refunds are handled manually to the original payment method. For Pay at
+              Hotel bookings, no advance refund is required unless a deposit was collected.
             </p>
           </section>
 
@@ -66,8 +69,8 @@ export default function RefundPolicyPage() {
               4. Need Help?
             </h2>
             <p>
-              You can cancel eligible bookings directly from the <strong>My Bookings</strong> page
-              or reach out to us at{" "}
+              You can cancel eligible bookings from the <strong>My Bookings</strong> page. For
+              requests inside the 24-hour window, call the front desk or email{" "}
               <a
                 href="mailto:kohinoorandsons@gmail.com"
                 className="text-neutral-900 dark:text-neutral-100 underline font-medium"

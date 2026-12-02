@@ -63,15 +63,15 @@ export function WelcomeSection() {
         >
           {/* Title with reduced font weight & no extra upper badge */}
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 leading-tight">
-            Welcome to Hotel Kohinoor
+            Stay at Hotel Kohinoor in Bhabua
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed font-light">
-            Situated at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Hotel Kohinoor is one of the most trusted destinations for comfortable, welcoming stays in Bhabua, Kaimur. Whether you are visiting for family leisure, a pilgrimage to the historic Maa Mundeshwari Temple, or business travel, our team ensures warmth and attentive care around the clock.
+            Hotel Kohinoor offers AC and cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur. It is a convenient base for family and business visits, or a trip to Maa Mundeshwari Temple, about 12 km away.
           </p>
 
           <p className="mt-2 text-sm sm:text-base text-neutral-500 leading-relaxed font-light">
-            Highly recommended on Google for helpful staff, neat rooms, and convenient access to local markets, we take pride in offering true warmth combined with reliable modern essentials.
+            Guests can make use of in-house dining, on-site parking and a 24-hour front desk during their stay.
           </p>
 
           {/* Highlights Grid with tight gap */}

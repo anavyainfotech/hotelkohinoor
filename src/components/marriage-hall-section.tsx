@@ -25,7 +25,7 @@ export function MarriageHallSection() {
               Weddings • Receptions • Celebrations
             </span>
             <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-neutral-900">
-              Celebrate your special day at Kohinoor
+              Banquet & Marriage Hall in Bhabua
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-6 text-neutral-600">
               Host weddings, receptions, family celebrations, and gatherings in our rooftop event hall.

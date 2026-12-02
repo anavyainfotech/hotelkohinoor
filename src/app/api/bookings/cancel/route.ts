@@ -9,13 +9,40 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { bookingId } = await req.json();
-  const userId = (session.user as any).id;
-
-  const success = await db.cancelBooking(bookingId, userId);
-  if (!success) {
-    return NextResponse.json({ error: "Booking not found or already cancelled" }, { status: 400 });
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  return NextResponse.json({ message: "Booking cancelled successfully" });
+  const bookingId =
+    typeof body === "object" && body !== null && "bookingId" in body
+      ? body.bookingId
+      : undefined;
+  if (typeof bookingId !== "string" || !bookingId.trim()) {
+    return NextResponse.json({ error: "Booking reference is required" }, { status: 400 });
+  }
+
+  const userId = (session.user as { id?: string }).id;
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const result = await db.cancelBooking(bookingId, userId);
+    if (result === "deadline_passed") {
+      return NextResponse.json(
+        { error: "Online cancellation closes 24 hours before check-in. Please call the hotel for assistance." },
+        { status: 409 }
+      );
+    }
+    if (result === "not_cancellable") {
+      return NextResponse.json({ error: "Booking not found or already cancelled" }, { status: 404 });
+    }
+    return NextResponse.json({ message: "Booking cancelled successfully" });
+  } catch (error) {
+    console.error("Failed to cancel booking:", error);
+    return NextResponse.json({ error: "Could not cancel booking. Please try again." }, { status: 500 });
+  }
 }

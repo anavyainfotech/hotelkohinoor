@@ -3,17 +3,53 @@
 import * as React from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { useHotelSettings } from "@/lib/use-hotel-settings";
 
 export default function ContactClient() {
+  const settings = useHotelSettings();
   const [submitted, setSubmitted] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState("");
+  const [whatsappUrl, setWhatsappUrl] = React.useState("");
+  const [inquiry, setInquiry] = React.useState({
+    name: "",
+    phone: "",
+    email: "",
+    subject: "Room Availability & Rates",
+    message: "",
+  });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 5000);
-  };
+    setSubmitting(true);
+    setSubmitError("");
 
+    const message = [
+      "Hotel Kohinoor enquiry",
+      `Name: ${inquiry.name.trim()}`,
+      `Phone: ${inquiry.phone.trim()}`,
+      inquiry.email.trim() ? `Email: ${inquiry.email.trim()}` : "",
+      `Subject: ${inquiry.subject}`,
+      `Message: ${inquiry.message.trim()}`,
+    ].filter(Boolean).join("\n");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inquiry),
+      });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Could not record your enquiry.");
+      setWhatsappUrl(`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`);
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Could not record your enquiry.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
   return (
     <div className="min-h-screen bg-white text-neutral-900 font-poppins">
       <Navbar />
@@ -24,7 +60,7 @@ export default function ContactClient() {
           Get in Touch
         </span>
         <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Contact Hotel Kohinoor
+          Contact Hotel Kohinoor in Bhabua
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
           We are available 24/7 to assist you with room bookings, group queries, and temple pilgrimage guidance in Bhabua, Kaimur.
@@ -45,7 +81,7 @@ export default function ContactClient() {
                   <div>
                     <h3 className="text-base font-medium text-neutral-900">Hotel Address</h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-1 leading-relaxed">
-                      Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur, Bihar – 821101
+                      {settings.address}
                     </p>
                     <span className="inline-block mt-2 text-xs text-amber-700 font-medium">
                       Landmark: Near Maa Mundeshwari Road
@@ -63,14 +99,14 @@ export default function ContactClient() {
                     <h3 className="text-base font-medium text-neutral-900">Direct Phone Numbers</h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-1">
                       Front Desk (Landline):{" "}
-                      <a href="tel:06189223608" className="font-medium text-neutral-900 hover:underline">
-                        06189-223608
+                      <a href={`tel:${settings.landline.replace(/[^\d+]/g, "")}`} className="font-medium text-neutral-900 hover:underline">
+                        {settings.landline}
                       </a>
                     </p>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-0.5">
                       Mobile / WhatsApp Support:{" "}
-                      <a href="tel:+917739650099" className="font-medium text-neutral-900 hover:underline">
-                        +91 77396 50099
+                      <a href={`tel:${settings.mobile.replace(/[^\d+]/g, "")}`} className="font-medium text-neutral-900 hover:underline">
+                        {settings.mobile}
                       </a>
                     </p>
                   </div>
@@ -85,7 +121,7 @@ export default function ContactClient() {
                   <div>
                     <h3 className="text-base font-medium text-neutral-900">Official Email</h3>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-1">
-                      kohinoorandsons@gmail.com
+                      {settings.email}
                     </p>
                   </div>
                 </div>
@@ -116,12 +152,28 @@ export default function ContactClient() {
               </p>
 
               {submitted ? (
-                <div className="p-6 rounded-sm bg-emerald-50 border border-emerald-200 text-emerald-800 text-center">
-                  <CheckCircle2 size={36} className="mx-auto mb-2 text-emerald-600" />
-                  <h4 className="text-base font-medium">Thank You!</h4>
+                <div className="p-6 rounded-sm bg-amber-50 border border-amber-200 text-neutral-800 text-center">
+                  <Send size={30} className="mx-auto mb-2 text-amber-700" />
+                  <h4 className="text-base font-medium">Your enquiry has been recorded</h4>
                   <p className="text-xs sm:text-sm mt-1">
-                    Your inquiry has been received. Our Bhabua front desk team will contact you shortly.
+                    The hotel can now see it in the admin panel. WhatsApp has a separate draft; press Send there if you also want to message the front desk.
                   </p>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 mt-4 px-6 py-2.5 rounded-full bg-[#25D366] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#1fb95a]"
+                  >
+                    <span>Continue to WhatsApp</span>
+                    <Send size={14} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="block mx-auto mt-3 text-xs text-neutral-600 underline underline-offset-2"
+                  >
+                    Edit inquiry
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -133,6 +185,8 @@ export default function ContactClient() {
                       <input
                         type="text"
                         required
+                        value={inquiry.name}
+                        onChange={(e) => setInquiry({ ...inquiry, name: e.target.value })}
                         placeholder="e.g. Anand Prakash"
                         className="w-full px-4 py-2.5 rounded-sm border border-neutral-300 text-sm focus:outline-none focus:border-black bg-white"
                       />
@@ -144,6 +198,8 @@ export default function ContactClient() {
                       <input
                         type="tel"
                         required
+                        value={inquiry.phone}
+                        onChange={(e) => setInquiry({ ...inquiry, phone: e.target.value })}
                         placeholder="+91 98765 43210"
                         className="w-full px-4 py-2.5 rounded-sm border border-neutral-300 text-sm focus:outline-none focus:border-black bg-white"
                       />
@@ -156,6 +212,8 @@ export default function ContactClient() {
                     </label>
                     <input
                       type="email"
+                      value={inquiry.email}
+                      onChange={(e) => setInquiry({ ...inquiry, email: e.target.value })}
                       placeholder="name@example.com"
                       className="w-full px-4 py-2.5 rounded-sm border border-neutral-300 text-sm focus:outline-none focus:border-black bg-white"
                     />
@@ -165,7 +223,11 @@ export default function ContactClient() {
                     <label className="block text-xs font-medium text-neutral-700 uppercase tracking-wider mb-1">
                       Query Subject
                     </label>
-                    <select className="w-full px-4 py-2.5 rounded-sm border border-neutral-300 text-sm focus:outline-none focus:border-black bg-white text-neutral-700">
+                    <select
+                      value={inquiry.subject}
+                      onChange={(e) => setInquiry({ ...inquiry, subject: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-sm border border-neutral-300 text-sm focus:outline-none focus:border-black bg-white text-neutral-700"
+                    >
                       <option>Room Availability & Rates</option>
                       <option>Maa Mundeshwari Temple Pilgrim Package</option>
                       <option>Marriage / Group Stay Booking</option>
@@ -181,18 +243,27 @@ export default function ContactClient() {
                     <textarea
                       rows={4}
                       required
+                      value={inquiry.message}
+                      onChange={(e) => setInquiry({ ...inquiry, message: e.target.value })}
                       placeholder="Tell us your expected check-in dates, number of rooms needed, or special requests..."
                       className="w-full p-4 rounded-sm border border-neutral-300 text-sm focus:outline-none focus:border-black bg-white resize-none"
                     ></textarea>
                   </div>
 
+                  {submitError && (
+                    <p className="text-sm text-red-700" role="alert">{submitError}</p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-8 py-3 rounded-full bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-95"
+                    disabled={submitting}
+                    className="w-full sm:w-auto px-8 py-3 rounded-full bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
                   >
-                    <span>Submit Inquiry</span>
+                    <span>{submitting ? "Recording enquiry..." : "Continue to WhatsApp"}</span>
                     <Send size={15} />
                   </button>
+                  <p className="text-xs text-neutral-500">
+                    WhatsApp opens with your message. You will need to press Send there.
+                  </p>
                 </form>
               )}
             </div>

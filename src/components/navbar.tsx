@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react";
 
 export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: boolean }) {
   const { data: session } = useSession();
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "ADMIN";
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
 
@@ -39,6 +40,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
     { name: "Destinations", href: "/destinations" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
+    ...(isAdmin ? [{ name: "Admin", href: "/admin" }] : []),
   ];
 
   return (

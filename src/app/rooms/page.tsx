@@ -20,18 +20,51 @@ import {
 
 export default function RoomsPage() {
   const [query, setQuery] = React.useState("");
+  const [rooms, setRooms] = React.useState(ROOMS_DATA);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/rooms", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json() as {
+          rooms?: Array<{ slug: string; price: number }>;
+          error?: string;
+        };
+        if (!response.ok || !Array.isArray(data.rooms)) {
+          throw new Error(data.error || "Could not load current room rates.");
+        }
+        const currentRooms = new Map(data.rooms.map((room) => [room.slug, room]));
+        setRooms(
+          ROOMS_DATA
+            .filter((room) => isContactOnlyRoom(room.slug) || currentRooms.has(room.slug))
+            .map((room) => {
+              const currentRoom = currentRooms.get(room.slug);
+              return currentRoom
+                ? { ...room, price: currentRoom.price.toLocaleString("en-IN") }
+                : room;
+            })
+        );
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error("Could not load current room rates:", error);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
 
   const filteredRooms = React.useMemo(() => {
     const q = query.toLowerCase().trim();
-    if (!q) return ROOMS_DATA;
-    return ROOMS_DATA.filter((room) =>
+    if (!q) return rooms;
+    return rooms.filter((room) =>
       room.title.toLowerCase().includes(q) ||
       room.type.toLowerCase().includes(q) ||
       room.description.toLowerCase().includes(q) ||
       room.bed.toLowerCase().includes(q) ||
       room.amenities.some((a) => a.name.toLowerCase().includes(q))
     );
-  }, [query]);
+  }, [query, rooms]);
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
@@ -43,10 +76,10 @@ export default function RoomsPage() {
           Hotel Kohinoor • Jay Prakash Chowk, Ward No. 4, Chainpur Road
         </span>
         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Rooms &amp; Event Spaces
+          Hotel Rooms &amp; Event Spaces in Bhabua
         </h1>
         <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
-          Clean, peaceful, and fully equipped AC &amp; cooler rooms at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Browse gallery photos, explore amenities, and book direct.
+          Compare AC and cooler rooms in Bhabua, from single-bed options to larger rooms for families. See room features and current rates, or ask about our meeting and event spaces.
         </p>
 
         {/* Search Box */}

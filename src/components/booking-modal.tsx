@@ -270,7 +270,7 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
 
                 {/* Free Inclusions */}
                 <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3 text-xs text-neutral-500 font-light">
-                  <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-600 shrink-0" /> Free Cancellation 24h prior</span>
+                  <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-600 shrink-0" /> Free online cancellation until 24h before 12:00 check-in</span>
                   <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-600 shrink-0" /> Pay directly at Hotel check-in</span>
                 </div>
 

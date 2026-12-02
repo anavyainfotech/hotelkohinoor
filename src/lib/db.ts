@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { getRoomCapacity, normalizeRoom } from "@/lib/room-pricing";
 import { assignPhysicalRooms, getPhysicalRoomNumbers } from "@/lib/room-inventory";
+import { DEFAULT_HOTEL_SETTINGS, type HotelSettings } from "@/lib/hotel-settings";
 
 const connectionString =
   process.env.DATABASE_URL;
@@ -39,6 +41,29 @@ export interface RoomItem {
   description: string;
   amenities: string[];
   totalRooms: number;
+}
+
+export interface AdminRoomItem extends RoomItem {
+  isListed: boolean;
+}
+
+export interface BlockedDateItem {
+  id: string;
+  roomId: string;
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+}
+
+export interface ContactInquiryItem {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  subject: string;
+  message: string;
+  status: "NEW" | "CONTACTED" | "CLOSED";
+  createdAt: string;
 }
 
 export interface UserItem {
@@ -80,6 +105,66 @@ export interface BookingItem {
   createdAt: string;
   idempotencyKey?: string;
   holdExpiresAt?: string;
+}
+
+interface AdminBookingRow {
+  id: string;
+  booking_number: string;
+  user_id: string;
+  user_email: string;
+  room_id: string;
+  room_title: string;
+  room_image: string;
+  check_in: string;
+  check_out: string;
+  nights: number;
+  rooms_count: number;
+  assigned_room_numbers: string[] | null;
+  adults: number;
+  children: number;
+  room_price: number;
+  total_amount: number;
+  taxes: number;
+  grand_total: number;
+  status: BookingItem["status"];
+  payment_method: BookingItem["paymentMethod"];
+  payment_status: BookingItem["paymentStatus"];
+  guest_name: string;
+  guest_phone: string;
+  guest_email: string;
+  special_request: string | null;
+  created_at: Date | string;
+}
+
+function mapAdminBooking(row: AdminBookingRow): BookingItem {
+  return {
+    id: row.id,
+    bookingNumber: row.booking_number,
+    userId: row.user_id,
+    userEmail: row.user_email,
+    roomId: row.room_id,
+    roomTitle: row.room_title,
+    roomImage: row.room_image,
+    checkIn: row.check_in,
+    checkOut: row.check_out,
+    nights: row.nights,
+    roomsCount: row.rooms_count,
+    assignedRoomNumbers: row.assigned_room_numbers ?? [],
+    adults: row.adults,
+    children: row.children,
+    roomPrice: row.room_price,
+    totalAmount: row.total_amount,
+    taxes: row.taxes,
+    grandTotal: row.grand_total,
+    status: row.status,
+    paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status,
+    guestName: row.guest_name,
+    guestPhone: row.guest_phone,
+    guestEmail: row.guest_email,
+    specialRequest: row.special_request ?? undefined,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+  };
 }
 
 export class BookingUnavailableError extends Error {
@@ -145,14 +230,31 @@ export const db = {
     try {
       await client.query("BEGIN");
       const roomResult = await client.query(
-        "SELECT total_rooms FROM rooms WHERE id = $1 FOR UPDATE",
+        `SELECT r.total_rooms, s.total_rooms AS override_total_rooms,
+                COALESCE(s.is_listed, TRUE) AS is_listed
+         FROM rooms r
+         LEFT JOIN admin_room_settings s ON s.room_id = r.id
+         WHERE r.id = $1
+         FOR UPDATE OF r`,
         [roomId]
       );
-      if (roomResult.rows.length === 0) return undefined;
+      if (roomResult.rows.length === 0 || !roomResult.rows[0].is_listed) {
+        await client.query("ROLLBACK");
+        return undefined;
+      }
 
       await client.query(
         "DELETE FROM booking_holds WHERE expires_at <= NOW()"
       );
+      const blocked = await client.query(
+        `SELECT 1 FROM blocked_dates
+         WHERE room_id = $1 AND start_date < $3 AND end_date > $2
+         LIMIT 1`,
+        [roomId, checkIn, checkOut]
+      );
+      if (blocked.rows.length > 0) {
+        throw new BookingUnavailableError("Room is unavailable for the selected dates");
+      }
       const occupied = await client.query(
         `SELECT
            COALESCE((SELECT SUM(rooms_count) FROM bookings
@@ -163,8 +265,11 @@ export const db = {
              AND expires_at > NOW()), 0) AS occupied`,
         [roomId, checkIn, checkOut]
       );
+      const configuredCapacity = roomResult.rows[0].override_total_rooms === null
+        ? getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0))
+        : Number(roomResult.rows[0].override_total_rooms);
       const totalRooms = Math.min(
-        getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0)),
+        configuredCapacity,
         getPhysicalRoomNumbers(roomId).length
       );
       if (Number(occupied.rows[0].occupied) + roomsCount > totalRooms) {
@@ -193,24 +298,37 @@ export const db = {
   getRooms: async (): Promise<RoomItem[]> => {
     try {
       const res = await pool.query(
-        "SELECT id, slug, title, type, price, image, guests, size, bed, description, amenities, total_rooms FROM rooms ORDER BY price ASC"
+        `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
+                r.bed, r.description, r.amenities, r.total_rooms,
+                s.price AS override_price, s.total_rooms AS override_total_rooms
+         FROM rooms r
+         LEFT JOIN admin_room_settings s ON s.room_id = r.id
+         WHERE COALESCE(s.is_listed, TRUE) = TRUE
+         ORDER BY COALESCE(s.price, r.price) ASC`
       );
-      return res.rows.map((r) => normalizeRoom({
-        id: r.id,
-        slug: r.slug,
-        title: r.title,
-        type: r.type,
-        price: r.price,
-        image: r.image,
-        guests: r.guests,
-        size: r.size,
-        bed: r.bed,
-        description: r.description,
-        amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
-        totalRooms: r.total_rooms,
-      }));
+      return res.rows.map((r) => {
+        const normalized = normalizeRoom({
+          id: r.id,
+          slug: r.slug,
+          title: r.title,
+          type: r.type,
+          price: r.price,
+          image: r.image,
+          guests: r.guests,
+          size: r.size,
+          bed: r.bed,
+          description: r.description,
+          amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
+          totalRooms: r.total_rooms,
+        });
+        return {
+          ...normalized,
+          price: r.override_price ?? normalized.price,
+          totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+        };
+      });
     } catch (err) {
-      console.error("Error fetching rooms from Supabase:", err);
+      console.error("Error fetching rooms from PostgreSQL:", err);
       return [];
     }
   },
@@ -218,12 +336,18 @@ export const db = {
   getRoomById: async (id: string): Promise<RoomItem | undefined> => {
     try {
       const res = await pool.query(
-        "SELECT id, slug, title, type, price, image, guests, size, bed, description, amenities, total_rooms FROM rooms WHERE id = $1 OR slug = $1 LIMIT 1",
+        `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
+                r.bed, r.description, r.amenities, r.total_rooms,
+                s.price AS override_price, s.total_rooms AS override_total_rooms
+         FROM rooms r
+         LEFT JOIN admin_room_settings s ON s.room_id = r.id
+         WHERE (r.id = $1 OR r.slug = $1) AND COALESCE(s.is_listed, TRUE) = TRUE
+         LIMIT 1`,
         [id]
       );
       if (res.rows.length === 0) return undefined;
       const r = res.rows[0];
-      return normalizeRoom({
+      const normalized = normalizeRoom({
         id: r.id,
         slug: r.slug,
         title: r.title,
@@ -237,9 +361,66 @@ export const db = {
         amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
         totalRooms: r.total_rooms,
       });
+      return {
+        ...normalized,
+        price: r.override_price ?? normalized.price,
+        totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+      };
     } catch {
       return undefined;
     }
+  },
+
+  getAdminRooms: async (): Promise<AdminRoomItem[]> => {
+    const res = await pool.query(
+      `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
+              r.bed, r.description, r.amenities, r.total_rooms,
+              s.price AS override_price, s.total_rooms AS override_total_rooms,
+              COALESCE(s.is_listed, TRUE) AS is_listed
+       FROM rooms r
+       LEFT JOIN admin_room_settings s ON s.room_id = r.id
+       ORDER BY r.title ASC`
+    );
+    return res.rows.map((r) => {
+      const normalized = normalizeRoom({
+        id: r.id,
+        slug: r.slug,
+        title: r.title,
+        type: r.type,
+        price: r.price,
+        image: r.image,
+        guests: r.guests,
+        size: r.size,
+        bed: r.bed,
+        description: r.description,
+        amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
+        totalRooms: r.total_rooms,
+      });
+      return {
+        ...normalized,
+        price: r.override_price ?? normalized.price,
+        totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+        isListed: r.is_listed,
+      };
+    });
+  },
+
+  updateAdminRoom: async (
+    roomId: string,
+    values: { price: number; totalRooms: number; isListed: boolean }
+  ): Promise<boolean> => {
+    const res = await pool.query(
+      `INSERT INTO admin_room_settings (room_id, price, total_rooms, is_listed, updated_at)
+       SELECT id, $2, $3, $4, NOW() FROM rooms WHERE id = $1
+       ON CONFLICT (room_id) DO UPDATE SET
+         price = EXCLUDED.price,
+         total_rooms = EXCLUDED.total_rooms,
+         is_listed = EXCLUDED.is_listed,
+         updated_at = NOW()
+       RETURNING room_id`,
+      [roomId, values.price, values.totalRooms, values.isListed]
+    );
+    return (res.rowCount ?? 0) > 0;
   },
 
   getAvailableRoomCount: async (
@@ -248,10 +429,22 @@ export const db = {
     checkOut: string
   ): Promise<number> => {
     const roomResult = await pool.query(
-      "SELECT total_rooms FROM rooms WHERE id = $1",
+      `SELECT r.total_rooms, s.total_rooms AS override_total_rooms,
+              COALESCE(s.is_listed, TRUE) AS is_listed
+       FROM rooms r
+       LEFT JOIN admin_room_settings s ON s.room_id = r.id
+       WHERE r.id = $1`,
       [roomId]
     );
-    if (roomResult.rows.length === 0) return 0;
+    if (roomResult.rows.length === 0 || !roomResult.rows[0].is_listed) return 0;
+
+    const blocked = await pool.query(
+      `SELECT 1 FROM blocked_dates
+       WHERE room_id = $1 AND start_date < $3 AND end_date > $2
+       LIMIT 1`,
+      [roomId, checkIn, checkOut]
+    );
+    if (blocked.rows.length > 0) return 0;
 
     const bookingResult = await pool.query(
       `SELECT COALESCE(SUM(rooms_count), 0) AS occupied
@@ -273,7 +466,10 @@ export const db = {
       [roomId, checkIn, checkOut]
     );
 
-    const totalRooms = getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0));
+    const configuredCapacity = roomResult.rows[0].override_total_rooms === null
+      ? getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0))
+      : Number(roomResult.rows[0].override_total_rooms);
+    const totalRooms = Math.min(configuredCapacity, getPhysicalRoomNumbers(roomId).length);
     const occupied = Number(bookingResult.rows[0].occupied || 0);
     const held = Number(holdResult.rows[0].held || 0);
     return Math.max(totalRooms - occupied - held, 0);
@@ -373,7 +569,69 @@ export const db = {
     );
   },
 
+  getUserPasswordHashById: async (id: string): Promise<string | undefined> => {
+    const result = await pool.query(
+      "SELECT password FROM users WHERE id = $1 LIMIT 1",
+      [id]
+    );
+    return result.rows[0]?.password;
+  },
+
   // Bookings
+  getAdminBookings: async ({
+    search,
+    status,
+    limit,
+    offset,
+  }: {
+    search: string;
+    status: BookingItem["status"] | "ALL";
+    limit: number;
+    offset: number;
+  }): Promise<{ bookings: BookingItem[]; total: number }> => {
+    const conditions: string[] = [];
+    const values: (string | number)[] = [];
+
+    if (status !== "ALL") {
+      values.push(status);
+      conditions.push(`status = $${values.length}`);
+    }
+    if (search) {
+      values.push(`%${search}%`);
+      const searchParam = `$${values.length}`;
+      conditions.push(
+        `(booking_number ILIKE ${searchParam}
+          OR guest_name ILIKE ${searchParam}
+          OR guest_phone ILIKE ${searchParam}
+          OR guest_email ILIKE ${searchParam}
+          OR room_title ILIKE ${searchParam})`
+      );
+    }
+
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    const rows = await pool.query<AdminBookingRow>(
+      `SELECT id, booking_number, user_id, user_email, room_id, room_title, room_image,
+              check_in, check_out, nights, rooms_count, assigned_room_numbers,
+              adults, children, room_price, total_amount, taxes, grand_total,
+              status, payment_method, payment_status, guest_name, guest_phone,
+              guest_email, special_request, created_at
+       FROM bookings
+       ${where}
+       ORDER BY created_at DESC
+       LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+      [...values, limit, offset]
+    );
+    const count = await pool.query<{ total: string }>(
+      `SELECT COUNT(*) AS total FROM bookings ${where}`,
+      values
+    );
+
+    return {
+      bookings: rows.rows.map(mapAdminBooking),
+      total: Number(count.rows[0]?.total ?? 0),
+    };
+  },
+
   getUserBookings: async (userId: string, userPhone?: string, userEmail?: string): Promise<BookingItem[]> => {
     try {
       const res = await pool.query(
@@ -540,22 +798,220 @@ export const db = {
     }
   },
 
-  cancelBooking: async (bookingId: string, userId: string): Promise<boolean> => {
+  cancelBooking: async (
+    bookingId: string,
+    userId: string
+  ): Promise<"cancelled" | "deadline_passed" | "not_cancellable"> => {
+    const res = await pool.query(
+      `UPDATE bookings
+       SET status = 'CANCELLED'
+       WHERE id = $1
+         AND user_id = $2
+         AND status = 'CONFIRMED'
+         AND (check_in::timestamp + INTERVAL '12 hours') AT TIME ZONE 'Asia/Kolkata'
+             > (NOW() AT TIME ZONE 'Asia/Kolkata') + INTERVAL '24 hours'
+       RETURNING id`,
+      [bookingId, userId]
+    );
+    if (res.rowCount !== null && res.rowCount > 0) return "cancelled";
+
+    const existing = await pool.query(
+      `SELECT 1
+       FROM bookings
+       WHERE id = $1 AND user_id = $2 AND status = 'CONFIRMED'
+       LIMIT 1`,
+      [bookingId, userId]
+    );
+    return existing.rowCount ? "deadline_passed" : "not_cancellable";
+  },
+
+  cancelBookingByAdmin: async (bookingId: string): Promise<boolean> => {
+    const res = await pool.query(
+      `UPDATE bookings
+       SET status = 'CANCELLED'
+       WHERE id = $1 AND status = 'CONFIRMED'
+       RETURNING id`,
+      [bookingId]
+    );
+    return (res.rowCount ?? 0) > 0;
+  },
+
+  confirmUpiPaymentByAdmin: async (bookingId: string): Promise<boolean> => {
+    const res = await pool.query(
+      `UPDATE bookings
+       SET payment_status = 'PAID'
+       WHERE id = $1
+         AND payment_method = 'UPI'
+         AND payment_status = 'PENDING'
+       RETURNING id`,
+      [bookingId]
+    );
+    return (res.rowCount ?? 0) > 0;
+  },
+
+  getAdminOverview: async () => {
+    const [bookingCounts, roomCounts, inquiryCounts] = await Promise.all([
+      pool.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE status = 'CONFIRMED')::int AS confirmed_bookings,
+           COUNT(*) FILTER (WHERE status = 'CANCELLED')::int AS cancelled_bookings,
+           COUNT(*) FILTER (
+             WHERE payment_method = 'UPI' AND payment_status = 'PENDING'
+           )::int AS pending_upi,
+           COUNT(*) FILTER (
+             WHERE status = 'CONFIRMED'
+               AND check_in::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+           )::int AS arrivals_today
+         FROM bookings`
+      ),
+      pool.query(
+        `SELECT COUNT(*) FILTER (WHERE COALESCE(s.is_listed, TRUE))::int AS listed_rooms,
+                COUNT(*)::int AS total_rooms
+         FROM rooms r
+         LEFT JOIN admin_room_settings s ON s.room_id = r.id`
+      ),
+      pool.query(
+        `SELECT COUNT(*) FILTER (WHERE status = 'NEW')::int AS new_inquiries,
+                COUNT(*)::int AS total_inquiries
+         FROM contact_inquiries`
+      ),
+    ]);
+
+    return {
+      ...bookingCounts.rows[0],
+      ...roomCounts.rows[0],
+      ...inquiryCounts.rows[0],
+    };
+  },
+
+  getAdminBlockedDates: async (): Promise<BlockedDateItem[]> => {
+    const result = await pool.query(
+      `SELECT id, room_id, start_date, end_date, reason
+       FROM blocked_dates
+       ORDER BY start_date ASC, room_id ASC`
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      roomId: row.room_id,
+      startDate: row.start_date,
+      endDate: row.end_date,
+      reason: row.reason,
+    }));
+  },
+
+  createBlockedDate: async (values: {
+    roomId: string;
+    startDate: string;
+    endDate: string;
+    reason: string | null;
+  }): Promise<BlockedDateItem | undefined> => {
+    const result = await pool.query(
+      `INSERT INTO blocked_dates (id, room_id, start_date, end_date, reason)
+       SELECT $1, id, $3, $4, $5 FROM rooms WHERE id = $2
+       RETURNING id, room_id, start_date, end_date, reason`,
+      [randomUUID(), values.roomId, values.startDate, values.endDate, values.reason]
+    );
+    const row = result.rows[0];
+    if (!row) return undefined;
+    return {
+      id: row.id,
+      roomId: row.room_id,
+      startDate: row.start_date,
+      endDate: row.end_date,
+      reason: row.reason,
+    };
+  },
+
+  deleteBlockedDate: async (id: string): Promise<boolean> => {
+    const result = await pool.query(
+      "DELETE FROM blocked_dates WHERE id = $1 RETURNING id",
+      [id]
+    );
+    return (result.rowCount ?? 0) > 0;
+  },
+
+  createContactInquiry: async (values: {
+    name: string;
+    phone: string;
+    email: string | null;
+    subject: string;
+    message: string;
+  }): Promise<string> => {
+    const id = randomUUID();
+    await pool.query(
+      `INSERT INTO contact_inquiries (id, name, phone, email, subject, message)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [id, values.name, values.phone, values.email, values.subject, values.message]
+    );
+    return id;
+  },
+
+  getAdminInquiries: async (): Promise<ContactInquiryItem[]> => {
+    const result = await pool.query(
+      `SELECT id, name, phone, email, subject, message, status, created_at
+       FROM contact_inquiries
+       ORDER BY created_at DESC
+       LIMIT 250`
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      phone: row.phone,
+      email: row.email,
+      subject: row.subject,
+      message: row.message,
+      status: row.status,
+      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+    }));
+  },
+
+  updateInquiryStatus: async (
+    id: string,
+    status: ContactInquiryItem["status"]
+  ): Promise<boolean> => {
+    const result = await pool.query(
+      `UPDATE contact_inquiries
+       SET status = $2, updated_at = NOW()
+       WHERE id = $1
+       RETURNING id`,
+      [id, status]
+    );
+    return (result.rowCount ?? 0) > 0;
+  },
+
+  getHotelSettings: async (): Promise<HotelSettings> => {
+    const result = await pool.query(
+      "SELECT setting_key, setting_value FROM site_settings"
+    );
+    const settings = { ...DEFAULT_HOTEL_SETTINGS };
+    for (const row of result.rows) {
+      if (row.setting_key in settings) {
+        settings[row.setting_key as keyof HotelSettings] = row.setting_value;
+      }
+    }
+    return settings;
+  },
+
+  updateHotelSettings: async (settings: HotelSettings): Promise<void> => {
+    const client = await pool.connect();
     try {
-      const res = await pool.query(
-        `UPDATE bookings
-         SET status = 'CANCELLED'
-         WHERE id = $1
-           AND user_id = $2
-           AND status = 'CONFIRMED'
-           AND (check_in::timestamp + INTERVAL '12 hours') AT TIME ZONE 'Asia/Kolkata'
-               > (NOW() AT TIME ZONE 'Asia/Kolkata') + INTERVAL '24 hours'
-         RETURNING id`,
-        [bookingId, userId]
-      );
-      return res.rowCount !== null && res.rowCount > 0;
-    } catch {
-      return false;
+      await client.query("BEGIN");
+      for (const [key, value] of Object.entries(settings)) {
+        await client.query(
+          `INSERT INTO site_settings (setting_key, setting_value, updated_at)
+           VALUES ($1, $2, NOW())
+           ON CONFLICT (setting_key) DO UPDATE SET
+             setting_value = EXCLUDED.setting_value,
+             updated_at = NOW()`,
+          [key, value]
+        );
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
     }
   },
 };

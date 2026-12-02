@@ -58,6 +58,9 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
 
   const [rooms, setRooms] = React.useState<RoomItem[]>(initialRooms);
   const [loadingRooms, setLoadingRooms] = React.useState(false);
+  const [availabilityChecked, setAvailabilityChecked] = React.useState(false);
+  const [availabilityError, setAvailabilityError] = React.useState(false);
+  const availabilityRequestId = React.useRef(0);
 
   // Search/Filter state
   const [minDate, setMinDate] = React.useState("");
@@ -145,59 +148,88 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
     const nextDayStr = format(addDays(today, 1), "yyyy-MM-dd");
     setMinDate(todayStr);
 
-    const paramCheckIn = searchParams.get("checkIn");
-    const paramCheckOut = searchParams.get("checkOut");
+    const readDateParam = (value: string | null) => {
+      if (!value) return null;
+      const date = new Date(`${value}T00:00:00`);
+      return !Number.isNaN(date.getTime()) && format(date, "yyyy-MM-dd") === value ? value : null;
+    };
+    const requestedCheckIn = readDateParam(searchParams.get("checkIn"));
+    const paramCheckIn = requestedCheckIn && requestedCheckIn >= todayStr ? requestedCheckIn : todayStr;
+    const requestedCheckOut = readDateParam(searchParams.get("checkOut"));
+    const paramCheckOut = requestedCheckOut && requestedCheckOut > paramCheckIn
+      ? requestedCheckOut
+      : format(addDays(new Date(`${paramCheckIn}T00:00:00`), 1), "yyyy-MM-dd");
     const paramAdults = searchParams.get("adults");
     const paramChildren = searchParams.get("children");
     const paramRooms = searchParams.get("rooms");
 
-    setCheckIn(paramCheckIn || todayStr);
+    setCheckIn(paramCheckIn);
     setCheckOut(paramCheckOut || nextDayStr);
     if (paramAdults) setAdults(Number(paramAdults) || 2);
     if (paramChildren) setChildrenCount(Number(paramChildren) || 0);
     if (paramRooms) setRoomsCount(Number(paramRooms) || 1);
   }, [searchParams]);
 
-  // Fetch rooms ONLY when user manually changes dates (not on initial load if initialRooms exist)
+  // Check availability on initial query dates and whenever the dates change.
   const fetchRoomsForDates = React.useCallback(
     (ci: string, co: string) => {
+      const requestId = ++availabilityRequestId.current;
+      if (!ci || !co || ci >= co) {
+        setAvailabilityChecked(false);
+        setAvailabilityError(false);
+        setLoadingRooms(false);
+        return;
+      }
+
       setLoadingRooms(true);
+      setAvailabilityChecked(false);
+      setAvailabilityError(false);
       fetch(`/api/rooms?checkIn=${encodeURIComponent(ci)}&checkOut=${encodeURIComponent(co)}`)
-        .then((res) => res.json())
+        .then((res) => {
+          if (!res.ok) throw new Error("Availability request failed");
+          return res.json();
+        })
         .then((data) => {
-          const fetchedRooms: RoomItem[] = data.rooms || [];
+          if (!Array.isArray(data?.rooms)) throw new Error("Invalid availability response");
+          const fetchedRooms: RoomItem[] = data.rooms;
+          if (requestId !== availabilityRequestId.current) return;
           setRooms(fetchedRooms);
           // Keep the currently selected room if it's still available, otherwise auto-select first
           setSelectedRoom((prev) => {
             const paramRoom = searchParams.get("room");
             if (paramRoom) {
               const matched = matchRoomByParam(fetchedRooms, paramRoom);
-              if (matched) {
+              if (matched && matched.totalRooms > 0) {
                 return matched;
               }
             }
             if (prev) {
-              const stillAvailable = fetchedRooms.find((r) => r.id === prev.id);
+              const stillAvailable = fetchedRooms.find((r) => r.id === prev.id && r.totalRooms > 0);
               if (stillAvailable) return stillAvailable;
             }
-            const first = fetchedRooms[0];
+            const first = fetchedRooms.find((r) => r.totalRooms > 0);
             if (first) return first;
             return null;
           });
+          if (requestId === availabilityRequestId.current) setAvailabilityChecked(true);
         })
-        .catch(() => toast.error("Could not load rooms list"))
-        .finally(() => setLoadingRooms(false));
+        .catch(() => {
+          if (requestId === availabilityRequestId.current) {
+            setAvailabilityError(true);
+            toast.error("Could not check room availability. Please try again.");
+          }
+        })
+        .finally(() => {
+          if (requestId === availabilityRequestId.current) setLoadingRooms(false);
+        });
     },
     [searchParams, matchRoomByParam]
   );
 
-  // If no initialRooms (e.g., DB error at SSR), do an initial fetch
   React.useEffect(() => {
-    if (initialRooms.length === 0 && checkIn && checkOut) {
-      fetchRoomsForDates(checkIn, checkOut);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkIn, checkOut]); // only when dates resolve from empty string
+    const timer = window.setTimeout(() => fetchRoomsForDates(checkIn, checkOut), 0);
+    return () => window.clearTimeout(timer);
+  }, [checkIn, checkOut, fetchRoomsForDates]);
 
   const handleRoomSelect = (room: RoomItem) => {
     setSelectedRoom(room);
@@ -242,14 +274,26 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   const { roomTotal, additionalGuestTotal, taxes, grandTotal } = pricing;
 
   const handleBookingSubmit = () => {
+    if (!checkIn || !checkOut || checkIn >= checkOut) {
+      toast.error("Please select a valid check-in and check-out date");
+      return;
+    }
+    if (!availabilityChecked || availabilityError || loadingRooms) {
+      toast.error("Please wait for room availability to be checked");
+      return;
+    }
     if (!session?.user) {
       toast.error("Please sign in before making a booking");
       const currentUrl = `${window.location.pathname}${window.location.search}`;
       router.push(`/login?callbackUrl=${encodeURIComponent(currentUrl)}`);
       return;
     }
-    if (!selectedRoom) {
-      toast.error("Please select a room category");
+    if (!selectedRoom || selectedRoom.totalRooms < roomsCount) {
+      toast.error(
+        selectedRoom
+          ? `Only ${selectedRoom.totalRooms} room(s) are available for these dates`
+          : "No rooms are available for these dates"
+      );
       return;
     }
 
@@ -329,8 +373,8 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     onChange={(e) => {
                       const newCheckIn = e.target.value;
                       setCheckIn(newCheckIn);
-                      if (newCheckIn && checkOut && newCheckIn < checkOut) {
-                        fetchRoomsForDates(newCheckIn, checkOut);
+                      if (newCheckIn && checkOut && newCheckIn >= checkOut) {
+                        setCheckOut(format(addDays(new Date(`${newCheckIn}T00:00:00`), 1), "yyyy-MM-dd"));
                       }
                     }}
                     className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
@@ -347,11 +391,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     min={checkIn || minDate}
                     value={checkOut}
                     onChange={(e) => {
-                      const newCheckOut = e.target.value;
-                      setCheckOut(newCheckOut);
-                      if (checkIn && newCheckOut && checkIn < newCheckOut) {
-                        fetchRoomsForDates(checkIn, newCheckOut);
-                      }
+                      setCheckOut(e.target.value);
                     }}
                     className="w-full text-sm py-2 px-3 bg-neutral-50/60 border border-neutral-200 rounded-xl focus:bg-white focus:border-black focus:outline-none transition-colors"
                     required
@@ -472,28 +512,41 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                         Tariff Rate
                       </span>
                       <div className="flex items-baseline sm:justify-end gap-2 mt-0.5">
-                        <span className="text-sm text-neutral-400 line-through">
-                          ₹{Math.round(selectedRoom.price * 1.3)}
-                        </span>
                         <div className="text-xl sm:text-2xl font-bold text-neutral-900 font-poppins">
                           ₹{selectedRoom.price}
                           <span className="text-xs font-normal text-neutral-500 ml-1">/night</span>
                         </div>
                       </div>
                       <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
-                        Free Cancellation • Pay at Hotel
+                        {selectedRoom.totalRooms} room(s) available • Pay at Hotel
                       </span>
                     </div>
                   </div>
 
+                  {selectedRoom.totalRooms < roomsCount && (
+                    <p className="mt-3 text-sm text-red-700" role="status">
+                      Only {selectedRoom.totalRooms} room(s) are available for these dates. Reduce the number of rooms or change your dates.
+                    </p>
+                  )}
+                  {availabilityError && (
+                    <p className="mt-3 text-sm text-red-700" role="alert">
+                      We could not check availability. Please change your dates or try again before continuing.
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div className="py-6 text-center text-sm text-neutral-500">
-                  No room selected. Please go back to{" "}
-                  <Link href="/rooms" className="text-black font-semibold underline">
-                    Rooms page
-                  </Link>{" "}
-                  to select a room.
+                  {availabilityChecked && (rooms.length === 0 || rooms.every((room) => room.totalRooms === 0))
+                    ? "No rooms are available for these dates. Please choose different dates."
+                    : "No room selected. Please go back to "}
+                  {!(availabilityChecked && (rooms.length === 0 || rooms.every((room) => room.totalRooms === 0))) && (
+                    <>
+                      <Link href="/rooms" className="text-black font-semibold underline">
+                        Rooms page
+                      </Link>{" "}
+                      to select a room.
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -574,7 +627,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     <button
                       type="button"
                       onClick={handleBookingSubmit}
-                      disabled={submitting}
+                      disabled={submitting || loadingRooms || !availabilityChecked || availabilityError || selectedRoom.totalRooms < roomsCount}
                       className="w-full py-3 px-4 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-98 disabled:opacity-50"
                     >
                       {submitting ? (
@@ -589,11 +642,11 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                   </div>
 
                   <div className="text-[11px] text-neutral-500 text-center space-y-1">
-                    <div className="flex items-center justify-center gap-1.5 text-emerald-700 font-medium">
+                    <div className="flex items-center justify-center gap-1.5 text-neutral-600 font-medium">
                       <CheckCircle2 size={13} />
-                      <span>Zero Cancellation Fee before 24 Hours</span>
+                      <span>Free cancellation more than 24 hours before check-in</span>
                     </div>
-                    <div>Instant SMS & Booking Pass on My Bookings</div>
+                    <div>Booking reference and voucher available in My Bookings</div>
                   </div>
                 </div>
               ) : (
@@ -628,7 +681,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
           <button
             type="button"
             onClick={handleBookingSubmit}
-            disabled={submitting}
+            disabled={submitting || loadingRooms || !availabilityChecked || availabilityError || selectedRoom.totalRooms < roomsCount}
             className="mx-auto flex w-[calc(100%-5rem)] items-center justify-center gap-2 rounded-xl bg-black px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-[0_4px_12px_rgba(0,0,0,0.16)] transition-all active:scale-98 disabled:opacity-50"
           >
             <span>{submitting ? "Processing..." : "Continue to Payment"}</span>

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Hotel Rooms in Bhabua | Hotel Kohinoor",
+  title: "AC & Budget Hotel Rooms in Bhabua | Hotel Kohinoor",
   description:
-    "Compare AC and non-AC hotel rooms in Bhabua at Hotel Kohinoor. Check room details, amenities and online booking options.",
+    "Compare AC and cooler rooms at Hotel Kohinoor, Bhabua. Explore room features, amenities and current booking options.",
 };
 
 export default function RoomsLayout({ children }: Readonly<{ children: ReactNode }>) {

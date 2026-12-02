@@ -20,6 +20,40 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Admin dashboard
+
+The admin dashboard is available at `/admin`. Only accounts with the `ADMIN` role can access it.
+It provides booking/payment review, room rates and listing controls, date blocks, contact enquiries,
+operational metrics, hotel contact/UPI settings, and a password-change form that requires the current
+password. Changes to room rates and listing status are used by the public room pages and booking APIs.
+
+To create the first admin account, confirm that the local `DATABASE_URL` points to the intended database, then set these values in `.env.local`:
+
+```env
+ADMIN_EMAIL=kohinoorandsons@gmail.com
+ADMIN_PASSWORD=your-private-password-at-least-16-characters
+```
+
+Keep `.env.local` private and do not commit it. Create or promote the account with:
+
+```bash
+npm run admin:create
+```
+
+The script stores only a bcrypt password hash. If an account with the configured email already exists, it is promoted to admin and its password is updated to `ADMIN_PASSWORD`. Bookings are confirmed when submitted. UPI payments remain pending until an admin verifies receipt in the hotel account and selects **Confirm received**; Pay at Hotel bookings remain due and are not marked paid. Admin cancellations can override the 24-hour limit; any refund must be handled separately.
+
+After deploying the admin controls, run the additive database migration once against the intended
+`DATABASE_URL`:
+
+```bash
+npm run admin:migrate
+```
+
+The migration creates the admin room overrides, date blocks, contact enquiry, site settings, content,
+and audit tables without deleting existing booking or room records. The website's editorial page
+copy and blog posts remain source-controlled; this dashboard currently manages operational settings
+and contact/payment details rather than editing every page's text.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -169,7 +169,7 @@ export function Hero() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white drop-shadow-md"
           >
-            Modern Luxury in the Heart of Bhabua
+            A Comfortable Hotel Stay in Bhabua
           </motion.h1>
         </div>
 

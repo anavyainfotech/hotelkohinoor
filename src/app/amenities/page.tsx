@@ -69,7 +69,7 @@ export default function AmenitiesPage() {
           Services & Comforts
         </span>
         <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Hotel Amenities & Facilities
+          Hotel Amenities in Bhabua
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
           Every stay at Hotel Kohinoor is complemented by modern conveniences, power reliability, and traditional Indian hospitality.

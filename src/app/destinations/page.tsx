@@ -91,7 +91,7 @@ export default function DestinationsPage() {
           Explore Kaimur
         </span>
         <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Popular Attractions & Day Trips
+          Places to Visit in Kaimur
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
           Looking for places to visit in Kaimur or tourist attractions near Bhabua? Explore local temples, waterfalls, a reservoir, a historic fort and nature spots, with travel notes to help plan a day trip.

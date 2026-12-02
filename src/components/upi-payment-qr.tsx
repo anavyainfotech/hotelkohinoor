@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import QRCode from "qrcode";
 import { createUpiPaymentUri, HOTEL_UPI_ID } from "@/lib/upi-payment";
+import { useHotelSettings } from "@/lib/use-hotel-settings";
 
 interface UpiPaymentQrProps {
   amount: number;
@@ -11,10 +12,12 @@ interface UpiPaymentQrProps {
 }
 
 export function UpiPaymentQr({ amount, bookingNumber }: UpiPaymentQrProps) {
+  const settings = useHotelSettings();
   const paymentUri = React.useMemo(
-    () => createUpiPaymentUri(amount, bookingNumber),
-    [amount, bookingNumber]
+    () => createUpiPaymentUri(amount, bookingNumber, settings.upiId || HOTEL_UPI_ID),
+    [amount, bookingNumber, settings.upiId]
   );
+  const verificationMessage = `I have made a UPI payment for booking ${bookingNumber}.\nAmount: ₹${amount.toLocaleString("en-IN")}\nUPI transaction ID: \nPlease verify the payment.`;
   const [qrResult, setQrResult] = React.useState<{ uri: string; dataUrl: string } | null>(null);
   const [qrError, setQrError] = React.useState<string | null>(null);
   const qrDataUrl = qrResult?.uri === paymentUri ? qrResult.dataUrl : null;
@@ -50,7 +53,7 @@ export function UpiPaymentQr({ amount, bookingNumber }: UpiPaymentQrProps) {
         </div>
         <div className="min-w-0 text-xs text-neutral-700">
           <p className="font-semibold text-neutral-900">Pay ₹{amount.toLocaleString("en-IN")} by UPI</p>
-          <p className="mt-1">UPI ID: <span className="font-medium">{HOTEL_UPI_ID}</span></p>
+          <p className="mt-1">UPI ID: <span className="font-medium">{settings.upiId}</span></p>
           <p className="mt-1">Booking reference: <span className="font-medium">{bookingNumber}</span></p>
           <a
             href={paymentUri}
@@ -61,8 +64,16 @@ export function UpiPaymentQr({ amount, bookingNumber }: UpiPaymentQrProps) {
         </div>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-neutral-600">
-        Payment is not verified automatically. Your booking will remain payment-pending until the hotel confirms receipt. Keep your UPI transaction reference and contact the hotel for verification.
+        Payment is not verified automatically. Your booking will remain payment-pending until the hotel confirms receipt. Keep your UPI transaction reference. The WhatsApp button opens a draft; press Send to contact the hotel. It does not update payment status.
       </p>
+      <a
+        href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(verificationMessage)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-900 hover:bg-neutral-100"
+      >
+        Notify hotel on WhatsApp
+      </a>
     </section>
   );
 }

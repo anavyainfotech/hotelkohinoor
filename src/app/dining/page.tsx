@@ -6,9 +6,9 @@ import Link from "next/link";
 import { Utensils, Coffee, Clock, Heart, Award, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Restaurant in Bhabua | Hotel Kohinoor",
+  title: "Hotel Dining in Bhabua | Hotel Kohinoor",
   description:
-    "Enjoy Indian veg and non-veg meals and room service at Hotel Kohinoor in Bhabua. Contact us for dining options and service timings.",
+    "In-house vegetarian and non-vegetarian meals with room service for guests staying at Hotel Kohinoor in Bhabua. Check dining hours and menu highlights.",
 };
 
 const menuHighlights = [
@@ -43,7 +43,7 @@ export default function DiningPage() {
           Culinary Experiences
         </span>
         <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          In-House Dining & Room Service
+          In-House Hotel Dining in Bhabua
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
           Savor freshly prepared vegetarian and non-vegetarian flavors crafted with hygienic ingredients and delivered right to your suite. Enjoy the best dining experience at Jay Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.
