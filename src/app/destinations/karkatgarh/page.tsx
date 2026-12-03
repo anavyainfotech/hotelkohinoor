@@ -106,6 +106,22 @@ export default function KarkatgarhPage() {
             </div>
           </div>
         </div>
+
+        {/* New Image Gallery */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-12">
+          <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
+            <Image src="/karkatgarh-2.jpg" alt="Karkatgarh Waterfall View" fill className="object-cover" />
+          </div>
+          <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
+            <Image src="/karkatgarh-3.jpg" alt="Karkatgarh Bridge" fill className="object-cover" />
+          </div>
+          <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
+            <Image src="/karkatgarh-4.jpg" alt="Karkatgarh Viewpoint" fill className="object-cover" />
+          </div>
+          <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
+            <Image src="/karkatgarh-.jpg" alt="Karkatgarh Landscape" fill className="object-cover" />
+          </div>
+        </div>
       </section>
 
       <Footer />
