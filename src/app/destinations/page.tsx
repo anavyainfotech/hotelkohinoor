@@ -50,7 +50,7 @@ const allDestinations = [
     category: "Adventure & Wildlife",
     distance: "38 km from Hotel",
     driveTime: "50 mins",
-    image: "/karkatgarh.jpg",
+    image: "/karkatgarh-2.jpg",
     href: "/destinations/karkatgarh",
     description:
       "A wide waterfall on the Karmanasa River, known for its rocky scenery and nearby mugger crocodile habitat. Wildlife sightings are not guaranteed.",
