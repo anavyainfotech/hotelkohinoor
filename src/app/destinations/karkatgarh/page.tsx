@@ -17,9 +17,9 @@ export default function KarkatgarhPage() {
       <Navbar />
 
       {/* Hero Banner */}
-      <section className="relative h-[55vh] sm:h-[60vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
+      <section className="relative h-[65vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
         <Image
-          src="/karkatgarh.jpg"
+          src="/karkatgarh-2.jpg"
           alt="Karkatgarh Eco Waterfall & Crocodile Sanctuary"
           fill
           priority
@@ -108,7 +108,7 @@ export default function KarkatgarhPage() {
         </div>
 
         {/* New Image Gallery */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
           <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
             <Image src="/karkatgarh-2.jpg" alt="Karkatgarh Waterfall View" fill className="object-cover" />
           </div>
@@ -117,9 +117,6 @@ export default function KarkatgarhPage() {
           </div>
           <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
             <Image src="/karkatgarh-4.jpg" alt="Karkatgarh Viewpoint" fill className="object-cover" />
-          </div>
-          <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
-            <Image src="/karkatgarh-.jpg" alt="Karkatgarh Landscape" fill className="object-cover" />
           </div>
         </div>
       </section>

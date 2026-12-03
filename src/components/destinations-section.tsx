@@ -39,7 +39,7 @@ const destinations = [
     category: "Crocodile Sanctuary & Views",
     distance: "38 km from Hotel",
     time: "50 mins drive",
-    image: "/karkatgarh.jpg",
+    image: "/karkatgarh-2.jpg",
     href: "/destinations/karkatgarh",
     description: "A wide natural waterfall and eco-adventure spot, known as a natural crocodile sanctuary and tranquil picnic site.",
   },
