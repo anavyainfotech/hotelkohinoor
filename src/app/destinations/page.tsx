@@ -72,8 +72,8 @@ const allDestinations = [
     category: "Historical Architecture",
     distance: "14 km from Hotel",
     driveTime: "25 mins",
-    image: "/gallery-1.jpg",
-    href: "/contact",
+    image: "/bakhtiyar-1.jpg",
+    href: "/destinations/bakhtiyar-khan-tomb",
     description:
       "An impressive medieval Indo-Islamic domed mausoleum reflecting Sur-dynasty architectural traditions, situated in the heritage town of Chainpur.",
     tip: "A must-see for history lovers and photography enthusiasts.",
