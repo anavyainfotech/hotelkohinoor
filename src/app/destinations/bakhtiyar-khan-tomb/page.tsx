@@ -88,19 +88,6 @@ export default function BakhtiyarKhanPage() {
                 <li><strong>Combine Your Trip:</strong> Chainpur is rich in heritage; you can easily plan your visit to the tomb along with other nearby historical spots.</li>
               </ul>
             </div>
-
-            {/* Gallery */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
-              <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
-                <Image src="/bakhtiyar-1.jpg" alt="Bakhtiyar Khan Tomb Exterior" fill className="object-cover" />
-              </div>
-              <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
-                <Image src="/bakhtiyar-2.jpg" alt="Interior Corridor" fill className="object-cover" />
-              </div>
-              <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
-                <Image src="/bakhtiyar-3.jpg" alt="Surrounding Landscape" fill className="object-cover" />
-              </div>
-            </div>
           </div>
 
           {/* Right Sidebar */}
@@ -126,6 +113,38 @@ export default function BakhtiyarKhanPage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Photo Gallery */}
+      <section className="px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 max-w-[1440px] 2xl:max-w-8xl mx-auto">
+        <div className="mb-6">
+          <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
+            Photo Gallery
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 mt-1">
+            Bakhtiyar Khan’s Tomb & Surroundings
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <figure>
+            <div className="relative aspect-[4/3] xl:aspect-auto xl:h-72 overflow-hidden rounded-sm">
+              <Image src="/bakhtiyar-1.jpg" alt="Bakhtiyar Khan Tomb Exterior" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-sm text-neutral-600">Bakhtiyar Khan Tomb Exterior</figcaption>
+          </figure>
+          <figure>
+            <div className="relative aspect-[4/3] xl:aspect-auto xl:h-72 overflow-hidden rounded-sm">
+              <Image src="/bakhtiyar-2.jpg" alt="Interior Corridor" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-sm text-neutral-600">Interior Architecture</figcaption>
+          </figure>
+          <figure>
+            <div className="relative aspect-[4/3] xl:aspect-auto xl:h-72 overflow-hidden rounded-sm">
+              <Image src="/bakhtiyar-3.jpg" alt="Surrounding Landscape" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-sm text-neutral-600">Surrounding Heritage Site</figcaption>
+          </figure>
         </div>
       </section>
 
