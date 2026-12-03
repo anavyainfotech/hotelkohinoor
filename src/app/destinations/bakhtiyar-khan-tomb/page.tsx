@@ -64,6 +64,31 @@ export default function BakhtiyarKhanPage() {
               </p>
             </div>
 
+            <div>
+              <h3 className="text-xl font-medium text-neutral-900 mb-3">Historical Significance</h3>
+              <p className="text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
+                The Bakhtiyar Khan Tomb is one of the most significant monuments in Kaimur, reflecting the architectural grandeur of the Suri dynasty. The site provides a unique glimpse into the medieval history of Chainpur and the broader Bihar region.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xl font-medium text-neutral-900 mb-3">Visitor Highlights</h3>
+              <ul className="list-disc pl-5 space-y-2 text-sm text-neutral-600 font-light leading-relaxed">
+                <li><strong>Architectural Marvel:</strong> Admire the fine craftsmanship, intricate carvings, and the imposing central dome.</li>
+                <li><strong>Historical Insights:</strong> Learn about the local legends and historical chronicles linked to Bakhtiyar Khan.</li>
+                <li><strong>Photography:</strong> The site’s peaceful surroundings and ancient structure offer excellent opportunities for history and nature photography.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xl font-medium text-neutral-900 mb-3">Traveler Tips</h3>
+              <ul className="list-disc pl-5 space-y-2 text-sm text-neutral-600 font-light leading-relaxed">
+                <li><strong>Best Time:</strong> Visit during the winter months (October to March) for pleasant weather and comfortable site exploration.</li>
+                <li><strong>Cultural Respect:</strong> As a site of historical importance, ensure you maintain decorum and follow any local guidelines provided at the location.</li>
+                <li><strong>Combine Your Trip:</strong> Chainpur is rich in heritage; you can easily plan your visit to the tomb along with other nearby historical spots.</li>
+              </ul>
+            </div>
+
             {/* Gallery */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
               <div className="relative h-64 sm:h-80 w-full rounded-sm overflow-hidden shadow-sm">
