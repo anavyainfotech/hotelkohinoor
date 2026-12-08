@@ -6,9 +6,10 @@ import Link from "next/link";
 import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Maa Mundeshwari Temple, Kaimur | Guide",
+  alternates: { canonical: "/destinations/mundeshwari-temple" },
+  title: "Maa Mundeshwari Temple, Bhabua | Location & History",
   description:
-    "Plan a visit to Maa Mundeshwari Temple in Kaimur. Find temple history, darshan tips, distance from Bhabua and places to stay.",
+    "Find Maa Mundeshwari Temple near Bhagwanpur in Kaimur, Bihar. Learn about its history, hilltop location and the trip from Bhabua on Mundeshwari Temple Road.",
 };
 
 const galleryItems = [
@@ -76,13 +77,13 @@ export default function MundeshwariPage() {
             <div>
               <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Maa Mundeshwari Temple in Kaimur</h2>
               <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Maa Mundeshwari Temple stands on Pawra Hill near Bhagwanpur in Kaimur district. It is often described as one of India’s oldest functional temples. An inscription at the site dates to 343 CE, making this an important place for pilgrims and people interested in the history of Kaimur.
+                Maa Mundeshwari Temple stands on Pawra Hill near Bhagwanpur in Kaimur, Bihar. Follow Mundeshwari Temple Road to the shrine area. Bihar Tourism describes the shrine as one of the oldest-known functional temples in India.
               </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
                 The temple is dedicated to Goddess Mundeshwari and Lord Shiva. Visitors come to see its stone architecture, octagonal layout and the four-faced Shivling. The hilltop setting also gives the temple a peaceful atmosphere above the surrounding countryside.
               </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                If you are looking for places to visit in Kaimur or a temple near Bhabua, Maa Mundeshwari is a popular choice for a half-day trip. The temple is about 12 km from Hotel Kohinoor in Bhabua.
+                The temple is about 12 km from Hotel Kohinoor in Bhabua. If you are planning a half-day visit, see our <Link href="/blog/guide-maa-mundeshwari-temple-darshan" className="underline underline-offset-2">Maa Mundeshwari Temple darshan guide</Link> for timings and travel tips.
               </p>
             </div>
 

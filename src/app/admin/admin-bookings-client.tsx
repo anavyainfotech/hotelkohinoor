@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { BookingItem } from "@/lib/db";
+import { Skeleton } from "@/components/skeleton";
 import { AdminControlPanel, type AdminSection } from "./admin-control-panels";
 
 const pageSize = 25;
@@ -47,14 +48,97 @@ function paymentLabel(booking: BookingItem) {
   return "Pay at hotel · due";
 }
 
-export default function AdminBookingsClient() {
+function BookingDetailsDialog({ booking, onClose }: {
+  booking: BookingItem;
+  onClose: () => void;
+}) {
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
+
+  React.useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  const details = [
+    ["Guest", booking.guestName],
+    ["Phone", booking.guestPhone],
+    ["Guest email", booking.guestEmail],
+    ["Status", booking.status],
+    ["Room type", booking.roomTitle],
+    ["Room assignment", booking.assignedRoomNumbers.join(", ") || "Not assigned"],
+    ["Check-in", formatDate(booking.checkIn)],
+    ["Check-out", formatDate(booking.checkOut)],
+    ["Stay", `${booking.nights} night(s) · ${booking.roomsCount} room(s)`],
+    ["Guests", `${booking.adults} adult(s), ${booking.children} child(ren)`],
+    ["Payment", paymentLabel(booking)],
+    ["Booking total", `₹${booking.grandTotal.toLocaleString("en-IN")}`],
+    ["Booking created", formatDateTime(booking.createdAt)],
+  ];
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="booking-details-title"
+      onClose={(event) => {
+        if (!event.currentTarget.open) onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-0 text-neutral-900 shadow-xl backdrop:bg-black/50"
+    >
+      <div>
+        <header className="sticky top-0 flex items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
+          <div>
+            <h2 id="booking-details-title" className="text-lg font-semibold">Booking details</h2>
+            <p className="mt-1 text-sm text-neutral-600">{booking.bookingNumber}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close booking details"
+            className="rounded-md p-2 text-neutral-600 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-neutral-900"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </header>
+
+        <div className="px-5 py-5 sm:px-6">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:gap-x-6">
+            {details.map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-xs text-neutral-500">{label}</dt>
+                <dd className="mt-1 break-words font-medium">{value || "—"}</dd>
+              </div>
+            ))}
+            <div className="col-span-2 border-t border-neutral-200 pt-4">
+              <dt className="text-xs text-neutral-500">Special request</dt>
+              <dd className="mt-1 whitespace-pre-wrap break-words font-medium">{booking.specialRequest || "None"}</dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-xs text-neutral-500">Any refund must be handled manually.</p>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function AdminBookingsClient({ initialDashboard }: { initialDashboard: React.ReactNode }) {
   const [bookings, setBookings] = React.useState<BookingItem[]>([]);
   const [total, setTotal] = React.useState(0);
   const [page, setPage] = React.useState(1);
   const [status, setStatus] = React.useState<BookingItem["status"] | "ALL">("ALL");
   const [search, setSearch] = React.useState("");
   const [appliedSearch, setAppliedSearch] = React.useState("");
-  const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const [detailsId, setDetailsId] = React.useState<string | null>(null);
   const [cancellingId, setCancellingId] = React.useState<string | null>(null);
   const [confirmingPaymentId, setConfirmingPaymentId] = React.useState<string | null>(null);
   const [refreshKey, setRefreshKey] = React.useState(0);
@@ -63,8 +147,11 @@ export default function AdminBookingsClient() {
   const [notice, setNotice] = React.useState("");
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState<AdminSection>("overview");
+  const [showInitialDashboard, setShowInitialDashboard] = React.useState(true);
 
   React.useEffect(() => {
+    if (activeSection !== "bookings") return;
+
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -103,7 +190,7 @@ export default function AdminBookingsClient() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [page, status, appliedSearch, refreshKey]);
+  }, [activeSection, page, status, appliedSearch, refreshKey]);
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -168,6 +255,7 @@ export default function AdminBookingsClient() {
     }
   };
 
+  const selectedBooking = bookings.find((booking) => booking.id === detailsId);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -218,6 +306,8 @@ export default function AdminBookingsClient() {
                 type="button"
                 onClick={() => {
                   setActiveSection(section);
+                  setDetailsId(null);
+                  if (section !== "overview") setShowInitialDashboard(false);
                   setSidebarOpen(false);
                 }}
                 aria-current={activeSection === section ? "page" : undefined}
@@ -360,100 +450,95 @@ export default function AdminBookingsClient() {
                 </tr>
               </thead>
               <tbody>
-                {!loading && bookings.length === 0 ? (
+                {loading && bookings.length === 0 ? (
+                  Array.from({ length: 4 }, (_, index) => (
+                    <tr key={index} aria-hidden="true" className="border-b border-neutral-100">
+                      {Array.from({ length: 6 }, (_, column) => (
+                        <td key={column} className="px-3 py-4">
+                          <Skeleton className="h-4 w-20" />
+                          <Skeleton className="mt-2 h-3 w-12" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : !loading && bookings.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-3 py-12 text-center text-neutral-500">
                       No bookings match this search.
                     </td>
                   </tr>
                 ) : bookings.map((booking) => (
-                  <React.Fragment key={booking.id}>
-                    <tr className="border-b border-neutral-100 align-top">
-                      <td className="px-3 py-4">
-                        <strong className="block text-neutral-900">{booking.bookingNumber}</strong>
-                        <span className="mt-1 block text-xs text-neutral-500">{booking.roomTitle}</span>
-                        <span className="block text-xs text-neutral-500">
-                          {booking.roomsCount} room(s) · ₹{booking.grandTotal.toLocaleString("en-IN")}
-                        </span>
-                      </td>
-                      <td className="px-3 py-4">
-                        <span className="block font-medium">{booking.guestName}</span>
-                        <a className="mt-1 block text-xs text-neutral-600 hover:underline" href={`tel:${booking.guestPhone}`}>
-                          {booking.guestPhone}
-                        </a>
-                        <a className="block text-xs text-neutral-600 hover:underline" href={`mailto:${booking.guestEmail}`}>
-                          {booking.guestEmail}
-                        </a>
-                      </td>
-                      <td className="px-3 py-4 text-xs leading-5 text-neutral-700">
-                        <span className="block">{formatDate(booking.checkIn)} – {formatDate(booking.checkOut)}</span>
-                        <span>{booking.nights} night(s) · {booking.adults} adult(s), {booking.children} child(ren)</span>
-                      </td>
-                      <td className="px-3 py-4 text-xs">
-                        <span className="block">{booking.paymentMethod.replace("_", " ")}</span>
-                        <span className={booking.paymentStatus === "PAID" ? "text-emerald-700" : "text-amber-700"}>
-                          {paymentLabel(booking)}
-                        </span>
-                        {booking.paymentMethod === "UPI" && booking.paymentStatus === "PENDING" && (
+                  <tr key={booking.id} className="border-b border-neutral-100 align-top">
+                    <td className="px-3 py-4">
+                      <strong className="block text-neutral-900">{booking.bookingNumber}</strong>
+                      <span className="mt-1 block text-xs text-neutral-500">{booking.roomTitle}</span>
+                      <span className="block text-xs text-neutral-500">
+                        {booking.roomsCount} room(s) · ₹{booking.grandTotal.toLocaleString("en-IN")}
+                      </span>
+                    </td>
+                    <td className="px-3 py-4">
+                      <span className="block font-medium">{booking.guestName}</span>
+                      <a className="mt-1 block text-xs text-neutral-600 hover:underline" href={`tel:${booking.guestPhone}`}>
+                        {booking.guestPhone}
+                      </a>
+                      <a className="block text-xs text-neutral-600 hover:underline" href={`mailto:${booking.guestEmail}`}>
+                        {booking.guestEmail}
+                      </a>
+                    </td>
+                    <td className="px-3 py-4 text-xs leading-5 text-neutral-700">
+                      <span className="block">{formatDate(booking.checkIn)} – {formatDate(booking.checkOut)}</span>
+                      <span>{booking.nights} night(s) · {booking.adults} adult(s), {booking.children} child(ren)</span>
+                    </td>
+                    <td className="px-3 py-4 text-xs">
+                      <span className="block">{booking.paymentMethod.replace("_", " ")}</span>
+                      <span className={booking.paymentStatus === "PAID" ? "text-emerald-700" : "text-amber-700"}>
+                        {paymentLabel(booking)}
+                      </span>
+                      {booking.paymentMethod === "UPI" && booking.paymentStatus === "PENDING" && (
+                        <button
+                          type="button"
+                          onClick={() => confirmUpiPayment(booking)}
+                          disabled={confirmingPaymentId === booking.id}
+                          className="mt-2 block text-left font-semibold text-emerald-800 underline underline-offset-2 disabled:opacity-50"
+                        >
+                          {confirmingPaymentId === booking.id ? "Confirming…" : "Confirm received"}
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-3 py-4">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                        booking.status === "CONFIRMED"
+                          ? "bg-emerald-50 text-emerald-800"
+                          : booking.status === "CANCELLED"
+                            ? "bg-neutral-100 text-neutral-600"
+                            : "bg-blue-50 text-blue-800"
+                      }`}>
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-4">
+                      <div className="flex flex-col items-start gap-2">
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          onClick={() => setDetailsId(booking.id)}
+                          className="text-xs font-semibold text-neutral-700 underline underline-offset-2"
+                        >
+                          Details
+                        </button>
+                        {booking.status === "CONFIRMED" && (
                           <button
                             type="button"
-                            onClick={() => confirmUpiPayment(booking)}
-                            disabled={confirmingPaymentId === booking.id}
-                            className="mt-2 block text-left font-semibold text-emerald-800 underline underline-offset-2 disabled:opacity-50"
+                            onClick={() => cancelBooking(booking)}
+                            disabled={cancellingId === booking.id}
+                            className="text-xs font-semibold text-red-700 underline underline-offset-2 disabled:opacity-50"
                           >
-                            {confirmingPaymentId === booking.id ? "Confirming…" : "Confirm received"}
+                            {cancellingId === booking.id ? "Cancelling…" : "Cancel"}
                           </button>
                         )}
-                      </td>
-                      <td className="px-3 py-4">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                          booking.status === "CONFIRMED"
-                            ? "bg-emerald-50 text-emerald-800"
-                            : booking.status === "CANCELLED"
-                              ? "bg-neutral-100 text-neutral-600"
-                              : "bg-blue-50 text-blue-800"
-                        }`}>
-                          {booking.status}
-                        </span>
-                      </td>
-                      <td className="px-3 py-4">
-                        <div className="flex flex-col items-start gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setExpandedId(expandedId === booking.id ? null : booking.id)}
-                            className="text-xs font-semibold text-neutral-700 underline underline-offset-2"
-                          >
-                            {expandedId === booking.id ? "Hide details" : "Details"}
-                          </button>
-                          {booking.status === "CONFIRMED" && (
-                            <button
-                              type="button"
-                              onClick={() => cancelBooking(booking)}
-                              disabled={cancellingId === booking.id}
-                              className="text-xs font-semibold text-red-700 underline underline-offset-2 disabled:opacity-50"
-                            >
-                              {cancellingId === booking.id ? "Cancelling…" : "Cancel"}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                    {expandedId === booking.id && (
-                      <tr className="border-b border-neutral-200 bg-neutral-50">
-                        <td colSpan={6} className="px-4 py-4">
-                          <dl className="grid gap-x-6 gap-y-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                            <div><dt className="text-neutral-500">Booking created</dt><dd className="mt-1 font-medium">{formatDateTime(booking.createdAt)}</dd></div>
-                            <div><dt className="text-neutral-500">Room assignment</dt><dd className="mt-1 font-medium">{booking.assignedRoomNumbers.length ? booking.assignedRoomNumbers.join(", ") : "Not assigned"}</dd></div>
-                            <div><dt className="text-neutral-500">Guest email</dt><dd className="mt-1 break-all font-medium">{booking.guestEmail}</dd></div>
-                            <div><dt className="text-neutral-500">Special request</dt><dd className="mt-1 font-medium">{booking.specialRequest || "None"}</dd></div>
-                          </dl>
-                          <p className="mt-3 text-xs text-neutral-500">
-                            Payment status is shown for reference only. Any refund must be handled manually.
-                          </p>
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
+                      </div>
+                    </td>
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -484,10 +569,13 @@ export default function AdminBookingsClient() {
           </div>
           </section>
           ) : (
-            <AdminControlPanel section={activeSection} />
+            showInitialDashboard ? initialDashboard : <AdminControlPanel section={activeSection} />
           )}
         </div>
       </main>
+      {activeSection === "bookings" && selectedBooking && (
+        <BookingDetailsDialog booking={selectedBooking} onClose={() => setDetailsId(null)} />
+      )}
     </div>
   );
 }

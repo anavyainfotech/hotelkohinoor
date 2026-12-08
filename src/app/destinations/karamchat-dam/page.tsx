@@ -6,9 +6,10 @@ import Link from "next/link";
 import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Karamchat Dam, Kaimur | Durgavati Reservoir",
+  alternates: { canonical: "/destinations/karamchat-dam" },
+  title: "Karamchat Dam, Kaimur | Distance & Travel Tips",
   description:
-    "Visit Karamchat Dam, also known as Durgavati Reservoir, near Bhabua. Find travel tips for a peaceful day trip in Kaimur.",
+    "Karamchat Dam, also called Durgavati Reservoir, is about 26 km from Hotel Kohinoor in Bhabua. See reservoir views, road travel tips and nearby Telhar Kund.",
 };
 
 const galleryItems = [
@@ -79,7 +80,7 @@ export default function KaramchatDamPage() {
                 Karamchat Dam, also called the Durgavati Reservoir, is a large water body in Kaimur district. The reservoir sits among the hills and open countryside, making it a quiet stop for visitors exploring places to visit near Bhabua.
               </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Many people visit for the open views, fresh air and changing colours around sunrise or sunset. Karamchat Dam is about 26 km from Hotel Kohinoor in Bhabua. Conditions and access can vary, so check locally before planning your trip.
+                Many people visit for the open views, fresh air and changing colours around sunrise or sunset. Karamchat Dam is about 26 km from Hotel Kohinoor in Bhabua. If time and road conditions allow, pair the reservoir with nearby <Link href="/destinations/telhar-kund" className="underline underline-offset-2">Telhar Kund Waterfall</Link>.
               </p>
             </div>
 

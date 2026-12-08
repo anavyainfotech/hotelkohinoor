@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/refund-policy" },
   title: "Refund & Cancellation Policy | Hotel Kohinoor",
   description:
     "Cancellation and Refund Policy for room and banquet bookings at Hotel Kohinoor (Kohinoor and Sons Pvt Ltd), Bhabua.",

@@ -6,6 +6,7 @@ import { Calendar, Clock, ArrowRight } from "lucide-react";
 import { blogPosts } from "@/data/blogs";
 
 export const metadata = {
+  alternates: { canonical: "/blog" },
   title: "Bhabua Travel Blog & Kaimur Guides | Hotel Kohinoor",
   description:
     "Read Bhabua travel tips, Maa Mundeshwari Temple guides and Kaimur waterfall itineraries from Hotel Kohinoor.",

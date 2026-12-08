@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Utensils, Coffee, Clock, Heart, Award, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/dining" },
   title: "Hotel Dining in Bhabua | Hotel Kohinoor",
   description:
     "In-house vegetarian and non-vegetarian meals with room service for guests staying at Hotel Kohinoor in Bhabua. Check dining hours and menu highlights.",

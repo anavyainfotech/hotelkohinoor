@@ -174,8 +174,75 @@ export class BookingUnavailableError extends Error {
   }
 }
 
+const adminRoomsQuery = `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
+  r.bed, r.description, r.amenities, r.total_rooms,
+  s.price AS override_price, s.total_rooms AS override_total_rooms,
+  COALESCE(s.is_listed, TRUE) AS is_listed
+  FROM rooms r
+  LEFT JOIN admin_room_settings s ON s.room_id = r.id
+  ORDER BY r.title ASC, r.id ASC`;
+
+const adminBlockedDatesQuery = `SELECT id, room_id, start_date, end_date, reason
+  FROM blocked_dates
+  ORDER BY start_date ASC, room_id ASC`;
+
+function mapAdminRoom(r: {
+  id: string;
+  slug: string;
+  title: string;
+  type: string;
+  price: number;
+  image: string;
+  guests: string;
+  size: string;
+  bed: string;
+  description: string;
+  amenities: string[] | string;
+  total_rooms: number;
+  override_price: number | null;
+  override_total_rooms: number | null;
+  is_listed: boolean;
+}): AdminRoomItem {
+  const normalized = normalizeRoom({
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    type: r.type,
+    price: r.price,
+    image: r.image,
+    guests: r.guests,
+    size: r.size,
+    bed: r.bed,
+    description: r.description,
+    amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
+    totalRooms: r.total_rooms,
+  });
+  return {
+    ...normalized,
+    price: r.override_price ?? normalized.price,
+    totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+    isListed: r.is_listed,
+  };
+}
+
+function mapAdminBlockedDate(row: {
+  id: string;
+  room_id: string;
+  start_date: string;
+  end_date: string;
+  reason: string | null;
+}): BlockedDateItem {
+  return {
+    id: row.id,
+    roomId: row.room_id,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    reason: row.reason,
+  };
+}
+
 export const db = {
-  getBookingByIdempotencyKey: async (key: string): Promise<BookingItem | undefined> => {
+  getBookingByIdempotencyKey: async (key: string, userId: string): Promise<BookingItem | undefined> => {
     const res = await pool.query(
       `SELECT id, booking_number, user_id, user_email, room_id, room_title, room_image,
               check_in, check_out, nights, rooms_count, adults, children, room_price,
@@ -183,8 +250,8 @@ export const db = {
               guest_name, guest_phone, guest_email, special_request, created_at,
               assigned_room_numbers,
               idempotency_key
-       FROM bookings WHERE idempotency_key = $1 LIMIT 1`,
-      [key]
+       FROM bookings WHERE idempotency_key = $1 AND user_id = $2 LIMIT 1`,
+      [key, userId]
     );
     if (res.rows.length === 0) return undefined;
     const b = res.rows[0];
@@ -372,37 +439,22 @@ export const db = {
   },
 
   getAdminRooms: async (): Promise<AdminRoomItem[]> => {
-    const res = await pool.query(
-      `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
-              r.bed, r.description, r.amenities, r.total_rooms,
-              s.price AS override_price, s.total_rooms AS override_total_rooms,
-              COALESCE(s.is_listed, TRUE) AS is_listed
-       FROM rooms r
-       LEFT JOIN admin_room_settings s ON s.room_id = r.id
-       ORDER BY r.title ASC`
+    const result = await pool.query(adminRoomsQuery);
+    return result.rows.map(mapAdminRoom);
+  },
+
+  getAdminRoomAvailability: async (): Promise<{ rooms: AdminRoomItem[]; blockedDates: BlockedDateItem[] }> => {
+    const result = await pool.query(
+      `SELECT
+         (SELECT COALESCE(json_agg(r ORDER BY r.title, r.id), '[]'::json)
+          FROM (${adminRoomsQuery}) r) AS rooms,
+         (SELECT COALESCE(json_agg(d ORDER BY d.start_date, d.room_id), '[]'::json)
+          FROM (${adminBlockedDatesQuery}) d) AS blocked_dates`
     );
-    return res.rows.map((r) => {
-      const normalized = normalizeRoom({
-        id: r.id,
-        slug: r.slug,
-        title: r.title,
-        type: r.type,
-        price: r.price,
-        image: r.image,
-        guests: r.guests,
-        size: r.size,
-        bed: r.bed,
-        description: r.description,
-        amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
-        totalRooms: r.total_rooms,
-      });
-      return {
-        ...normalized,
-        price: r.override_price ?? normalized.price,
-        totalRooms: r.override_total_rooms ?? normalized.totalRooms,
-        isListed: r.is_listed,
-      };
-    });
+    return {
+      rooms: result.rows[0].rooms.map(mapAdminRoom),
+      blockedDates: result.rows[0].blocked_dates.map(mapAdminBlockedDate),
+    };
   },
 
   updateAdminRoom: async (
@@ -423,56 +475,40 @@ export const db = {
     return (res.rowCount ?? 0) > 0;
   },
 
-  getAvailableRoomCount: async (
-    roomId: string,
+  getAvailableRoomCounts: async (
+    roomIds: string[],
     checkIn: string,
     checkOut: string
-  ): Promise<number> => {
-    const roomResult = await pool.query(
-      `SELECT r.total_rooms, s.total_rooms AS override_total_rooms,
-              COALESCE(s.is_listed, TRUE) AS is_listed
+  ): Promise<Map<string, number>> => {
+    if (roomIds.length === 0) return new Map();
+
+    const result = await pool.query(
+      `SELECT r.id, r.total_rooms, s.total_rooms AS override_total_rooms,
+              EXISTS (
+                SELECT 1 FROM blocked_dates d
+                WHERE d.room_id = r.id AND d.start_date < $3 AND d.end_date > $2
+              ) AS blocked,
+              (SELECT COALESCE(SUM(b.rooms_count), 0) FROM bookings b
+               WHERE b.room_id = r.id AND b.status = 'CONFIRMED'
+                 AND b.check_in < $3 AND b.check_out > $2) AS occupied,
+              (SELECT COALESCE(SUM(h.rooms_count), 0) FROM booking_holds h
+               WHERE h.room_id = r.id AND h.expires_at > NOW()
+                 AND h.check_in < $3 AND h.check_out > $2) AS held
        FROM rooms r
        LEFT JOIN admin_room_settings s ON s.room_id = r.id
-       WHERE r.id = $1`,
-      [roomId]
-    );
-    if (roomResult.rows.length === 0 || !roomResult.rows[0].is_listed) return 0;
-
-    const blocked = await pool.query(
-      `SELECT 1 FROM blocked_dates
-       WHERE room_id = $1 AND start_date < $3 AND end_date > $2
-       LIMIT 1`,
-      [roomId, checkIn, checkOut]
-    );
-    if (blocked.rows.length > 0) return 0;
-
-    const bookingResult = await pool.query(
-      `SELECT COALESCE(SUM(rooms_count), 0) AS occupied
-       FROM bookings
-       WHERE room_id = $1
-         AND status = 'CONFIRMED'
-         AND check_in < $3
-         AND check_out > $2`,
-      [roomId, checkIn, checkOut]
+       WHERE r.id = ANY($1) AND COALESCE(s.is_listed, TRUE)`,
+      [roomIds, checkIn, checkOut]
     );
 
-    const holdResult = await pool.query(
-      `SELECT COALESCE(SUM(rooms_count), 0) AS held
-       FROM booking_holds
-       WHERE room_id = $1
-         AND check_in < $3
-         AND check_out > $2
-         AND expires_at > NOW()`,
-      [roomId, checkIn, checkOut]
-    );
+    return new Map(result.rows.map((room) => {
+      if (room.blocked) return [room.id, 0];
 
-    const configuredCapacity = roomResult.rows[0].override_total_rooms === null
-      ? getRoomCapacity(roomId, Number(roomResult.rows[0].total_rooms || 0))
-      : Number(roomResult.rows[0].override_total_rooms);
-    const totalRooms = Math.min(configuredCapacity, getPhysicalRoomNumbers(roomId).length);
-    const occupied = Number(bookingResult.rows[0].occupied || 0);
-    const held = Number(holdResult.rows[0].held || 0);
-    return Math.max(totalRooms - occupied - held, 0);
+      const configuredCapacity = room.override_total_rooms === null
+        ? getRoomCapacity(room.id, Number(room.total_rooms || 0))
+        : Number(room.override_total_rooms);
+      const capacity = Math.min(configuredCapacity, getPhysicalRoomNumbers(room.id).length);
+      return [room.id, Math.max(capacity - Number(room.occupied) - Number(room.held), 0)];
+    }));
   },
 
   // Users
@@ -609,30 +645,34 @@ export const db = {
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
-    const rows = await pool.query<AdminBookingRow>(
-      `SELECT id, booking_number, user_id, user_email, room_id, room_title, room_image,
-              check_in, check_out, nights, rooms_count, assigned_room_numbers,
-              adults, children, room_price, total_amount, taxes, grand_total,
-              status, payment_method, payment_status, guest_name, guest_phone,
-              guest_email, special_request, created_at
-       FROM bookings
-       ${where}
-       ORDER BY created_at DESC
-       LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+    const result = await pool.query<AdminBookingRow & { total: string }>(
+      `WITH matching AS NOT MATERIALIZED (
+         SELECT id, booking_number, user_id, user_email, room_id, room_title, room_image,
+                check_in, check_out, nights, rooms_count, assigned_room_numbers,
+                adults, children, room_price, total_amount, taxes, grand_total,
+                status, payment_method, payment_status, guest_name, guest_phone,
+                guest_email, special_request, created_at
+         FROM bookings
+         ${where}
+       )
+       SELECT page.*, totals.total
+       FROM (SELECT COUNT(*) AS total FROM matching) totals
+       LEFT JOIN (
+         SELECT * FROM matching
+         ORDER BY created_at DESC, id DESC
+         LIMIT $${values.length + 1} OFFSET $${values.length + 2}
+       ) page ON TRUE
+       ORDER BY page.created_at DESC, page.id DESC`,
       [...values, limit, offset]
-    );
-    const count = await pool.query<{ total: string }>(
-      `SELECT COUNT(*) AS total FROM bookings ${where}`,
-      values
     );
 
     return {
-      bookings: rows.rows.map(mapAdminBooking),
-      total: Number(count.rows[0]?.total ?? 0),
+      bookings: result.rows.filter((row) => row.id !== null).map(mapAdminBooking),
+      total: Number(result.rows[0].total),
     };
   },
 
-  getUserBookings: async (userId: string, userPhone?: string, userEmail?: string): Promise<BookingItem[]> => {
+  getUserBookings: async (userId: string): Promise<BookingItem[]> => {
     try {
       const res = await pool.query(
         `SELECT id, booking_number, user_id, user_email, room_id, room_title, room_image,
@@ -850,53 +890,38 @@ export const db = {
   },
 
   getAdminOverview: async () => {
-    const [bookingCounts, roomCounts, inquiryCounts] = await Promise.all([
-      pool.query(
-        `SELECT
-           COUNT(*) FILTER (WHERE status = 'CONFIRMED')::int AS confirmed_bookings,
-           COUNT(*) FILTER (WHERE status = 'CANCELLED')::int AS cancelled_bookings,
-           COUNT(*) FILTER (
-             WHERE payment_method = 'UPI' AND payment_status = 'PENDING'
-           )::int AS pending_upi,
-           COUNT(*) FILTER (
-             WHERE status = 'CONFIRMED'
-               AND check_in::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
-           )::int AS arrivals_today
-         FROM bookings`
-      ),
-      pool.query(
-        `SELECT COUNT(*) FILTER (WHERE COALESCE(s.is_listed, TRUE))::int AS listed_rooms,
+    const result = await pool.query(
+      `SELECT *
+       FROM (
+         SELECT COUNT(*) FILTER (WHERE status = 'CONFIRMED')::int AS confirmed_bookings,
+                COUNT(*) FILTER (WHERE status = 'CANCELLED')::int AS cancelled_bookings,
+                COUNT(*) FILTER (
+                  WHERE payment_method = 'UPI' AND payment_status = 'PENDING'
+                )::int AS pending_upi,
+                COUNT(*) FILTER (
+                  WHERE status = 'CONFIRMED'
+                    AND check_in::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+                )::int AS arrivals_today
+         FROM bookings
+       ) booking_counts
+       CROSS JOIN (
+         SELECT COUNT(*) FILTER (WHERE COALESCE(s.is_listed, TRUE))::int AS listed_rooms,
                 COUNT(*)::int AS total_rooms
          FROM rooms r
-         LEFT JOIN admin_room_settings s ON s.room_id = r.id`
-      ),
-      pool.query(
-        `SELECT COUNT(*) FILTER (WHERE status = 'NEW')::int AS new_inquiries,
+         LEFT JOIN admin_room_settings s ON s.room_id = r.id
+       ) room_counts
+       CROSS JOIN (
+         SELECT COUNT(*) FILTER (WHERE status = 'NEW')::int AS new_inquiries,
                 COUNT(*)::int AS total_inquiries
-         FROM contact_inquiries`
-      ),
-    ]);
-
-    return {
-      ...bookingCounts.rows[0],
-      ...roomCounts.rows[0],
-      ...inquiryCounts.rows[0],
-    };
+         FROM contact_inquiries
+       ) inquiry_counts`
+    );
+    return result.rows[0];
   },
 
   getAdminBlockedDates: async (): Promise<BlockedDateItem[]> => {
-    const result = await pool.query(
-      `SELECT id, room_id, start_date, end_date, reason
-       FROM blocked_dates
-       ORDER BY start_date ASC, room_id ASC`
-    );
-    return result.rows.map((row) => ({
-      id: row.id,
-      roomId: row.room_id,
-      startDate: row.start_date,
-      endDate: row.end_date,
-      reason: row.reason,
-    }));
+    const result = await pool.query(adminBlockedDatesQuery);
+    return result.rows.map(mapAdminBlockedDate);
   },
 
   createBlockedDate: async (values: {

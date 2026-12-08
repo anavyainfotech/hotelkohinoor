@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy-policy" },
   title: "Privacy Policy | Hotel Kohinoor",
   description:
     "Privacy Policy for Hotel Kohinoor (Kohinoor and Sons Pvt Ltd), Bhabua. Learn how we collect, use, and protect your personal information.",

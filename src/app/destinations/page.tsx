@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Navigation, Clock, Compass, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/destinations" },
   title: "Places to Visit in Kaimur | Bhabua Travel Guide",
   description:
     "Explore places to visit near Bhabua, including Maa Mundeshwari Temple, Telhar Kund Waterfall, Karkatgarh, Karamchat Dam and Shergarh Fort.",

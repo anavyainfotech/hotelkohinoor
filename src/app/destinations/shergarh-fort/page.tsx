@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/destinations/shergarh-fort" },
   title: "Shergarh Fort in Bihar | Travel Guide",
   description:
     "Explore Shergarh Fort in Bihar through photos of its stone ruins and waterside setting. Find simple tips to plan your visit.",

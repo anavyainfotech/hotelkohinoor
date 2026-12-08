@@ -47,7 +47,7 @@ export function WelcomeSection() {
                 src="/hotel-reception.jpg"
                 alt="Hotel Kohinoor Reception Front Desk"
                 fill
-                priority
+                sizes="(max-width: 767px) 100vw, 50vw"
                 className="object-cover object-[50%_20%] hover:scale-105 transition-transform duration-500"
               />
             </div>

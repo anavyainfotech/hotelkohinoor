@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import ContactClient from "./contact-client";
 
 export const metadata: Metadata = {
-  title: "Contact Hotel Kohinoor Bhabua | Phone & Directions",
+  alternates: { canonical: "/contact" },
+  title: "Hotel Kohinoor Bhabua | Contact & Directions",
   description:
-    "Call Hotel Kohinoor at 06189-223608 or +91 77396 50099 for room bookings, directions and guest support in Bhabua, Kaimur.",
+    "Find Hotel Kohinoor at Jai Prakash Chowk on Chainpur Road, Bhabua. Call the front desk for room enquiries, local directions or help planning your stay.",
 };
 
 export default function ContactPage() {

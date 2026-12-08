@@ -6,9 +6,10 @@ import Link from "next/link";
 import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Telhar Kund Waterfall in Kaimur | Travel Guide",
+  alternates: { canonical: "/destinations/telhar-kund" },
+  title: "Telhar Kund Waterfall, Kaimur | Distance from Bhabua",
   description:
-    "Visit Telhar Kund Waterfall near Bhabua, Kaimur. Check travel tips, seasonal waterfall views and distance from Hotel Kohinoor.",
+    "Telhar Kund Waterfall in Kaimur, Bihar, is about 32 km from Hotel Kohinoor in Bhabua. Find road travel tips, seasonal waterfall views and nearby Karamchat Dam.",
 };
 
 const galleryItems = [
@@ -99,7 +100,7 @@ export default function TelharKundPage() {
             <div>
               <h3 className="text-lg font-medium text-neutral-900">Plan Your Day Trip</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">
-                Staying in Bhabua gives you a base for visiting Telhar Kund and other Kaimur attractions. Telhar Kund is about 32 km from Hotel Kohinoor; plan for roughly 45 minutes by road, depending on route and conditions.
+                For a day trip from Bhabua, you can pair Telhar Kund Waterfall with <Link href="/destinations/karamchat-dam" className="underline underline-offset-2">Karamchat Dam</Link>. Telhar Kund is about 32 km from Hotel Kohinoor; plan for roughly 45 minutes by road, depending on route and conditions.
               </p>
 
               <ul className="mt-4 list-disc pl-5 space-y-2 text-xs text-neutral-700">

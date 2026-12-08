@@ -30,13 +30,13 @@ function renderContent(content: string): React.ReactNode[] {
 
     if (!line) { i++; continue; }
 
-    // H3 heading
+    // Article section heading
     if (line.startsWith("### ")) {
       const text = line.replace(/^###\s*/, "");
       nodes.push(
-        <h3 key={i} className="text-xl sm:text-2xl font-semibold text-neutral-900 mt-8 mb-2">
+        <h2 key={i} className="text-xl sm:text-2xl font-semibold text-neutral-900 mt-8 mb-2">
           {text}
-        </h3>
+        </h2>
       );
       i++;
       continue;
@@ -92,14 +92,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  // Keep generated metadata within the 60/150-character limits.
-  const title = post.title.length > 60 ? post.title.slice(0, 57) + "..." : post.title;
-  const description =
-    post.excerpt.length > 150 ? post.excerpt.slice(0, 147) + "..." : post.excerpt;
-
   return {
-    title,
-    description,
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.excerpt,
+      url: `/blog/${post.slug}`,
+      images: [post.image],
+    },
   };
 }
 
@@ -175,7 +178,39 @@ export default async function BlogPostPage({ params }: PageProps) {
               {post.excerpt}
             </p>
             {renderContent(post.content)}
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {post.links.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className="font-medium text-neutral-900 underline underline-offset-4">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <section aria-labelledby="article-faqs" className="mt-12 border-t border-neutral-200 pt-8">
+            <h2 id="article-faqs" className="text-2xl font-semibold text-neutral-900">Frequently asked questions</h2>
+            <div className="mt-4 divide-y divide-neutral-200 border-y border-neutral-200">
+              {post.faqs.map(({ question, answer }) => (
+                <details key={question} className="px-2 py-4">
+                  <summary className="cursor-pointer font-medium text-neutral-900">{question}</summary>
+                  <p className="mt-3 pl-4 text-sm leading-relaxed text-neutral-700">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="article-sources" className="mt-8">
+            <h2 id="article-sources" className="text-lg font-semibold text-neutral-900">Travel information sources</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-neutral-700">
+              {post.sources.map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href} className="underline underline-offset-4">{label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {/* Same CTA Banner as Amenities */}
           <div className="mt-14 p-8 sm:p-12 rounded-sm bg-neutral-950 text-white flex flex-col md:flex-row items-center justify-between gap-6">

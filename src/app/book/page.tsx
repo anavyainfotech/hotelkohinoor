@@ -5,6 +5,7 @@ import { normalizeRoom } from "@/lib/room-pricing";
 import BookingClient from "./booking-client";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/book" },
   title: "Book a Hotel Room in Bhabua | Kohinoor",
   description:
     "Check room availability and book your stay at Hotel Kohinoor in Bhabua, Kaimur. Pay at the hotel and receive booking confirmation online.",

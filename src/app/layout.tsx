@@ -1,34 +1,14 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Poppins } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  display: "swap",
-});
+import { DEFAULT_HOTEL_SETTINGS } from "@/lib/hotel-settings";
 
 export const metadata: Metadata = {
-  title: "Hotel in Bhabua | Hotel Kohinoor - AC Rooms & Dining",
-  description:
-    "Book AC and cooler rooms at Hotel Kohinoor in Bhabua, Kaimur. Enjoy in-house dining, on-site parking and a 24-hour front desk, about 12 km from Maa Mundeshwari Temple.",
   metadataBase: new URL("https://kohinoorhotel.in"),
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: "https://kohinoorhotel.in",
-    siteName: "Hotel Kohinoor Bhabua",
-    title: "Hotel in Bhabua | Hotel Kohinoor - AC Rooms & Dining",
-    description:
-      "Book AC and cooler rooms at Hotel Kohinoor in Bhabua, Kaimur. Enjoy in-house dining, on-site parking and a 24-hour front desk, about 12 km from Maa Mundeshwari Temple.",
-  },
+  title: "Hotel Kohinoor Bhabua",
+  description: "Hotel Kohinoor in Bhabua, Kaimur offers rooms, in-house dining and on-site parking.",
 };
 
 export default function RootLayout({
@@ -40,6 +20,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "Hotel",
     name: "Hotel Kohinoor",
+    url: "https://kohinoorhotel.in/",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Jai Prakash Chowk, Ward No. 4, Chainpur Road",
@@ -48,11 +29,11 @@ export default function RootLayout({
       postalCode: "821101",
       addressCountry: "IN",
     },
-    telephone: "+91-94310-88200",
+    telephone: DEFAULT_HOTEL_SETTINGS.mobile.replace(/\s/g, ""),
   };
   return (
-    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${poppins.className}`}>
-      <body className={`${poppins.className} bg-background text-foreground min-h-screen antialiased transition-colors duration-300`}>
+    <html lang="en" suppressHydrationWarning>
+      <body className="bg-background text-foreground min-h-screen antialiased transition-colors duration-300">
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-MZJLW36M"

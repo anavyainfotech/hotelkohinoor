@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Calendar, Users, MapPin, Search, ChevronDown, Check, Plus, Minus, X } from "lucide-react";
 import { format, addDays, startOfToday } from "date-fns";
 import { DateRange } from "react-day-picker";
-import { BookingModal, BookingData } from "./booking-modal";
 import { DualCalendarDayPicker } from "./dual-calendar-day-picker";
 
 const roomOptions = [
@@ -19,24 +19,30 @@ const roomOptions = [
 ];
 
 export function Hero() {
+  const router = useRouter();
   const [roomType, setRoomType] = React.useState("Super Deluxe AC Room");
-  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const [showVideo, setShowVideo] = React.useState(false);
+  const [videoPlaying, setVideoPlaying] = React.useState(false);
+  const [selectedRange, setSelectedRange] = React.useState<DateRange>();
 
-  // Set slow playback speed for background video
   React.useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = 0.4;
-    }
+    const frame = window.requestAnimationFrame(() => {
+      const today = startOfToday();
+      setSelectedRange((range) => range ?? { from: today, to: addDays(today, 1) });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  // Date Range state with react-day-picker / date-fns
-  const [selectedRange, setSelectedRange] = React.useState<DateRange | undefined>(() => {
-    const today = startOfToday();
-    return {
-      from: today,
-      to: addDays(today, 1),
-    };
-  });
+  React.useEffect(() => {
+    const canAutoplay = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const startVideo = () => setShowVideo(canAutoplay.matches && !connection?.saveData);
+
+    if (document.readyState === "complete") startVideo();
+    else window.addEventListener("load", startVideo, { once: true });
+
+    return () => window.removeEventListener("load", startVideo);
+  }, []);
 
   // Guests breakdown state
   const [adults, setAdults] = React.useState(2);
@@ -47,7 +53,6 @@ export function Hero() {
   const [isRoomDropdownOpen, setIsRoomDropdownOpen] = React.useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false);
   const [isGuestsDropdownOpen, setIsGuestsDropdownOpen] = React.useState(false);
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [isFixedTop, setIsFixedTop] = React.useState(false);
 
   const [openUpward, setOpenUpward] = React.useState(true);
@@ -121,7 +126,15 @@ export function Hero() {
     setIsRoomDropdownOpen(false);
     setIsCalendarOpen(false);
     setIsGuestsDropdownOpen(false);
-    window.location.href = `/book?room=${roomType}&checkIn=${checkInFormatted}&checkOut=${checkOutFormatted}&adults=${adults}&children=${children}&rooms=${roomsCount}`;
+    const params = new URLSearchParams({
+      room: roomType,
+      checkIn: checkInFormatted,
+      checkOut: checkOutFormatted,
+      adults: String(adults),
+      children: String(children),
+      rooms: String(roomsCount),
+    });
+    router.push(`/book?${params}`);
   };
 
   const selectedRoomObj = roomOptions.find((r) => r.id === roomType) || roomOptions[0];
@@ -133,44 +146,44 @@ export function Hero() {
   const checkInFormatted = selectedRange?.from ? format(selectedRange.from, "yyyy-MM-dd") : "";
   const checkOutFormatted = selectedRange?.to ? format(selectedRange.to, "yyyy-MM-dd") : "";
 
-  const bookingData: BookingData = {
-    roomType,
-    checkIn: checkInFormatted,
-    checkOut: checkOutFormatted,
-    guests: guestsSummary,
-    roomsCount,
-  };
-
   return (
     <>
       <section className="relative h-[85vh] sm:h-[80vh] flex flex-col justify-between pt-16 sm:pt-20 pb-6 sm:pb-14 lg:pb-20 px-4 sm:px-6 lg:px-8 overflow-visible">
         {/* Background Video with Fallback Poster */}
         <div className="absolute inset-0 z-0 overflow-hidden">
-          <video
-            ref={videoRef}
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/hero-hotel.jpg"
-            className="w-full h-full object-cover object-center scale-105"
-          >
-            <source src="/hero-video.mp4" type="video/mp4" />
-          </video>
+          <Image
+            src="/hero-hotel.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            fetchPriority="high"
+            loading="eager"
+            className="object-cover object-center scale-105"
+          />
+          {showVideo && (
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              aria-hidden="true"
+              onPlay={(event) => { event.currentTarget.playbackRate = 0.4; }}
+              onPlaying={() => setVideoPlaying(true)}
+              className={`absolute inset-0 h-full w-full object-cover object-center scale-105 ${videoPlaying ? "opacity-100" : "opacity-0"}`}
+              src="/hero-video.mp4"
+            />
+          )}
           <div className="absolute inset-0 bg-black/35" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
         </div>
 
         {/* Hero Center Title */}
         <div className="relative z-10 max-w-4xl mx-auto w-full text-center my-auto flex items-center justify-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+          <h1
             className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white drop-shadow-md"
           >
-            A Comfortable Hotel Stay in Bhabua
-          </motion.h1>
+            Hotel Kohinoor in Bhabua, Kaimur
+          </h1>
         </div>
 
         {/* Placeholder element to preserve layout height in Hero when bar becomes fixed on desktop */}
@@ -184,10 +197,7 @@ export function Hero() {
                 : "relative z-30 px-0"
             }`}
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+            <div
               className={`relative w-full max-w-5xl rounded-2xl p-2.5 sm:p-3 transition-all duration-300 ${
                 isFixedTop
                   ? "bg-white/95 backdrop-blur-md shadow-lg ring-1 ring-black/5"
@@ -471,17 +481,11 @@ export function Hero() {
                 openUpward={openUpward}
               />
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
 
-      {/* Interactive Booking & Confirmation Modal */}
-      <BookingModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        bookingData={bookingData}
-      />
     </>
   );
 }

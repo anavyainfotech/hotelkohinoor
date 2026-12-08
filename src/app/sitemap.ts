@@ -5,21 +5,20 @@ import { ROOMS_DATA } from "@/data/rooms-data";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://kohinoorhotel.in";
   const staticRoutes = [
-    "",
+    "/",
     "/about",
     "/rooms",
-    "/accommodations",
     "/amenities",
     "/book",
     "/contact",
     "/destinations",
+    "/destinations/bakhtiyar-khan-tomb",
     "/destinations/karamchat-dam",
     "/destinations/karkatgarh",
     "/destinations/mundeshwari-temple",
     "/destinations/shergarh-fort",
     "/destinations/telhar-kund",
     "/dining",
-    "/suites",
     "/blog",
     "/privacy-policy",
     "/refund-policy",
@@ -30,13 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ROOMS_DATA.map((room) => `/rooms/${room.slug}`),
   ];
 
-  return [...staticRoutes, ...detailRoutes].map((route) => {
-    const isHomePage = route === "";
-    return {
-      url: `${baseUrl}${route}`,
-      lastModified: new Date(),
-      changeFrequency: isHomePage ? "daily" : "weekly",
-      priority: isHomePage ? 1 : 0.8,
-    };
-  });
+  return [...staticRoutes, ...detailRoutes].map((route) => ({
+    url: `${baseUrl}${route}`,
+  }));
 }

@@ -11,12 +11,8 @@ export async function GET(req: Request) {
     .map(normalizeRoom);
 
   if (checkIn && checkOut) {
-    rooms = await Promise.all(
-      rooms.map(async (room) => {
-        const availableRooms = await db.getAvailableRoomCount(room.id, checkIn, checkOut);
-        return { ...room, totalRooms: availableRooms };
-      })
-    );
+    const availability = await db.getAvailableRoomCounts(rooms.map(({ id }) => id), checkIn, checkOut);
+    rooms = rooms.map((room) => ({ ...room, totalRooms: availability.get(room.id) ?? 0 }));
   }
 
   return NextResponse.json({ rooms });

@@ -45,6 +45,7 @@ export async function generateMetadata({
 
   return {
     title: `${room.title} in Bhabua | Hotel Kohinoor`,
+    alternates: { canonical: `/rooms/${room.slug}` },
     description: isContactOnlyRoom(room.slug)
       ? `Enquire about ${room.title} availability and arrangements at Hotel Kohinoor in Bhabua, Kaimur.`
       : `Book ${room.title} in Bhabua at Hotel Kohinoor. Starting ₹${room.price}/night. Check room details, amenities and availability.`,

@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "./fonts/poppins.css";
 
 @theme {
-  --font-poppins: var(--font-poppins), "Poppins", sans-serif;
-  --font-sans: var(--font-poppins), "Poppins", sans-serif;
+  --font-poppins: "Poppins", Arial, sans-serif;
+  --font-sans: "Poppins", Arial, sans-serif;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -16,7 +17,7 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-poppins), "Poppins", sans-serif;
+  font-family: var(--font-poppins);
 }
 
 /* Compact vertical rhythm across all pages. */

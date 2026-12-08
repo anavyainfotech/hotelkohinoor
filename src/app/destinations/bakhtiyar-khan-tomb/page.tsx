@@ -6,6 +6,7 @@ import Link from "next/link";
 import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/destinations/bakhtiyar-khan-tomb" },
   title: "Bakhtiyar Khan’s Tomb, Chainpur | Historical Guide",
   description: "Explore the medieval Indo-Islamic architecture of Bakhtiyar Khan’s Tomb in Chainpur, Bhabua.",
 };

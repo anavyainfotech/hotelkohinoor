@@ -11,7 +11,7 @@ const updateRoomSchema = z.object({
   isListed: z.boolean(),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
   const authorization = await authorizeAdmin();
   if (!authorization.authorized) {
     return NextResponse.json(
@@ -21,7 +21,11 @@ export async function GET() {
   }
 
   try {
-    return NextResponse.json({ rooms: await db.getAdminRooms() });
+    const includeBlockedDates = new URL(request.url).searchParams.get("include") === "blocked-dates";
+    const data = includeBlockedDates
+      ? await db.getAdminRoomAvailability()
+      : { rooms: await db.getAdminRooms() };
+    return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Failed to load admin rooms:", error);
     return NextResponse.json({ error: "Could not load rooms." }, { status: 500 });

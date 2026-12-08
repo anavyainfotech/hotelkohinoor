@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
+import type { Session } from "next-auth";
 import {
-  Calendar,
   LogOut,
   MapPin,
   Phone,
@@ -15,8 +15,6 @@ import {
   RefreshCw,
   Printer,
   X,
-  Clock,
-  ShieldCheck,
   Building,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +22,7 @@ import { UpiPaymentQr } from "@/components/upi-payment-qr";
 
 interface Booking {
   id: string;
+  userId: string;
   bookingNumber: string;
   roomId: string;
   roomTitle: string;
@@ -72,45 +71,62 @@ function canCancelOnline(checkIn: string) {
 export default function MyBookingsPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
+  const user = session?.user as (Session["user"] & { id?: unknown; phone?: string }) | undefined;
+  const userId = status === "authenticated" && typeof user?.id === "string" && user.id.trim()
+    ? user.id
+    : undefined;
+
+  React.useEffect(() => {
+    if (status === "unauthenticated" || (status === "authenticated" && !userId)) {
+      router.replace("/login");
+    }
+  }, [status, router, userId]);
+
+  return <AccountBookings key={userId} userId={userId} user={userId ? user : undefined} />;
+}
+
+function AccountBookings({ userId, user }: {
+  userId?: string;
+  user?: Session["user"] & { phone?: string };
+}) {
   const [bookings, setBookings] = React.useState<Booking[]>([]);
-  const [loading, setLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [cancellingId, setCancellingId] = React.useState<string | null>(null);
   const [activeTab, setActiveTab] = React.useState<"ALL" | "UPCOMING" | "CANCELLED">("ALL");
   const [voucherBooking, setVoucherBooking] = React.useState<Booking | null>(null);
 
-  React.useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/login");
-    }
-  }, [status, router]);
-
   const fetchBookings = React.useCallback(async (silent = false) => {
+    if (!userId) return;
+
     try {
       if (!silent) setIsRefreshing(true);
-      const res = await fetch("/api/bookings");
-      if (res.ok) {
-        const data = await res.json();
-        setBookings(data.bookings || []);
+      const res = await fetch("/api/bookings", { cache: "no-store" });
+      if (!res.ok) throw new Error("Could not load bookings");
+
+      const data: { bookings?: Booking[] } = await res.json();
+      if (!Array.isArray(data.bookings) || data.bookings.some((booking) => booking.userId !== userId)) {
+        throw new Error("Booking account mismatch");
       }
+      setBookings(data.bookings);
     } catch {
-      toast.error("Failed to sync bookings with database");
+      setBookings([]);
+      setVoucherBooking(null);
+      if (!silent) toast.error("Failed to sync bookings with database");
     } finally {
       setIsRefreshing(false);
-      setLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   // Real-time automatic polling every 5 seconds to sync with live database
   React.useEffect(() => {
-    if (status === "authenticated") {
-      fetchBookings(false);
-      const interval = setInterval(() => {
-        fetchBookings(true);
-      }, 5000);
-      return () => clearInterval(interval);
-    }
-  }, [status, fetchBookings]);
+    if (!userId) return;
+    const initialFetch = window.setTimeout(() => fetchBookings(false), 0);
+    const interval = setInterval(() => fetchBookings(true), 5000);
+    return () => {
+      window.clearTimeout(initialFetch);
+      clearInterval(interval);
+    };
+  }, [userId, fetchBookings]);
 
   const handleCancelBooking = async (bookingId: string) => {
     if (!confirm("Are you sure you want to cancel this reservation?")) return;
@@ -204,12 +220,12 @@ export default function MyBookingsPage() {
               Guest Reservations Portal
             </span>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight text-neutral-900 break-words">
-              Welcome, {session?.user?.name || "Valued Guest"}
+              Welcome, {user?.name || "Valued Guest"}
             </h1>
             <p className="mt-0.5 text-xs text-neutral-600">
               Registered Mobile:{" "}
               <strong className="font-semibold text-neutral-900">
-                {(session?.user as any)?.phone || session?.user?.email?.split("@")[0] || "9876543210"}
+                {user?.phone || user?.email || "Contact unavailable"}
               </strong>
             </p>
           </div>

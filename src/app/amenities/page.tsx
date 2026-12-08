@@ -5,6 +5,7 @@ import { Wifi, Zap, Car, UtensilsCrossed, ShieldCheck, Clock, Luggage, Sparkles,
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/amenities" },
   title: "Hotel Amenities in Bhabua | Kohinoor",
   description:
     "Explore AC rooms, Wi-Fi, 24-hour front desk, in-house dining and parking at Hotel Kohinoor in Bhabua, Kaimur.",

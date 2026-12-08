@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Skeleton } from "@/components/skeleton";
 import {
   CalendarCheck,
   CreditCard,
@@ -43,6 +44,63 @@ function PanelMessage({ error, notice }: { error: string; notice: string }) {
   );
 }
 
+export function AdminOverview({ overview }: { overview: OverviewData }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {[
+        { label: "Confirmed bookings", value: overview.confirmed_bookings, icon: CalendarCheck },
+        { label: "Arrivals today", value: overview.arrivals_today, icon: Users },
+        { label: "UPI awaiting verification", value: overview.pending_upi, icon: CreditCard },
+        { label: "New enquiries", value: overview.new_inquiries, icon: MessageSquareText },
+        { label: "Listed room types", value: `${overview.listed_rooms} / ${overview.total_rooms}`, icon: DoorOpen },
+        { label: "Cancelled bookings", value: overview.cancelled_bookings, icon: CalendarCheck },
+      ].map(({ label, value, icon: Icon }) => (
+        <article key={label} className="border border-neutral-200 bg-white p-5">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-sm text-neutral-500">{label}</p>
+            <Icon size={18} className="text-neutral-500" strokeWidth={1.7} />
+          </div>
+          <p className="mt-4 text-3xl font-semibold tracking-tight">{value}</p>
+        </article>
+      ))}
+      <div className="border border-neutral-200 bg-white p-5 sm:col-span-2 xl:col-span-4">
+        <h2 className="text-sm font-semibold">Daily operations</h2>
+        <p className="mt-2 text-sm text-neutral-600">
+          Booking confirmations, guest changes and cancellations are managed under Bookings. Verify UPI transfers in your hotel account before marking them received.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function AdminPanelSkeleton({ section }: { section: Exclude<AdminSection, "bookings"> }) {
+  return (
+    <div role="status" aria-label="Loading admin data">
+      {section === "overview" ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="border border-neutral-200 bg-white p-5">
+              <Skeleton className="h-4 w-32 max-w-full" />
+              <Skeleton className="mt-4 h-9 w-16" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-5 border border-neutral-200 bg-white p-5">
+          <Skeleton className="h-5 w-44 max-w-full" />
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="grid gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-[2fr_1fr_1fr]">
+              <Skeleton className="h-9" />
+              <Skeleton className="h-9" />
+              <Skeleton className="h-9" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AdminControlPanel({ section }: { section: Exclude<AdminSection, "bookings"> }) {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
@@ -64,12 +122,11 @@ export function AdminControlPanel({ section }: { section: Exclude<AdminSection, 
         );
         setOverview(data);
       } else if (section === "rooms") {
-        const [roomData, blockedData] = await Promise.all([
-          fetch("/api/admin/rooms", { signal }).then(responseData<{ rooms: AdminRoomItem[] }>),
-          fetch("/api/admin/rooms/blocked-dates", { signal }).then(responseData<{ blockedDates: BlockedDateItem[] }>),
-        ]);
-        setRooms(roomData.rooms);
-        setBlockedDates(blockedData.blockedDates);
+        const data = await responseData<{ rooms: AdminRoomItem[]; blockedDates: BlockedDateItem[] }>(
+          await fetch("/api/admin/rooms?include=blocked-dates", { signal })
+        );
+        setRooms(data.rooms);
+        setBlockedDates(data.blockedDates);
       } else if (section === "enquiries") {
         const data = await responseData<{ inquiries: ContactInquiryItem[] }>(
           await fetch("/api/admin/inquiries", { signal })
@@ -249,40 +306,13 @@ export function AdminControlPanel({ section }: { section: Exclude<AdminSection, 
     }
   };
 
-  if (loading) {
-    return <div className="rounded-xl border border-neutral-200 bg-white p-8 text-sm text-neutral-500">Loading…</div>;
-  }
+  if (loading) return <AdminPanelSkeleton section={section} />;
 
   return (
     <div>
       <PanelMessage error={error} notice={notice} />
 
-      {section === "overview" && overview && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { label: "Confirmed bookings", value: overview.confirmed_bookings, icon: CalendarCheck },
-            { label: "Arrivals today", value: overview.arrivals_today, icon: Users },
-            { label: "UPI awaiting verification", value: overview.pending_upi, icon: CreditCard },
-            { label: "New enquiries", value: overview.new_inquiries, icon: MessageSquareText },
-            { label: "Listed room types", value: `${overview.listed_rooms} / ${overview.total_rooms}`, icon: DoorOpen },
-            { label: "Cancelled bookings", value: overview.cancelled_bookings, icon: CalendarCheck },
-          ].map(({ label, value, icon: Icon }) => (
-            <article key={label} className="border border-neutral-200 bg-white p-5">
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-sm text-neutral-500">{label}</p>
-                <Icon size={18} className="text-neutral-500" strokeWidth={1.7} />
-              </div>
-              <p className="mt-4 text-3xl font-semibold tracking-tight">{value}</p>
-            </article>
-          ))}
-          <div className="border border-neutral-200 bg-white p-5 sm:col-span-2 xl:col-span-4">
-            <h2 className="text-sm font-semibold">Daily operations</h2>
-            <p className="mt-2 text-sm text-neutral-600">
-              Booking confirmations, guest changes and cancellations are managed under Bookings. Verify UPI transfers in your hotel account before marking them received.
-            </p>
-          </div>
-        </div>
-      )}
+      {section === "overview" && overview && <AdminOverview overview={overview} />}
 
       {section === "rooms" && (
         <div className="space-y-6">

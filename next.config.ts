@@ -13,6 +13,21 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www\\.kohinoorhotel\\.in" }],
+        destination: "https://kohinoorhotel.in/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:alias(accommodations|suites)",
+        destination: "/rooms",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { authorizeAdmin } from "@/lib/admin-auth";
+import { db } from "@/lib/db";
 import AdminBookingsClient from "./admin-bookings-client";
+import { AdminOverview, AdminPanelSkeleton } from "./admin-control-panels";
 
 export const metadata: Metadata = {
   title: "Booking Admin | Hotel Kohinoor",
@@ -36,5 +39,24 @@ export default async function AdminPage() {
     );
   }
 
-  return <AdminBookingsClient />;
+  return (
+    <AdminBookingsClient
+      initialDashboard={
+        <Suspense fallback={<AdminPanelSkeleton section="overview" />}>
+          <InitialDashboard />
+        </Suspense>
+      }
+    />
+  );
+}
+
+async function InitialDashboard() {
+  let overview: Awaited<ReturnType<typeof db.getAdminOverview>>;
+  try {
+    overview = await db.getAdminOverview();
+  } catch (error) {
+    console.error("Failed to load initial admin overview:", error);
+    return <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">Could not load the dashboard. Reload the page to retry.</p>;
+  }
+  return <AdminOverview overview={overview} />;
 }

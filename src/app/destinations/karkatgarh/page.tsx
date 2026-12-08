@@ -6,9 +6,10 @@ import Link from "next/link";
 import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Karkatgarh Waterfall, Kaimur | Visitor Guide",
+  alternates: { canonical: "/destinations/karkatgarh" },
+  title: "Karkatgarh Waterfall, Kaimur | Distance & Visitor Tips",
   description:
-    "Plan a visit to Karkatgarh Waterfall in Kaimur, near Bhabua. Read route and safety tips for this waterfall and wildlife habitat.",
+    "Plan a visit to Karkatgarh Waterfall on the Karamnasa River in Kaimur. Find viewing and safety tips and the approximate distance from Hotel Kohinoor in Bhabua.",
 };
 
 export default function KarkatgarhPage() {

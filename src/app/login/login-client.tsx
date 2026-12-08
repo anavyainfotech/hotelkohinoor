@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import {
   Lock,
@@ -21,12 +21,6 @@ import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl");
-  const safeCallbackUrl =
-    callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")
-      ? callbackUrl
-      : "/my-bookings";
   const [isRegister, setIsRegister] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -41,6 +35,12 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+      const safeCallbackUrl =
+        callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") && !callbackUrl.includes("\\")
+          ? callbackUrl
+          : "/my-bookings";
+
       const cleanPhone = phone.replace(/\D/g, "");
       const identifier = isRegister
         ? cleanPhone

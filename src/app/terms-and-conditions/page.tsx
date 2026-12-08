@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms-and-conditions" },
   title: "Terms and Conditions | Hotel Kohinoor",
   description:
     "Terms and Conditions for stays, bookings, and services at Hotel Kohinoor (Kohinoor and Sons Pvt Ltd), Bhabua.",

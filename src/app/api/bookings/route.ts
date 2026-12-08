@@ -22,25 +22,27 @@ const bookingSchema = z.object({
   idempotencyKey: z.string().min(8).max(128),
 });
 
+const privateHeaders = { "Cache-Control": "private, no-store", Vary: "Cookie" };
+
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return NextResponse.json({ error: "Unauthorized. Please log in." }, { status: 401 });
+  const userId = (session?.user as { id?: unknown } | undefined)?.id;
+  if (typeof userId !== "string" || !userId.trim()) {
+    return NextResponse.json(
+      { error: "Unauthorized. Please log in." },
+      { status: 401, headers: privateHeaders }
+    );
   }
 
-  const userId = (session.user as any).id || undefined;
-  const userPhone = (session.user as any).phone || undefined;
-  const userEmail = session.user.email || undefined;
-
-  // Fetch all bookings matching userId, userPhone, or userEmail from real Supabase DB
-  const bookings = await db.getUserBookings(userId, userPhone, userEmail);
-  return NextResponse.json({ bookings });
+  const bookings = await db.getUserBookings(userId);
+  return NextResponse.json({ bookings }, { headers: privateHeaders });
 }
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user) {
+    const userId = (session?.user as { id?: unknown } | undefined)?.id;
+    if (!session?.user || typeof userId !== "string" || !userId.trim()) {
       return NextResponse.json(
         { error: "Please sign in before making a booking" },
         { status: 401 }
@@ -106,17 +108,14 @@ export async function POST(req: Request) {
       );
     }
 
-    if (data.idempotencyKey) {
-      const existing = await db.getBookingByIdempotencyKey(data.idempotencyKey);
-      if (existing) {
-        return NextResponse.json(
-          { message: "Booking already confirmed", booking: existing },
-          { status: 200 }
-        );
-      }
+    const existing = await db.getBookingByIdempotencyKey(data.idempotencyKey, userId);
+    if (existing) {
+      return NextResponse.json(
+        { message: "Booking already confirmed", booking: existing },
+        { headers: privateHeaders }
+      );
     }
 
-    const userId = (session.user as any).id;
     const userEmail = session.user.email || data.guestEmail;
 
     const roomPrice = getRoomBasePrice(room.id, room.price);
@@ -159,14 +158,14 @@ export async function POST(req: Request) {
         message: "Booking confirmed successfully",
         booking: newBooking,
       },
-      { status: 201 }
+      { status: 201, headers: privateHeaders }
     );
-  } catch (err: any) {
+  } catch (err) {
     if (err instanceof BookingUnavailableError) {
       return NextResponse.json({ error: err.message }, { status: 409 });
     }
     return NextResponse.json(
-      { error: err.message || "Failed to create booking" },
+      { error: "Failed to create booking" },
       { status: 500 }
     );
   }
