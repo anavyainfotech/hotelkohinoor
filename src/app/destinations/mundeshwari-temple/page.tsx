@@ -7,9 +7,10 @@ import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/destinations/mundeshwari-temple" },
-  title: "Maa Mundeshwari Temple, Bhabua | Location & History",
+  title: "Maa Mundeshwari Temple Guide & Where to Stay",
+  keywords: ["hotel near Maa Mundeshwari Temple", "stay near Mundeshwari Mandir"],
   description:
-    "Find Maa Mundeshwari Temple near Bhagwanpur in Kaimur, Bihar. Learn about its history, hilltop location and the trip from Bhabua on Mundeshwari Temple Road.",
+    "Plan your visit to Maa Mundeshwari Temple in Kaimur. Explore its history and hilltop location, and find where to stay near Mundeshwari Mandir.",
 };
 
 const galleryItems = [
@@ -109,9 +110,9 @@ export default function MundeshwariPage() {
           {/* Right Sidebar: Route & Hotel Kohinoor Assistance */}
           <div className="lg:col-span-4 space-y-6">
             <div>
-              <h3 className="text-lg font-medium text-neutral-900">Stay & Visit Assistance</h3>
+              <h3 className="text-lg font-medium text-neutral-900">Where to Stay Near Mundeshwari Mandir</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">
-                Hotel Kohinoor is a hotel in Bhabua, around 12 km from Maa Mundeshwari Temple. Guests can ask the front desk about local transport and planning a temple visit.
+                If you are looking for a hotel near Maa Mundeshwari Temple, Hotel Kohinoor is in Bhabua, around 12 km from the temple. Ask the front desk about local transport for your visit.
               </p>
 
               <ul className="mt-4 list-disc pl-5 space-y-2 text-xs text-neutral-700">

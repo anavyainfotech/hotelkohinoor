@@ -221,8 +221,8 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     size: "2500 sq ft",
     bed: "Banquet / Event Layout",
     floor: "Upper Floor / Rooftop",
-    description: "Grand event hall on the upper floor for Birthday Celebrations, Marriage Receptions, Engagement ceremonies, and corporate meets with complete event management.",
-    longDescription: "Located on the upper floor, our grand event hall is Bhabua's premier venue for hosting wedding receptions, birthday parties, ring ceremonies, anniversary parties, and corporate business conferences. It features a customizable stage, decorative ambiance lighting, crystal audio system, catering preparation kitchen, and 100% silent generator backup.",
+    description: "Hotel Kohinoor's rooftop banquet and marriage hall in Bhabua hosts weddings, receptions, engagements and family celebrations.",
+    longDescription: "The rooftop event space accommodates 50 to 250 guests. Ask our team about stage, lighting, sound and catering arrangements for your wedding reception, family gathering or corporate event. Share your date and guest count when you enquire.",
     amenities: [
       { name: "Capacity for 50 to 250+ Guests", iconName: "Users" },
       { name: "Dedicated Stage & Lighting Setup", iconName: "Sparkles" },

@@ -76,10 +76,10 @@ export default function RoomsPage() {
           Hotel Kohinoor • Jai Prakash Chowk, Ward No. 4, Chainpur Road
         </span>
         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          Hotel Rooms &amp; Event Spaces in Bhabua
+          AC Rooms, Budget Stays &amp; Event Spaces in Bhabua
         </h1>
         <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
-          Compare AC and cooler rooms in Bhabua, from single-bed options to larger rooms for families. See room features and current rates, or ask about our meeting and event spaces.
+          Compare single and double AC rooms, or choose a cooler room for a budget stay in Bhabua. Select a room to check features, rates and availability before booking. For group events, explore our meeting and banquet spaces below.
         </p>
 
         {/* Search Box */}

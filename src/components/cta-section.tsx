@@ -14,17 +14,16 @@ export function CtaSection() {
   ];
 
   return (
-    <section className="pt-8 pb-12 sm:pt-10 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
-      {/* Clean White Card without Border */}
-      <div className="bg-white text-neutral-900 rounded-sm overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
+    <section className="px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
+      <div className="bg-white text-neutral-900 rounded-sm border border-[color:var(--hotel-line)] overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left Column: Image exactly matched to right side height */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="lg:col-span-6 relative h-[360px] sm:h-[400px] lg:h-[420px] w-full rounded-sm overflow-hidden"
+            className="lg:col-span-6 relative h-[360px] sm:h-[400px] lg:h-auto lg:min-h-[420px] lg:self-stretch w-full overflow-hidden"
           >
             <Image
               src="/luxury-room.jpg"
@@ -40,7 +39,7 @@ export function CtaSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="lg:col-span-6 py-4 sm:py-6 lg:py-8 flex flex-col justify-center bg-white"
+            className="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-center"
           >
             <span className="text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400 block mb-2">
               Plan Your Perfect Stay
@@ -58,7 +57,7 @@ export function CtaSection() {
             <div className="mt-5 space-y-2.5">
               {perks.map((perk) => (
                 <div key={perk} className="flex items-center gap-2.5 text-xs sm:text-sm text-neutral-700 font-light">
-                  <CheckCircle2 size={16} className="text-amber-500 shrink-0" />
+                  <CheckCircle2 size={16} className="text-amber-800 shrink-0" />
                   <span>{perk}</span>
                 </div>
               ))}
@@ -71,7 +70,7 @@ export function CtaSection() {
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </Link>
 
-              <Link href="/contact" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-neutral-300 hover:border-black bg-transparent text-neutral-900 text-sm font-medium tracking-wide transition-all active:scale-95 cursor-pointer">
+              <Link href="/contact" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-[color:var(--hotel-control-line)] hover:border-black bg-transparent text-neutral-900 text-sm font-medium tracking-wide transition-all active:scale-95 cursor-pointer">
                 <PhoneCall size={16} className="text-neutral-700" />
                 <span>Contact Desk</span>
               </Link>

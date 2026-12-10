@@ -43,6 +43,15 @@ export async function generateMetadata({
     };
   }
 
+  if (room.slug === "rooftop-banquet-marriage-hall") {
+    return {
+      title: "Rooftop Banquet & Marriage Hall in Bhabua | Hotel Kohinoor",
+      alternates: { canonical: "/rooms/rooftop-banquet-marriage-hall" },
+      description: "Plan a wedding or reception at Hotel Kohinoor's rooftop banquet hall in Bhabua, Kaimur. Enquire about your date, guest count and venue arrangements.",
+      keywords: ["marriage hall in Bhabua", "banquet hall in Bhabua", "rooftop banquet hall in Bhabua"],
+    };
+  }
+
   return {
     title: `${room.title} in Bhabua | Hotel Kohinoor`,
     alternates: { canonical: `/rooms/${room.slug}` },

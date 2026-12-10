@@ -73,13 +73,10 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   // Helper: match a room from list by URL param
   const matchRoomByParam = React.useCallback((list: RoomItem[], param: string): RoomItem | undefined => {
     const lowerParam = param.toLowerCase().trim();
-    return list.find(
-      (r) =>
-        r.id.toLowerCase() === lowerParam ||
-        r.slug.toLowerCase() === lowerParam ||
-        r.slug.toLowerCase().includes(lowerParam) ||
-        lowerParam.includes(r.slug.toLowerCase()) ||
-        r.title.toLowerCase().includes(lowerParam)
+    return (
+      list.find((room) => room.id.toLowerCase() === lowerParam) ??
+      list.find((room) => room.slug.toLowerCase() === lowerParam || room.title.toLowerCase() === lowerParam) ??
+      list.find((room) => room.slug.toLowerCase().includes(lowerParam) || lowerParam.includes(room.slug.toLowerCase()) || room.title.toLowerCase().includes(lowerParam))
     );
   }, []);
 
@@ -97,12 +94,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
     const selectFromList = (list: RoomItem[]) => {
       if (list.length === 0) return;
       const paramRoom = searchParams.get("room");
-      let matched: RoomItem | undefined;
-      if (paramRoom) {
-        matched = matchRoomByParam(list, paramRoom);
-      }
-      const toSelect = matched ?? list[0];
-      setSelectedRoom(toSelect);
+      setSelectedRoom(paramRoom ? matchRoomByParam(list, paramRoom) ?? null : list[0]);
     };
 
     if (initialRooms.length > 0) {
@@ -194,22 +186,13 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
           const fetchedRooms: RoomItem[] = data.rooms;
           if (requestId !== availabilityRequestId.current) return;
           setRooms(fetchedRooms);
-          // Keep the currently selected room if it's still available, otherwise auto-select first
-          setSelectedRoom((prev) => {
-            const paramRoom = searchParams.get("room");
-            if (paramRoom) {
-              const matched = matchRoomByParam(fetchedRooms, paramRoom);
-              if (matched && matched.totalRooms > 0) {
-                return matched;
-              }
+          const requestedRoom = searchParams.get("room");
+          setSelectedRoom((previous) => {
+            if (requestedRoom) {
+              return matchRoomByParam(fetchedRooms, requestedRoom) ?? null;
             }
-            if (prev) {
-              const stillAvailable = fetchedRooms.find((r) => r.id === prev.id && r.totalRooms > 0);
-              if (stillAvailable) return stillAvailable;
-            }
-            const first = fetchedRooms.find((r) => r.totalRooms > 0);
-            if (first) return first;
-            return null;
+            const availableRooms = fetchedRooms.filter((room) => room.totalRooms > 0);
+            return availableRooms.find((room) => room.id === previous?.id) ?? availableRooms[0] ?? null;
           });
           if (requestId === availabilityRequestId.current) setAvailabilityChecked(true);
         })
@@ -523,15 +506,19 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                           <span className="text-xs font-normal text-neutral-500 ml-1">/night</span>
                         </div>
                       </div>
-                      <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
-                        {selectedRoom.totalRooms} room(s) available • Pay at Hotel
-                      </span>
+                      {selectedRoom.totalRooms > 0 && (
+                        <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
+                          {selectedRoom.totalRooms} room(s) available &middot; Pay at Hotel
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   {selectedRoom.totalRooms < roomsCount && (
                     <p className="mt-3 text-sm text-red-700" role="status">
-                      Only {selectedRoom.totalRooms} room(s) are available for these dates. Reduce the number of rooms or change your dates.
+                      {selectedRoom.totalRooms === 0
+                        ? "This room category is unavailable for your selected dates. Change your dates or choose another category."
+                        : `Only ${selectedRoom.totalRooms} room(s) are available for these dates. Reduce the number of rooms or change your dates.`}
                     </p>
                   )}
                   {availabilityError && (

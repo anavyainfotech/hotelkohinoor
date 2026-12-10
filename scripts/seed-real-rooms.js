@@ -29,9 +29,9 @@ const realRooms = [
     guests: "2-3 Guests",
     size: "320 sq ft",
     bed: "King Bed + Plush Seating",
-    description: "Premium hotel suite (Room 112) featuring high-end split AC, superior comfort mattress, elegant decor, and 24/7 hot geyser water.",
+    description: "Premium hotel suites (Rooms 112 and 114) featuring high-end split AC, superior comfort mattress, elegant decor, and 24/7 hot geyser water.",
     amenities: [
-      "Room #112 on 1st Floor",
+      "Rooms: 112, 114 (1st Floor)",
       "Silent Split Air Conditioning (AC)",
       "King Size Luxury Bed",
       "Attached Western Bathroom with Geyser",
@@ -46,7 +46,7 @@ const realRooms = [
       "Complimentary Driver / Staff Room",
       "In-Room Food Service"
     ],
-    total_rooms: 1
+    total_rooms: 2
   },
   {
     id: "room-deluxe-double-ac",
@@ -87,9 +87,9 @@ const realRooms = [
     guests: "2-3 Guests",
     size: "220 sq ft",
     bed: "Double Bed",
-    description: "Comfortable air-conditioned double rooms (Rooms 101, 113, 114, 204, 208) offering cooling, cozy double bed, geyser, and attached clean bathroom.",
+    description: "Comfortable air-conditioned double rooms (Rooms 101, 113, 204, 208) offering cooling, cozy double bed, geyser, and attached clean bathroom.",
     amenities: [
-      "Rooms: 101, 113, 114 (1st Floor) & 204, 208 (2nd Floor)",
+      "Rooms: 101, 113 (1st Floor) & 204, 208 (2nd Floor)",
       "Cooling Split / Window AC",
       "Hot Water Geyser",
       "Cozy Double Bed",
@@ -102,7 +102,7 @@ const realRooms = [
       "Free Parking",
       "In-Room Food Service"
     ],
-    total_rooms: 5
+    total_rooms: 4
   },
   {
     id: "room-standard-single-ac",

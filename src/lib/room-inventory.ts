@@ -1,7 +1,7 @@
 const PHYSICAL_ROOMS_BY_CATEGORY: Record<string, readonly string[]> = {
-  "room-super-deluxe-ac": ["112"],
+  "room-super-deluxe-ac": ["112", "114"],
   "room-deluxe-double-ac": ["109", "110", "111"],
-  "room-standard-double-ac": ["101", "113", "114", "204", "208"],
+  "room-standard-double-ac": ["101", "113", "204", "208"],
   "room-standard-single-ac": ["103", "115", "207"],
   "room-double-bed-non-ac": ["102", "104", "108", "205", "210"],
   "room-single-bed-non-ac": ["105", "106", "107", "203", "209"],

@@ -6,9 +6,10 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/amenities" },
-  title: "Hotel Amenities in Bhabua | Kohinoor",
+  title: "Hotel with Parking in Bhabua | Hotel Kohinoor",
+  keywords: ["hotel with parking in Bhabua"],
   description:
-    "Explore AC rooms, Wi-Fi, 24-hour front desk, in-house dining and parking at Hotel Kohinoor in Bhabua, Kaimur.",
+    "Hotel Kohinoor in Bhabua offers on-site guest parking, Wi-Fi, power backup, in-house dining and a 24-hour front desk.",
 };
 
 const allAmenities = [
@@ -73,7 +74,7 @@ export default function AmenitiesPage() {
           Hotel Amenities in Bhabua
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
-          Every stay at Hotel Kohinoor is complemented by modern conveniences, power reliability, and traditional Indian hospitality.
+          If you are driving to Bhabua, Hotel Kohinoor offers on-site guest parking. During your stay, you can also use the hotel Wi-Fi, in-house dining and 24-hour front desk.
         </p>
       </section>
 

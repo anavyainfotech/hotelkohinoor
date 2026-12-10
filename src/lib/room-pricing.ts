@@ -10,9 +10,9 @@ const ROOM_CONFIGURATION: Record<
   string,
   { price: number; title?: string; guests?: string; description?: string; taxable: boolean; includesDriverRoom?: boolean; totalRooms?: number }
 > = {
-  "room-super-deluxe-ac": { price: 2499, guests: "2-3 Guests", description: "Premium air-conditioned room with a king bed, sofa seating, Wi-Fi, power backup, and an attached bathroom with a geyser.", taxable: true, includesDriverRoom: true, totalRooms: 1 },
+  "room-super-deluxe-ac": { price: 2499, guests: "2-3 Guests", description: "Premium air-conditioned room with a king bed, sofa seating, Wi-Fi, power backup, and an attached bathroom with a geyser.", taxable: true, includesDriverRoom: true, totalRooms: 2 },
   "room-deluxe-double-ac": { price: 1799, guests: "2-3 Guests", description: "Popular double AC room with an attached bathroom, geyser, Wi-Fi, tea and coffee, and a free bath kit.", taxable: true, includesDriverRoom: true, totalRooms: 3 },
-  "room-standard-double-ac": { price: 1499, guests: "2-3 Guests", description: "Comfortable double AC room with an attached bathroom, geyser, Wi-Fi, and power backup.", taxable: true, includesDriverRoom: true, totalRooms: 5 },
+  "room-standard-double-ac": { price: 1499, guests: "2-3 Guests", description: "Comfortable double AC room with an attached bathroom, geyser, Wi-Fi, and power backup.", taxable: true, includesDriverRoom: true, totalRooms: 4 },
   "room-standard-single-ac": { price: 1199, guests: "1-2 Guests", description: "Affordable single-bed AC room with an attached bathroom, geyser, Wi-Fi, and room service.", taxable: true, includesDriverRoom: true, totalRooms: 3 },
   "room-double-bed-non-ac": { price: 999, guests: "2-3 Guests", description: "Budget double-bed room with an air cooler, attached bathroom, Wi-Fi, and food service.", taxable: false, totalRooms: 5 },
   "room-single-bed-non-ac": { price: 599, guests: "1 Guest", description: "Economy single-bed room with an air cooler, attached bathroom, Wi-Fi, and food service.", taxable: false, totalRooms: 5 },

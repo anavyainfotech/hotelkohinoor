@@ -47,7 +47,7 @@ const destinations = [
 
 export function DestinationsSection() {
   return (
-    <section className="bg-[#fcfbf9] border-y border-neutral-100 py-12 sm:py-16 overflow-hidden">
+    <section className="overflow-hidden">
       <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header with Title, Paragraph on Left & See More Button on Right */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
@@ -67,7 +67,7 @@ export function DestinationsSection() {
         <div className="shrink-0">
           <Link
             href="/destinations"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-neutral-300 hover:border-black bg-white hover:bg-black text-neutral-900 hover:text-white text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[color:var(--hotel-control-line)] hover:border-black bg-white hover:bg-black text-neutral-900 hover:text-white text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer"
           >
             <span>See More</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -88,7 +88,7 @@ export function DestinationsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: index * 0.08, ease: "easeOut" }}
-              className="group relative h-80 sm:h-96 w-full rounded-sm overflow-hidden cursor-pointer border border-neutral-200/80 transition-all duration-300"
+              className="group relative h-80 sm:h-96 w-full rounded-sm overflow-hidden cursor-pointer border border-[color:var(--hotel-line)] transition-all duration-300"
             >
             {/* Background Image */}
             <Image

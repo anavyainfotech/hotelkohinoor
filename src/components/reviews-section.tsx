@@ -61,7 +61,7 @@ export function ReviewsSection() {
   }, [isPaused]);
 
   return (
-    <section className="bg-[#fcfbf9] border-y border-neutral-100 py-12 sm:py-16 overflow-hidden">
+    <section className="overflow-hidden">
       <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header without upper rating badge */}
         <div className="mb-8 sm:mb-10">
@@ -94,7 +94,7 @@ export function ReviewsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
-              className="w-[88%] sm:w-[48.5%] lg:w-[calc((100%-48px)/3)] shrink-0 bg-white rounded-sm p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow duration-300"
+              className="w-[88%] sm:w-[48.5%] lg:w-[calc((100%-48px)/3)] shrink-0 bg-white rounded-sm border border-[color:var(--hotel-line)] p-6 sm:p-7 flex flex-col justify-between"
               style={{ scrollSnapAlign: "start" }}
             >
               <div>
@@ -120,7 +120,7 @@ export function ReviewsSection() {
               </div>
 
               {/* Author Footer */}
-              <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-between">
+              <div className="mt-6 pt-4 border-t border-[color:var(--hotel-line)] flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-medium text-neutral-900 flex items-center gap-1.5">
                     <span>{rev.name}</span>
@@ -130,7 +130,7 @@ export function ReviewsSection() {
                     {rev.role} • {rev.date}
                   </span>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-600">
+                <div className="w-8 h-8 rounded-full bg-[var(--hotel-inset)] flex items-center justify-center text-neutral-600">
                   <ThumbsUp size={14} />
                 </div>
               </div>

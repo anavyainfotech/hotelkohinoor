@@ -7,7 +7,8 @@ import { Utensils, Coffee, Clock, Heart, Award, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/dining" },
-  title: "Hotel Dining in Bhabua | Hotel Kohinoor",
+  title: "In-House Restaurant in Bhabua | Hotel Kohinoor",
+  keywords: ["restaurant in Bhabua"],
   description:
     "In-house vegetarian and non-vegetarian meals with room service for guests staying at Hotel Kohinoor in Bhabua. Check dining hours and menu highlights.",
 };
@@ -44,10 +45,10 @@ export default function DiningPage() {
           Culinary Experiences
         </span>
         <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          In-House Hotel Dining in Bhabua
+          In-House Restaurant in Bhabua
         </h1>
         <p className="mt-3 text-base text-neutral-500 font-light max-w-2xl leading-relaxed">
-          Savor freshly prepared vegetarian and non-vegetarian flavors crafted with hygienic ingredients and delivered right to your suite. Enjoy the best dining experience at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101.
+          Our in-house restaurant at Hotel Kohinoor serves vegetarian and non-vegetarian meals in Bhabua. Hotel guests can order room service or ask the front desk about dining hours.
         </p>
       </section>
 

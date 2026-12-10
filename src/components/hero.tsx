@@ -10,19 +10,17 @@ import { DateRange } from "react-day-picker";
 import { DualCalendarDayPicker } from "./dual-calendar-day-picker";
 
 const roomOptions = [
-  { id: "Super Deluxe AC Room", name: "Super Deluxe AC Room", price: "₹2,499 + GST", desc: "Breakfast • Tea/Coffee • Bath Kit" },
-  { id: "Deluxe Double AC Room", name: "Deluxe Double AC Room", price: "₹1,799 + GST", desc: "Tea/Coffee • Bath Kit" },
-  { id: "Standard Double Bed AC", name: "Standard Double Bed AC", price: "₹1,499 + GST", desc: "AC + Geyser" },
-  { id: "Standard Single Bed AC", name: "Standard Single Bed AC", price: "₹1,199 + GST", desc: "AC + Geyser" },
-  { id: "Double Bed Non-AC (Cooler)", name: "Double Bed Non-AC (Cooler)", price: "₹999", desc: "Air Cooler" },
-  { id: "Single Bed Non-AC (Cooler)", name: "Single Bed Non-AC (Cooler)", price: "₹599", desc: "Economy • Air Cooler" },
+  { id: "room-super-deluxe-ac", name: "Super Deluxe AC Room", price: "₹2,499 + GST", desc: "Breakfast • Tea/Coffee • Bath Kit" },
+  { id: "room-deluxe-double-ac", name: "Deluxe Double AC Room", price: "₹1,799 + GST", desc: "Tea/Coffee • Bath Kit" },
+  { id: "room-standard-double-ac", name: "Standard Double Bed AC", price: "₹1,499 + GST", desc: "AC + Geyser" },
+  { id: "room-standard-single-ac", name: "Standard Single Bed AC", price: "₹1,199 + GST", desc: "AC + Geyser" },
+  { id: "room-double-bed-non-ac", name: "Double Bed Non-AC (Cooler)", price: "₹999", desc: "Air Cooler" },
+  { id: "room-single-bed-non-ac", name: "Single Bed Non-AC (Cooler)", price: "₹599", desc: "Economy • Air Cooler" },
 ];
 
 export function Hero() {
   const router = useRouter();
-  const [roomType, setRoomType] = React.useState("Super Deluxe AC Room");
-  const [showVideo, setShowVideo] = React.useState(false);
-  const [videoPlaying, setVideoPlaying] = React.useState(false);
+  const [roomType, setRoomType] = React.useState(roomOptions[0].id);
   const [selectedRange, setSelectedRange] = React.useState<DateRange>();
 
   React.useEffect(() => {
@@ -31,17 +29,6 @@ export function Hero() {
       setSelectedRange((range) => range ?? { from: today, to: addDays(today, 1) });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  React.useEffect(() => {
-    const canAutoplay = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const startVideo = () => setShowVideo(canAutoplay.matches && !connection?.saveData);
-
-    if (document.readyState === "complete") startVideo();
-    else window.addEventListener("load", startVideo, { once: true });
-
-    return () => window.removeEventListener("load", startVideo);
   }, []);
 
   // Guests breakdown state
@@ -148,41 +135,34 @@ export function Hero() {
 
   return (
     <>
-      <section className="relative h-[85vh] sm:h-[80vh] flex flex-col justify-between pt-16 sm:pt-20 pb-6 sm:pb-14 lg:pb-20 px-4 sm:px-6 lg:px-8 overflow-visible">
-        {/* Background Video with Fallback Poster */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
+      <section className="relative min-h-[clamp(29rem,68svh,36rem)] sm:min-h-[clamp(26rem,62svh,39rem)] flex flex-col justify-between gap-6 pt-8 pb-6 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-8 overflow-visible">
+        {/* Illustrative lounge backdrop */}
+        <div className="absolute inset-0 z-0 overflow-hidden bg-[#805234]">
           <Image
-            src="/hero-hotel.jpg"
+            src="/kohinoor-lounge-hero.webp"
             alt=""
             fill
             sizes="100vw"
             fetchPriority="high"
             loading="eager"
-            className="object-cover object-center scale-105"
+            className="object-cover object-[29%_center] sm:object-center"
           />
-          {showVideo && (
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              aria-hidden="true"
-              onPlay={(event) => { event.currentTarget.playbackRate = 0.4; }}
-              onPlaying={() => setVideoPlaying(true)}
-              className={`absolute inset-0 h-full w-full object-cover object-center scale-105 ${videoPlaying ? "opacity-100" : "opacity-0"}`}
-              src="/hero-video.mp4"
-            />
-          )}
-          <div className="absolute inset-0 bg-black/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
         </div>
 
+        <span className="absolute right-3 bottom-1.5 z-10 rounded-sm bg-black/65 px-2 py-0.5 text-[10px] leading-tight text-white sm:right-5 sm:bottom-3">
+          Illustrative image
+        </span>
+
         {/* Hero Center Title */}
-        <div className="relative z-10 max-w-4xl mx-auto w-full text-center my-auto flex items-center justify-center">
+        <div className="relative z-10 max-w-4xl mx-auto w-full text-center my-auto flex flex-col items-center justify-center gap-2.5">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -inset-y-10 sm:-inset-x-6 bg-[radial-gradient(ellipse_at_center,rgba(30,20,14,0.24)_0%,rgba(30,20,14,0.12)_46%,transparent_68%)]" />
+          <p className="relative text-xs font-medium uppercase tracking-[0.2em] text-white [text-shadow:0_1px_6px_#24150c]">
+            Hotel Kohinoor, Kaimur
+          </p>
           <h1
-            className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white drop-shadow-md"
+            className="relative text-balance font-poppins text-[clamp(1.95rem,4.2vw,3.9rem)] leading-[1.12] font-semibold tracking-tight text-white [text-shadow:0_2px_10px_rgba(20,12,8,0.7)]"
           >
-            Hotel Kohinoor in Bhabua, Kaimur
+            A warm welcome in Bhabua
           </h1>
         </div>
 
@@ -198,29 +178,29 @@ export function Hero() {
             }`}
           >
             <div
-              className={`relative w-full max-w-5xl rounded-2xl p-2.5 sm:p-3 transition-all duration-300 ${
+              className={`relative w-full max-w-5xl rounded-2xl border border-amber-950/10 p-2.5 sm:p-3 transition-all duration-300 ${
                 isFixedTop
-                  ? "bg-white/95 backdrop-blur-md shadow-lg ring-1 ring-black/5"
-                  : "bg-white"
+                  ? "bg-[#fffdf9]/95 backdrop-blur-md shadow-lg"
+                  : "bg-[#fffdf9] shadow-lg shadow-black/10"
               }`}
             >
             {/* Responsive Layout */}
             <div className="flex flex-col md:flex-row md:items-center divide-y md:divide-y-0 md:divide-x divide-neutral-200/80">
               
               {/* 1. Custom Room Type */}
-              <div ref={roomDropdownRef} className="relative flex-1">
+              <div ref={roomDropdownRef} className="relative min-w-0 flex-1">
                 <div
                   onClick={() => {
                     setIsRoomDropdownOpen(!isRoomDropdownOpen);
                     setIsCalendarOpen(false);
                     setIsGuestsDropdownOpen(false);
                   }}
-                  className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 text-left rounded-2xl md:rounded-none transition-colors cursor-pointer hover:bg-neutral-50/70 md:hover:bg-transparent"
+                  className="flex items-center justify-between gap-2 px-4 py-2.5 text-left rounded-2xl md:rounded-none transition-colors cursor-pointer hover:bg-neutral-50/70 md:hover:bg-transparent"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <MapPin className="text-amber-500 shrink-0" size={20} />
+                    <MapPin className="text-amber-800 shrink-0" size={20} />
                     <div className="min-w-0">
-                      <span className="block text-[10px] uppercase tracking-wider font-semibold text-neutral-400">
+                      <span className="block text-[10px] uppercase tracking-wider font-semibold text-neutral-600">
                         Room Type
                       </span>
                       <div className="text-sm font-medium text-neutral-900 truncate">
@@ -295,11 +275,11 @@ export function Hero() {
                   setIsRoomDropdownOpen(false);
                   setIsGuestsDropdownOpen(false);
                 }}
-                className="flex-1 flex items-center gap-3.5 px-4 sm:px-6 py-2.5 text-left rounded-2xl md:rounded-none transition-colors cursor-pointer hover:bg-neutral-50/70 md:hover:bg-transparent"
+                className="min-w-0 flex-1 flex items-center gap-3.5 px-4 lg:px-6 py-2.5 text-left rounded-2xl md:rounded-none transition-colors cursor-pointer hover:bg-neutral-50/70 md:hover:bg-transparent"
               >
-                <Calendar className="text-amber-500 shrink-0" size={20} />
+                <Calendar className="text-amber-800 shrink-0" size={20} />
                 <div className="min-w-0 w-full select-none">
-                  <span className="block text-[10px] uppercase tracking-wider font-semibold text-neutral-400">
+                  <span className="block text-[10px] uppercase tracking-wider font-semibold text-neutral-600">
                     Check-In — Check-Out
                   </span>
                   <div className="text-sm font-medium text-neutral-900 truncate">
@@ -317,19 +297,19 @@ export function Hero() {
               </div>
 
               {/* 3. Custom Guests & Rooms Selector */}
-              <div ref={guestsDropdownRef} className="relative flex-1">
+              <div ref={guestsDropdownRef} className="relative min-w-0 flex-1">
                 <div
                   onClick={() => {
                     setIsGuestsDropdownOpen(!isGuestsDropdownOpen);
                     setIsRoomDropdownOpen(false);
                     setIsCalendarOpen(false);
                   }}
-                  className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 text-left rounded-2xl md:rounded-none transition-colors cursor-pointer hover:bg-neutral-50/70 md:hover:bg-transparent"
+                  className="flex items-center justify-between gap-3 px-4 lg:px-6 py-2.5 text-left rounded-2xl md:rounded-none transition-colors cursor-pointer hover:bg-neutral-50/70 md:hover:bg-transparent"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <Users className="text-amber-500 shrink-0" size={20} />
+                    <Users className="text-amber-800 shrink-0" size={20} />
                     <div className="min-w-0">
-                      <span className="block text-[10px] uppercase tracking-wider font-semibold text-neutral-400">
+                      <span className="block text-[10px] uppercase tracking-wider font-semibold text-neutral-600">
                         Guests & Rooms
                       </span>
                       <div className="text-sm font-medium text-neutral-900 truncate">
@@ -463,7 +443,7 @@ export function Hero() {
               <div className="pt-2 md:pt-0 md:pl-2">
                 <button
                   onClick={handleCheckAvailability}
-                  className="w-full md:w-auto flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-lg bg-black text-white hover:bg-neutral-800 font-medium text-sm tracking-wide transition-all shadow-md active:scale-95 group cursor-pointer"
+                  className="w-full md:w-auto flex items-center justify-center gap-2.5 px-5 lg:px-8 py-3.5 rounded-lg bg-black text-white hover:bg-neutral-800 font-medium text-sm tracking-wide transition-all shadow-md active:scale-95 group cursor-pointer"
                 >
                   <Search size={18} className="group-hover:scale-110 transition-transform" />
                   <span>Check Availability</span>

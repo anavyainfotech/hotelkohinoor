@@ -10,7 +10,7 @@ export function LatestBlogsSection() {
   const latestPosts = blogPosts.slice(0, 3);
 
   return (
-    <section className="bg-[#fcfbf9] border-t border-neutral-100 py-12 sm:py-16 overflow-hidden">
+    <section className="overflow-hidden">
       <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-4">
@@ -29,7 +29,7 @@ export function LatestBlogsSection() {
           <div className="shrink-0">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-neutral-300 hover:border-black bg-white hover:bg-black text-neutral-900 hover:text-white text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[color:var(--hotel-control-line)] hover:border-black bg-white hover:bg-black text-neutral-900 hover:text-white text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer"
             >
               <span>View All Articles</span>
               <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -42,10 +42,10 @@ export function LatestBlogsSection() {
           {latestPosts.map((post) => (
             <article
               key={post.id}
-              className="group bg-white rounded-sm overflow-hidden border border-neutral-200/80 transition-all duration-300 flex flex-col justify-between"
+              className="group bg-white rounded-sm overflow-hidden border border-[color:var(--hotel-line)] transition-all duration-300 flex flex-col justify-between"
             >
               <div>
-                <Link href={`/blog/${post.slug}`} className="relative h-60 sm:h-64 w-full overflow-hidden block bg-neutral-100">
+                <Link href={`/blog/${post.slug}`} className="relative h-60 sm:h-64 w-full overflow-hidden block bg-[var(--hotel-inset)]">
                   <Image
                     src={post.image}
                     alt={post.title}
@@ -83,7 +83,7 @@ export function LatestBlogsSection() {
               </div>
 
               <div className="p-5 pt-0">
-                <div className="pt-3 border-t border-neutral-100 flex items-center justify-between">
+                <div className="pt-3 border-t border-[color:var(--hotel-line)] flex items-center justify-between">
                   <span className="text-xs text-neutral-400 font-light">
                     By {post.author}
                   </span>

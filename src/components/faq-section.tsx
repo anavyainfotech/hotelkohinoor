@@ -45,7 +45,7 @@ export function FaqSection() {
   };
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
+    <section className="px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
         {/* Left Column: Heading & Subtitle */}
         <div className="lg:col-span-5 flex flex-col justify-start">
@@ -59,7 +59,7 @@ export function FaqSection() {
             Everything you need to know about staying with us, location connectivity, dining, and travel guidance in Bhabua.
           </p>
 
-          <div className="mt-8 p-5 rounded-sm bg-neutral-50 border border-neutral-100">
+          <div className="mt-8 p-5 rounded-sm bg-[var(--hotel-ivory)] border border-[color:var(--hotel-line)]">
             <h4 className="text-sm font-medium text-neutral-900">Have a specific request?</h4>
             <p className="text-xs text-neutral-500 font-light mt-1">
               Feel free to call our 24/7 reception desk directly for room bookings or group inquiries.
@@ -74,7 +74,7 @@ export function FaqSection() {
         </div>
 
         {/* Right Column: Accordion */}
-        <div className="lg:col-span-7 flex flex-col divide-y divide-neutral-200/80">
+        <div className="lg:col-span-7 flex flex-col divide-y divide-[color:var(--hotel-line)]">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
@@ -86,7 +86,7 @@ export function FaqSection() {
                   <span className="text-base sm:text-lg font-medium text-neutral-900 group-hover:text-amber-800 transition-colors">
                     {faq.question}
                   </span>
-                  <span className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center shrink-0 text-neutral-700 transition-transform duration-200">
+                  <span className="w-8 h-8 rounded-full bg-[var(--hotel-inset)] flex items-center justify-center shrink-0 text-neutral-700 transition-transform duration-200">
                     {isOpen ? <Minus size={16} /> : <Plus size={16} />}
                   </span>
                 </button>

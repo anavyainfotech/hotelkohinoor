@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
+import styles from "./home.module.css";
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { WelcomeSection } from "@/components/welcome-section";
@@ -12,12 +14,21 @@ import { FaqSection } from "@/components/faq-section";
 import { LatestBlogsSection } from "@/components/latest-blogs-section";
 import { Footer } from "@/components/footer";
 
-const title = "Hotel Kohinoor Bhabua | AC Rooms, Dining & Parking";
-const description = "Book a room at Hotel Kohinoor on Chainpur Road, Bhabua, Kaimur. Choose AC or cooler rooms with on-site parking and dining, about 12 km from Maa Mundeshwari Temple.";
+const headingFont = localFont({
+  src: "./fonts/cormorant-garamond.woff2",
+  weight: "500",
+  variable: "--hotel-heading-font",
+  adjustFontFallback: "Times New Roman",
+  display: "swap",
+});
+
+const title = "Hotel in Bhabua, Kaimur | Hotel Kohinoor";
+const description = "Stay at Hotel Kohinoor in Bhabua, Kaimur. Compare AC and cooler rooms, dine in-house or enquire about our rooftop banquet on Chainpur Road.";
 
 export const metadata: Metadata = {
   title,
   description,
+  keywords: ["hotel in Bhabua", "hotel in Bhabhua", "hotel in Bhabua Kaimur", "Hotel Kohinoor Bhabua"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -31,18 +42,22 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
+    <div className={`${styles.home} ${headingFont.variable} min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white`}>
       <Navbar />
-      <Hero />
-      <WelcomeSection />
-      <DestinationsSection />
-      <CtaSection />
-      <RoomsSection />
-      <MarriageHallSection />
-      <GallerySection />
-      <ReviewsSection />
-      <FaqSection />
-      <LatestBlogsSection />
+      <main>
+        <Hero />
+        <div className={styles.sections}>
+          <RoomsSection />
+          <MarriageHallSection />
+          <WelcomeSection />
+          <GallerySection />
+          <ReviewsSection />
+          <DestinationsSection />
+          <LatestBlogsSection />
+          <FaqSection />
+          <CtaSection />
+        </div>
+      </main>
       <Footer />
     </div>
   );

@@ -53,7 +53,7 @@ export function GallerySection() {
   };
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
+    <section className="px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
       {/* Header with Navigation Controls */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
         <div>
@@ -72,14 +72,14 @@ export function GallerySection() {
         <div className="flex items-center gap-2 self-start sm:self-end">
           <button
             onClick={() => scroll("left")}
-            className="w-10 h-10 rounded-full border border-neutral-300 hover:border-black flex items-center justify-center text-neutral-800 hover:text-black transition-all active:scale-95 cursor-pointer bg-white"
+            className="w-10 h-10 rounded-full border border-[color:var(--hotel-control-line)] hover:border-black flex items-center justify-center text-neutral-800 hover:text-black transition-all active:scale-95 cursor-pointer bg-white"
             aria-label="Previous images"
           >
             <ChevronLeft size={20} />
           </button>
           <button
             onClick={() => scroll("right")}
-            className="w-10 h-10 rounded-full border border-neutral-300 hover:border-black flex items-center justify-center text-neutral-800 hover:text-black transition-all active:scale-95 cursor-pointer bg-white"
+            className="w-10 h-10 rounded-full border border-[color:var(--hotel-control-line)] hover:border-black flex items-center justify-center text-neutral-800 hover:text-black transition-all active:scale-95 cursor-pointer bg-white"
             aria-label="Next images"
           >
             <ChevronRight size={20} />
@@ -100,7 +100,7 @@ export function GallerySection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: index * 0.08 }}
-            className="flex-shrink-0 w-[88vw] sm:w-[48.5%] lg:w-[calc(50%-10px)] snap-start group relative h-[300px] sm:h-[400px] lg:h-[460px] rounded-sm overflow-hidden cursor-pointer"
+            className="flex-shrink-0 w-[88vw] sm:w-[48.5%] lg:w-[calc(50%-10px)] snap-start group relative h-[300px] sm:h-[400px] lg:h-[460px] rounded-sm border border-[color:var(--hotel-line)] overflow-hidden cursor-pointer"
           >
             {/* Image */}
             <Image
