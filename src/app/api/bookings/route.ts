@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db, BookingUnavailableError } from "@/lib/db";
 import { z } from "zod";
 import { calculateServerPrice, calculateStayNights, todayIst } from "@/lib/hotel";
 import { getRoomBasePrice, isContactOnlyRoom } from "@/lib/room-pricing";
+import { sendBookingConfirmation } from "@/lib/booking-email";
+import { pmsGraphql } from "@/lib/pms-client";
 
 const bookingSchema = z.object({
   roomId: z.string().min(1, "Room is required"),
@@ -151,6 +153,36 @@ export async function POST(req: Request) {
       guestEmail: data.guestEmail,
       specialRequest: data.specialRequest,
       idempotencyKey: data.idempotencyKey,
+    });
+
+    after(async () => {
+      await sendBookingConfirmation(newBooking);
+      try {
+        await pmsGraphql(
+          `mutation CreateStorefrontBooking($input: StorefrontBookingInput!) {
+            createStorefrontBooking(input: $input) {
+              id
+              confirmationCode
+            }
+          }`,
+          {
+            input: {
+              roomTypeId: room.id,
+              ratePlanId: `kohinoor-rate-${room.id}`,
+              checkInDate: data.checkIn,
+              checkOutDate: data.checkOut,
+              numberOfAdults: data.adults,
+              numberOfChildren: data.children,
+              guestName: data.guestName,
+              guestEmail: data.guestEmail,
+              guestPhone: data.guestPhone,
+              specialRequests: data.specialRequest || undefined,
+            },
+          }
+        );
+      } catch (pmsErr) {
+        console.warn("PMS booking sync failed:", pmsErr);
+      }
     });
 
     return NextResponse.json(

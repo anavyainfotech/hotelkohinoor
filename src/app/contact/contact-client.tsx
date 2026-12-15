@@ -105,8 +105,8 @@ export default function ContactClient() {
                     </p>
                     <p className="text-xs sm:text-sm text-neutral-600 font-light mt-0.5">
                       Mobile / WhatsApp Support:{" "}
-                      <a href={`tel:${settings.mobile.replace(/[^\d+]/g, "")}`} className="font-medium text-neutral-900 hover:underline">
-                        {settings.mobile}
+                      <a href="tel:9546490781" className="font-medium text-neutral-900 hover:underline">
+                        +91 9546490781
                       </a>
                     </p>
                   </div>

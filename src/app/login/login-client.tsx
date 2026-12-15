@@ -47,7 +47,7 @@ export default function LoginPage() {
         : phone.includes("@")
           ? phone.trim().toLowerCase()
           : cleanPhone;
-      if (isRegister && cleanPhone.length < 10) {
+      if (isRegister && !phone.includes("@") && cleanPhone.length < 10) {
         toast.error("Please enter a valid 10-digit mobile number");
         setLoading(false);
         return;
@@ -187,7 +187,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-xs font-medium text-neutral-800 mb-1">
-              {isRegister ? "Mobile Number" : "Email Address or Mobile Number"}
+              Email Address or Mobile Number
             </label>
             <div className="relative">
               <Phone className="absolute left-3.5 top-3 text-neutral-400" size={16} />
