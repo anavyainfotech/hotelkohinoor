@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Users, Maximize2, ArrowRight } from "lucide-react";
 
@@ -9,7 +10,6 @@ const rooms = [
   {
     id: "room-super-deluxe-ac",
     title: "Super Deluxe AC Room",
-    price: "2,499",
     priceNote: "5% GST extra",
     image: "/luxury-room.jpg",
     guests: "2\u20133 guests",
@@ -19,7 +19,6 @@ const rooms = [
   {
     id: "room-deluxe-double-ac",
     title: "Deluxe Double AC (Geyser)",
-    price: "1,799",
     priceNote: "5% GST extra",
     image: "/room-super-deluxe.jpg",
     guests: "2 guests",
@@ -29,7 +28,6 @@ const rooms = [
   {
     id: "room-standard-double-ac",
     title: "Standard Double Bed AC",
-    price: "1,499",
     priceNote: "5% GST extra",
     image: "/room-deluxe.jpg",
     guests: "2 guests",
@@ -39,7 +37,6 @@ const rooms = [
   {
     id: "room-standard-single-ac",
     title: "Standard Single Bed AC",
-    price: "1,199",
     priceNote: "5% GST extra",
     image: "/room-deluxe.jpg",
     guests: "1\u20132 guests",
@@ -49,6 +46,24 @@ const rooms = [
 ];
 
 export function RoomsSection() {
+  const [rates, setRates] = useState<Map<string, number> | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/rooms", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const { rooms } = await response.json() as { rooms: Array<{ id: string; price: number }> };
+        if (Array.isArray(rooms)) setRates(new Map(rooms.map(({ id, price }) => [id, price])));
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("Could not load featured room rates:", error);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const featuredRooms = rates ? rooms.filter((room) => rates.has(room.id)) : rooms;
+  if (featuredRooms.length === 0) return null;
   return (
     <section className="overflow-hidden">
       <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -78,7 +93,7 @@ export function RoomsSection() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
-          {rooms.map((room, index) => (
+          {featuredRooms.map((room, index) => (
             <motion.article
               key={room.id}
               initial={{ opacity: 0, y: 12 }}
@@ -118,8 +133,8 @@ export function RoomsSection() {
                 <div className="mt-auto pt-3">
                   <div className="pt-2">
                     <p className="flex flex-wrap items-baseline gap-x-1.5 text-xs text-neutral-600">
-                      <span className="text-lg font-semibold text-neutral-900">&#8377;{room.price}</span>
-                      <span>/ night</span>
+                      <span className="text-lg font-semibold text-neutral-900">{rates ? "₹" + rates.get(room.id)?.toLocaleString("en-IN") : "Check rate"}</span>
+                      {rates && <span>/ night</span>}
                     </p>
                     <p className="text-[11px] text-neutral-600">{room.priceNote}</p>
                   </div>

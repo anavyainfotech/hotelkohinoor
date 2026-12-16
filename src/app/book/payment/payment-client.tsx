@@ -31,28 +31,49 @@ type ConfirmedBooking = {
   paymentMethod: "AT_HOTEL" | "UPI";
 };
 
+const pendingBookingKey = "kohinoor_pending_booking";
+
+function subscribeToPendingBooking(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+function readPendingBooking() {
+  return sessionStorage.getItem(pendingBookingKey);
+}
+
+function readPendingBookingOnServer() {
+  return undefined;
+}
+
 export default function PaymentClient() {
   const router = useRouter();
   const { data: session } = useSession();
-  const [pendingBooking, setPendingBooking] = React.useState<PendingBooking | null>(null);
+  const storedBooking = React.useSyncExternalStore(subscribeToPendingBooking, readPendingBooking, readPendingBookingOnServer);
+  const [updatedBooking, setUpdatedBooking] = React.useState<PendingBooking | null>(null);
+  const pendingBooking = React.useMemo(() => {
+    if (updatedBooking) return updatedBooking;
+    try {
+      return storedBooking ? JSON.parse(storedBooking) as PendingBooking : null;
+    } catch {
+      return null;
+    }
+  }, [storedBooking, updatedBooking]);
   const [submitting, setSubmitting] = React.useState(false);
-  const [guestName, setGuestName] = React.useState("");
-  const [guestPhone, setGuestPhone] = React.useState("");
+  const [enteredName, setGuestName] = React.useState<string>();
+  const [enteredPhone, setGuestPhone] = React.useState<string>();
   const [guestEmail, setGuestEmail] = React.useState("");
   const [specialRequest, setSpecialRequest] = React.useState("");
   const [paymentMethod, setPaymentMethod] = React.useState<"AT_HOTEL" | "UPI">("AT_HOTEL");
   const [confirmedBooking, setConfirmedBooking] = React.useState<ConfirmedBooking | null>(null);
   const [upiModalOpen, setUpiModalOpen] = React.useState(false);
   const idempotencyKey = React.useRef("");
+  const guestName = enteredName ?? session?.user?.name ?? "";
+  const guestPhone = enteredPhone ?? (session?.user as { phone?: string } | undefined)?.phone ?? "";
 
   React.useEffect(() => {
-    const stored = sessionStorage.getItem("kohinoor_pending_booking");
-    if (!stored) {
-      router.replace("/book");
-      return;
-    }
-    setPendingBooking(JSON.parse(stored));
-  }, [router]);
+    if (storedBooking !== undefined && !pendingBooking && !confirmedBooking) router.replace("/book");
+  }, [storedBooking, pendingBooking, confirmedBooking, router]);
 
   React.useEffect(() => {
     if (!idempotencyKey.current) {
@@ -62,13 +83,6 @@ export default function PaymentClient() {
           : `bkg_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     }
   }, []);
-
-  React.useEffect(() => {
-    if (!session?.user) return;
-    if (session.user.name) setGuestName(session.user.name);
-    const phone = (session.user as any).phone;
-    if (phone) setGuestPhone(phone);
-  }, [session]);
 
   React.useEffect(() => {
     if (!upiModalOpen) return;
@@ -190,11 +204,17 @@ export default function PaymentClient() {
       const data = await response.json();
 
       if (!response.ok) {
+        if (response.status === 409 && Number.isInteger(data.roomPrice) && data.roomPrice >= 0) {
+          const refreshedBooking = { ...pendingBooking, roomPrice: data.roomPrice };
+          setUpdatedBooking(refreshedBooking);
+          sessionStorage.setItem(pendingBookingKey, JSON.stringify(refreshedBooking));
+        }
         toast.error(data.error || "Could not confirm booking");
         return;
       }
 
-      sessionStorage.removeItem("kohinoor_pending_booking");
+      setUpdatedBooking(pendingBooking);
+      sessionStorage.removeItem(pendingBookingKey);
       setConfirmedBooking(data.booking);
       setUpiModalOpen(paymentMethod === "UPI");
     } catch {

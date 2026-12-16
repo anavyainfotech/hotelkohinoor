@@ -1,15 +1,15 @@
 import { after, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { db, BookingUnavailableError } from "@/lib/db";
+import { db, BookingRateChangedError, BookingUnavailableError } from "@/lib/db";
 import { z } from "zod";
 import { calculateServerPrice, calculateStayNights, todayIst } from "@/lib/hotel";
-import { getRoomBasePrice, isContactOnlyRoom } from "@/lib/room-pricing";
+import { isContactOnlyRoom } from "@/lib/room-pricing";
 import { sendBookingConfirmation } from "@/lib/booking-email";
-import { pmsGraphql } from "@/lib/pms-client";
 
 const bookingSchema = z.object({
   roomId: z.string().min(1, "Room is required"),
+  roomPrice: z.number().int().nonnegative().optional(),
   checkIn: z.string().min(1, "Check-in date is required"),
   checkOut: z.string().min(1, "Check-out date is required"),
   nights: z.number().min(1),
@@ -120,7 +120,13 @@ export async function POST(req: Request) {
 
     const userEmail = session.user.email || data.guestEmail;
 
-    const roomPrice = getRoomBasePrice(room.id, room.price);
+    const roomPrice = room.price;
+    if (data.roomPrice !== undefined && data.roomPrice !== roomPrice) {
+      return NextResponse.json(
+        { error: "The room rate changed. Review the new total and confirm again.", roomPrice },
+        { status: 409, headers: privateHeaders },
+      );
+    }
     const pricing = calculateServerPrice(
       room.id,
       roomPrice,
@@ -155,35 +161,7 @@ export async function POST(req: Request) {
       idempotencyKey: data.idempotencyKey,
     });
 
-    after(async () => {
-      await sendBookingConfirmation(newBooking);
-      try {
-        await pmsGraphql(
-          `mutation CreateStorefrontBooking($input: StorefrontBookingInput!) {
-            createStorefrontBooking(input: $input) {
-              id
-              confirmationCode
-            }
-          }`,
-          {
-            input: {
-              roomTypeId: room.id,
-              ratePlanId: `kohinoor-rate-${room.id}`,
-              checkInDate: data.checkIn,
-              checkOutDate: data.checkOut,
-              numberOfAdults: data.adults,
-              numberOfChildren: data.children,
-              guestName: data.guestName,
-              guestEmail: data.guestEmail,
-              guestPhone: data.guestPhone,
-              specialRequests: data.specialRequest || undefined,
-            },
-          }
-        );
-      } catch (pmsErr) {
-        console.warn("PMS booking sync failed:", pmsErr);
-      }
-    });
+    after(() => sendBookingConfirmation(newBooking));
 
     return NextResponse.json(
       {
@@ -193,6 +171,12 @@ export async function POST(req: Request) {
       { status: 201, headers: privateHeaders }
     );
   } catch (err) {
+    if (err instanceof BookingRateChangedError) {
+      return NextResponse.json(
+        { error: err.message, roomPrice: err.roomPrice },
+        { status: 409, headers: privateHeaders },
+      );
+    }
     if (err instanceof BookingUnavailableError) {
       return NextResponse.json({ error: err.message }, { status: 409 });
     }

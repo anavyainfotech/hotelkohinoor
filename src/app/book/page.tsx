@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
-import { normalizeRoom } from "@/lib/room-pricing";
+import { isContactOnlyRoom } from "@/lib/room-pricing";
 import BookingClient from "./booking-client";
 
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default async function BookingPage() {
   await connection();
-  const initialRooms = (await db.getRooms())
-    .filter((room) => !["room-driver-staff", "room-group-hall-room", "room-banquet-marriage-hall"].includes(room.id))
-    .map(normalizeRoom);
+  const initialRooms = (await db.getRooms()).filter(
+    (room) => room.id !== "room-driver-staff" && !isContactOnlyRoom(room.id),
+  );
   return <BookingClient initialRooms={initialRooms} />;
 }

@@ -20,37 +20,21 @@ export function assignPhysicalRooms(
   roomId: string,
   requestedCount: number,
   existingBookings: ExistingRoomBooking[],
-  activeHolds: number
+  activeHolds: number,
+  outOfService: readonly string[] = []
 ): string[] | undefined {
   const inventory = getPhysicalRoomNumbers(roomId);
   if (!inventory.length || requestedCount < 1) return undefined;
 
-  const available = new Set(inventory);
+  const taken = new Set(outOfService);
+  let unassigned = activeHolds;
   for (const booking of existingBookings) {
-    let assignedCount = 0;
-    for (const roomNumber of booking.assignedRoomNumbers) {
-      if (available.delete(roomNumber)) assignedCount += 1;
-    }
-
-    const unassignedCount = Math.max(booking.roomsCount - assignedCount, 0);
-    for (let index = 0; index < unassignedCount; index += 1) {
-      const nextRoom = inventory.find((roomNumber) => available.has(roomNumber));
-      if (nextRoom) available.delete(nextRoom);
-    }
+    const assigned = new Set(booking.assignedRoomNumbers.filter((number) => inventory.includes(number)));
+    for (const number of assigned) taken.add(number);
+    unassigned += Math.max(booking.roomsCount - assigned.size, 0);
   }
 
-  for (let index = 0; index < activeHolds; index += 1) {
-    const nextRoom = inventory.find((roomNumber) => available.has(roomNumber));
-    if (nextRoom) available.delete(nextRoom);
-  }
-
-  const assigned: string[] = [];
-  for (const roomNumber of inventory) {
-    if (available.has(roomNumber)) {
-      assigned.push(roomNumber);
-      if (assigned.length === requestedCount) return assigned;
-    }
-  }
-
-  return undefined;
+  const available = inventory.filter((number) => !taken.has(number));
+  if (available.length < unassigned + requestedCount) return undefined;
+  return available.slice(unassigned, unassigned + requestedCount);
 }

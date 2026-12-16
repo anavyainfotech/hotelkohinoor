@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { Pool } from "pg";
-import { getRoomCapacity, normalizeRoom } from "@/lib/room-pricing";
+import { Pool, type PoolClient } from "pg";
+import { getRoomBasePrice, getRoomCapacity, normalizeRoom } from "@/lib/room-pricing";
 import { assignPhysicalRooms, getPhysicalRoomNumbers } from "@/lib/room-inventory";
 import { DEFAULT_HOTEL_SETTINGS, type HotelSettings } from "@/lib/hotel-settings";
 
@@ -174,6 +174,29 @@ export class BookingUnavailableError extends Error {
   }
 }
 
+export class BookingRateChangedError extends Error {
+  constructor(readonly roomPrice: number) {
+    super("The room rate changed. Review the new total and confirm again.");
+    this.name = "BookingRateChangedError";
+  }
+}
+
+async function getStayRestrictions(client: PoolClient, roomId: string, checkIn: string, checkOut: string) {
+  const { rows: [row] } = await client.query<{ blocked: boolean; out_of_service: string[] }>(
+    `SELECT EXISTS (
+       SELECT 1 FROM blocked_dates
+       WHERE room_id = $1 AND start_date < $3 AND end_date > $2
+     ) AS blocked,
+     ARRAY(
+       SELECT DISTINCT room_number FROM room_outages
+       WHERE room_id = $1 AND start_date < $3 AND end_date > $2
+     ) AS out_of_service`,
+    [roomId, checkIn, checkOut]
+  );
+  if (row.blocked) throw new BookingUnavailableError("Room is unavailable for the selected dates");
+  return row.out_of_service;
+}
+
 const adminRoomsQuery = `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
   r.bed, r.description, r.amenities, r.total_rooms,
   s.price AS override_price, s.total_rooms AS override_total_rooms,
@@ -313,15 +336,7 @@ export const db = {
       await client.query(
         "DELETE FROM booking_holds WHERE expires_at <= NOW()"
       );
-      const blocked = await client.query(
-        `SELECT 1 FROM blocked_dates
-         WHERE room_id = $1 AND start_date < $3 AND end_date > $2
-         LIMIT 1`,
-        [roomId, checkIn, checkOut]
-      );
-      if (blocked.rows.length > 0) {
-        throw new BookingUnavailableError("Room is unavailable for the selected dates");
-      }
+      const outages = await getStayRestrictions(client, roomId, checkIn, checkOut);
       const occupied = await client.query(
         `SELECT
            COALESCE((SELECT SUM(rooms_count) FROM bookings
@@ -337,7 +352,7 @@ export const db = {
         : Number(roomResult.rows[0].override_total_rooms);
       const totalRooms = Math.min(
         configuredCapacity,
-        getPhysicalRoomNumbers(roomId).length
+        getPhysicalRoomNumbers(roomId).filter((number) => !outages.includes(number)).length
       );
       if (Number(occupied.rows[0].occupied) + roomsCount > totalRooms) {
         throw new BookingUnavailableError("Not enough rooms available");
@@ -488,6 +503,10 @@ export const db = {
                 SELECT 1 FROM blocked_dates d
                 WHERE d.room_id = r.id AND d.start_date < $3 AND d.end_date > $2
               ) AS blocked,
+              ARRAY(
+                SELECT DISTINCT d.room_number FROM room_outages d
+                WHERE d.room_id = r.id AND d.start_date < $3 AND d.end_date > $2
+              ) AS out_of_service,
               (SELECT COALESCE(SUM(b.rooms_count), 0) FROM bookings b
                WHERE b.room_id = r.id AND b.status = 'CONFIRMED'
                  AND b.check_in < $3 AND b.check_out > $2) AS occupied,
@@ -506,7 +525,8 @@ export const db = {
       const configuredCapacity = room.override_total_rooms === null
         ? getRoomCapacity(room.id, Number(room.total_rooms || 0))
         : Number(room.override_total_rooms);
-      const capacity = Math.min(configuredCapacity, getPhysicalRoomNumbers(room.id).length);
+      const availablePhysical = getPhysicalRoomNumbers(room.id).filter((number) => !room.out_of_service.includes(number));
+      const capacity = Math.min(configuredCapacity, availablePhysical.length);
       return [room.id, Math.max(capacity - Number(room.occupied) - Number(room.held), 0)];
     }));
   },
@@ -731,12 +751,23 @@ export const db = {
     try {
       await client.query("BEGIN");
       const roomResult = await client.query(
-        "SELECT total_rooms FROM rooms WHERE id = $1 FOR UPDATE",
+        `SELECT r.total_rooms, s.total_rooms AS override_total_rooms, r.price, s.price AS override_price, COALESCE(s.is_listed, TRUE) AS is_listed
+         FROM rooms r LEFT JOIN admin_room_settings s ON r.id = s.room_id
+         WHERE r.id = $1 FOR UPDATE OF r`,
         [booking.roomId]
       );
       if (roomResult.rows.length === 0) {
         throw new Error("Selected room not found");
       }
+
+      if (!roomResult.rows[0].is_listed) {
+        throw new BookingUnavailableError("Room is no longer listed for booking");
+      }
+      const { price, override_price } = roomResult.rows[0];
+      const currentRate = override_price ?? getRoomBasePrice(booking.roomId, price);
+      if (currentRate !== booking.roomPrice) throw new BookingRateChangedError(currentRate);
+
+      const outages = await getStayRestrictions(client, booking.roomId, booking.checkIn, booking.checkOut);
 
       const overlapResult = await client.query(
         `SELECT rooms_count, assigned_room_numbers
@@ -753,10 +784,15 @@ export const db = {
            AND idempotency_key IS DISTINCT FROM $4`,
         [booking.roomId, booking.checkIn, booking.checkOut, booking.idempotencyKey || null]
       );
-      const physicalRoomCount = getPhysicalRoomNumbers(booking.roomId).length;
+      const physicalRoomCount = getPhysicalRoomNumbers(booking.roomId).filter((number) => !outages.includes(number)).length;
+      const settings = roomResult.rows[0];
       const totalRooms = Math.min(
-        getRoomCapacity(booking.roomId, Number(roomResult.rows[0].total_rooms || 0)),
+        settings.override_total_rooms ?? getRoomCapacity(booking.roomId, Number(settings.total_rooms || 0)),
         physicalRoomCount
+      );
+      const occupied = overlapResult.rows.reduce(
+        (sum, row) => sum + Number(row.rooms_count || 0),
+        Number(holdResult.rows[0].held || 0)
       );
       const assignedRoomNumbers = assignPhysicalRooms(
         booking.roomId,
@@ -765,13 +801,10 @@ export const db = {
           roomsCount: Number(row.rooms_count || 0),
           assignedRoomNumbers: row.assigned_room_numbers ?? [],
         })),
-        Number(holdResult.rows[0].held || 0)
+        Number(holdResult.rows[0].held || 0),
+        outages
       );
-      if (!assignedRoomNumbers || assignedRoomNumbers.length > totalRooms) {
-        const occupied = overlapResult.rows.reduce(
-          (sum, row) => sum + Number(row.rooms_count || 0),
-          Number(holdResult.rows[0].held || 0)
-        );
+      if (!assignedRoomNumbers || occupied + booking.roomsCount > totalRooms) {
         throw new BookingUnavailableError(
           `Only ${Math.max(totalRooms - occupied, 0)} room(s) are available for these dates`
         );
