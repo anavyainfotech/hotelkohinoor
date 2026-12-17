@@ -22,8 +22,8 @@ const headingFont = localFont({
   display: "swap",
 });
 
-const title = "Hotel in Bhabua, Kaimur | Hotel Kohinoor";
-const description = "Stay at Hotel Kohinoor in Bhabua, Kaimur. Compare AC and cooler rooms, dine in-house or enquire about our rooftop banquet on Chainpur Road.";
+const title = "Hotel Kohinoor Bhabua | Hotel in Kaimur, Bihar";
+const description = "Stay at Hotel Kohinoor on Chainpur Road near Jai Prakash Chowk, Bhabua. Compare AC and cooler rooms, check rates and availability, and book directly.";
 
 export const metadata: Metadata = {
   title,

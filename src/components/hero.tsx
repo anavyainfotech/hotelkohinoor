@@ -157,12 +157,12 @@ export function Hero() {
         <div className="relative z-10 max-w-4xl mx-auto w-full text-center my-auto flex flex-col items-center justify-center gap-2.5">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -inset-y-10 sm:-inset-x-6 bg-[radial-gradient(ellipse_at_center,rgba(30,20,14,0.24)_0%,rgba(30,20,14,0.12)_46%,transparent_68%)]" />
           <p className="relative text-xs font-medium uppercase tracking-[0.2em] text-white [text-shadow:0_1px_6px_#24150c]">
-            Hotel Kohinoor, Kaimur
+            AC & cooler rooms on Chainpur Road
           </p>
           <h1
             className="relative text-balance font-poppins text-[clamp(1.95rem,4.2vw,3.9rem)] leading-[1.12] font-semibold tracking-tight text-white [text-shadow:0_2px_10px_rgba(20,12,8,0.7)]"
           >
-            A warm welcome in Bhabua
+            Hotel Kohinoor in Bhabua, Kaimur
           </h1>
         </div>
 

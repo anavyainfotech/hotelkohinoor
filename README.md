@@ -54,6 +54,22 @@ and audit tables without deleting existing booking or room records. The website'
 copy and blog posts remain source-controlled; this dashboard currently manages operational settings
 and contact/payment details rather than editing every page's text.
 
+## Booking confirmation emails
+
+Set these server environment variables in `.env.local` for local development, or in the Vercel project's Production environment for live bookings:
+
+```env
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your-smtp-username
+SMTP_PASS=your-smtp-password-or-app-password
+SMTP_FROM=bookings@example.com
+```
+
+Use a sender address approved by your SMTP provider. Port 587 uses STARTTLS. Port 465 uses implicit TLS. For Gmail, use `smtp.gmail.com`, the full Gmail address as the username, and an app password if the account supports it. Redeploy after changing production variables.
+
+The confirmation goes to the guest email entered at checkout after a new booking is saved. UPI confirmations show payment as pending verification. Missing configuration or SMTP errors appear in server logs while the reservation remains saved. The app makes one delivery attempt per new booking.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

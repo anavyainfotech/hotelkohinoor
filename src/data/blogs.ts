@@ -64,7 +64,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: "2",
     slug: "top-waterfalls-kaimur-telhar-kund-karkatgarh",
-    title: "Kaimur Waterfalls | Telhar Kund & Karkatgarh Distances",
+    title: "Kaimur Waterfalls: Telhar Kund & Karkatgarh from Bhabua",
     excerpt: "Compare Kaimur waterfall distances from Hotel Kohinoor in Bhabua. Telhar Kund is about 32 km away and Karkatgarh about 38 km. Find travel and viewing tips.",
     content: `
       Planning a day trip from Bhabua? Telhar Kund is about 32 km by road from Hotel Kohinoor, and Karkatgarh Waterfall is about 38 km from the same starting point. Use these approximate distances to compare the two trips, and check road conditions before leaving.
@@ -92,6 +92,7 @@ export const blogPosts: BlogPost[] = [
       { href: "/destinations/telhar-kund", label: "Telhar Kund Waterfall visitor guide" },
       { href: "/destinations/karkatgarh", label: "Karkatgarh Waterfall visitor guide" },
       { href: "/destinations/karamchat-dam", label: "Karamchat Dam visitor guide" },
+      { href: "/rooms", label: "Compare hotel rooms in Bhabua for your waterfall trip" },
     ],
     faqs: [
       { question: "What are the Kaimur waterfall distances from Bhabua?", answer: "From Hotel Kohinoor in Bhabua, Telhar Kund is approximately 32 km by road and Karkatgarh is approximately 38 km. Confirm the route and starting point before travelling." },

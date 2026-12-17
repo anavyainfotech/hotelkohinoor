@@ -909,19 +909,6 @@ export const db = {
     return (res.rowCount ?? 0) > 0;
   },
 
-  confirmUpiPaymentByAdmin: async (bookingId: string): Promise<boolean> => {
-    const res = await pool.query(
-      `UPDATE bookings
-       SET payment_status = 'PAID'
-       WHERE id = $1
-         AND payment_method = 'UPI'
-         AND payment_status = 'PENDING'
-       RETURNING id`,
-      [bookingId]
-    );
-    return (res.rowCount ?? 0) > 0;
-  },
-
   getAdminOverview: async () => {
     const result = await pool.query(
       `SELECT *

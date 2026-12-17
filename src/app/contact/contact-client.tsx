@@ -73,7 +73,7 @@ export default function ContactClient() {
           {/* Left Column: Direct Info & Location */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div className="space-y-6">
-              <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+              <div className="pb-6 border-b border-neutral-200/70">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-sm bg-neutral-900 text-amber-400 flex items-center justify-center shrink-0">
                     <MapPin size={20} />
@@ -90,7 +90,7 @@ export default function ContactClient() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+              <div className="pb-6 border-b border-neutral-200/70">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-sm bg-neutral-900 text-amber-400 flex items-center justify-center shrink-0">
                     <Phone size={20} />
@@ -108,12 +108,16 @@ export default function ContactClient() {
                       <a href="tel:9546490781" className="font-medium text-neutral-900 hover:underline">
                         +91 9546490781
                       </a>
+                      {", "}
+                      <a href="tel:+917739650099" className="font-medium text-neutral-900 hover:underline">
+                        +91 77396 50099
+                      </a>
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+              <div className="pb-6 border-b border-neutral-200/70">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-sm bg-neutral-900 text-amber-400 flex items-center justify-center shrink-0">
                     <Mail size={20} />
@@ -127,7 +131,7 @@ export default function ContactClient() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+              <div className="pb-6 border-b border-neutral-200/70">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-sm bg-neutral-900 text-amber-400 flex items-center justify-center shrink-0">
                     <Clock size={20} />
@@ -145,7 +149,7 @@ export default function ContactClient() {
 
           {/* Right Column: Interactive Query Form */}
           <div className="lg:col-span-7">
-            <div className="p-8 sm:p-10 rounded-sm bg-[#fcfbf9] border border-neutral-200/80">
+            <div className="pt-2 lg:pl-6">
               <h2 className="text-2xl font-medium text-neutral-900">Send an Inquiry or Booking Request</h2>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-1 mb-6">
                 Planning a group visit, wedding guest accommodation, or pilgrimage darshan in Bhabua? Drop us a note.
@@ -268,6 +272,19 @@ export default function ContactClient() {
               )}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 pb-16" aria-label="Hotel Kohinoor Location Map">
+        <div className="overflow-hidden rounded-sm border border-neutral-200 bg-white shadow-sm">
+          <iframe
+            title="Hotel Kohinoor, Bhabua Location Map"
+            src="https://maps.google.com/maps?q=Hotel%20Kohinoor%20Jai%20Prakash%20Chowk%20Bhabua%20Bihar%20821101&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            className="h-80 w-full border-0 sm:h-96"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
         </div>
       </section>
 

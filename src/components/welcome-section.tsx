@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { CarFront, Clock, Utensils, Users } from "lucide-react";
+import { CarFront, CheckCircle2, Clock, MapPin, Utensils, Users } from "lucide-react";
 
 const facilities = [
   {
@@ -72,24 +72,52 @@ export function WelcomeSection() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed font-light">
-            Hotel Kohinoor is on Chainpur Road in Bhabua (also spelled Bhabhua), Kaimur. Our AC and cooler rooms suit family stays, business trips and visits to Maa Mundeshwari Temple, about 12 km away.
+            Hotel Kohinoor is on Chainpur Road in Bhabua (also spelled Bhabhua), Kaimur. Our AC and cooler rooms are great for family stays, work trips, and visits to Maa Mundeshwari Temple (just 12 km away).
           </p>
+
+          <ul className="mt-5 flex flex-col gap-2.5 text-sm text-neutral-700">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-amber-800" aria-hidden="true" />
+              <span>Clean AC &amp; Cooler rooms at fair prices</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-amber-800" aria-hidden="true" />
+              <span>24×7 Front Desk, Wi-Fi &amp; Power Backup</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-amber-800" aria-hidden="true" />
+              <span>Free Parking &amp; CCTV Security</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 size={16} className="shrink-0 text-amber-800" aria-hidden="true" />
+              <span>Easy access to Bus Stand &amp; Market</span>
+            </li>
+          </ul>
 
           {/* Action Call */}
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link href="/rooms" className="flex items-center gap-2 px-7 py-3 rounded-full bg-black text-white hover:bg-neutral-800 text-sm font-normal tracking-wide shadow-md active:scale-95 transition-all cursor-pointer">
               <span>Explore Our Rooms</span>
             </Link>
+            <a
+              href="https://maps.google.com/?q=Hotel+Kohinoor+Jai+Prakash+Chowk+Chainpur+Road+Bhabua+Bihar+821101"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-7 py-3 rounded-full border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 text-sm font-normal tracking-wide shadow-sm active:scale-95 transition-all cursor-pointer"
+            >
+              <MapPin size={16} aria-hidden="true" />
+              <span>Get Directions</span>
+            </a>
           </div>
         </motion.div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label="Hotel facilities">
+      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label="Hotel facilities">
         {facilities.map(({ icon: Icon, title, description, href }) => (
           <Link
             key={title}
             href={href}
-            className="flex min-w-0 items-center gap-4 rounded-lg bg-[var(--hotel-ivory)] px-4 py-4 transition-colors hover:bg-[var(--hotel-inset)] sm:min-h-28 sm:px-5"
+            className="flex min-w-0 items-center gap-4 rounded-xl border border-neutral-200/70 bg-[var(--hotel-ivory)] p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--hotel-inset)] hover:shadow-md sm:min-h-28"
           >
             <span className="flex size-12 shrink-0 items-center justify-center rounded-full sm:size-14 bg-[var(--hotel-inset)] text-amber-800">
               <Icon aria-hidden="true" size={23} strokeWidth={1.65} />
