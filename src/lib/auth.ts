@@ -24,7 +24,7 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.identifier || !credentials?.password) {
-          throw new Error("Please enter your mobile number and password");
+          throw new Error("Please enter your email or mobile number and password");
         }
 
         const now = Date.now();
@@ -40,7 +40,7 @@ export const authOptions: NextAuthOptions = {
             count: (previous?.count || 0) + 1,
             until: now + 15 * 60 * 1000,
           });
-          throw new Error("No account found with this mobile number. Please register first.");
+          throw new Error("Invalid email, mobile number, or password.");
         }
 
         const isValid = await bcrypt.compare(credentials.password, user.password);
@@ -49,7 +49,7 @@ export const authOptions: NextAuthOptions = {
             count: (previous?.count || 0) + 1,
             until: now + 15 * 60 * 1000,
           });
-          throw new Error("Incorrect password. Please check your credentials.");
+          throw new Error("Invalid email, mobile number, or password.");
         }
         loginAttempts.delete(rateKey);
 

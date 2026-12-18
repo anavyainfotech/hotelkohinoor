@@ -1,62 +1,76 @@
+import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
 import { z } from "zod";
+import { db } from "@/lib/db";
+import { createHotelMailer } from "@/lib/smtp";
 
-const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  phone: z.string().min(10, "Phone number must be at least 10 digits"),
-  email: z.string().email().optional().or(z.literal("")),
-  password: z.string().min(12, "Password must be at least 12 characters"),
-});
+const email = z.string().trim().toLowerCase().max(254).email();
+const registration = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("send"), email }),
+  z.object({
+    action: z.literal("verify"),
+    email,
+    challenge: z.uuid(),
+    code: z.string().regex(/^\d{6}$/),
+    name: z.string().trim().min(2).max(100),
+    password: z.string().min(12).refine((password) => Buffer.byteLength(password, "utf8") <= 72, "Password is too long"),
+  }),
+]);
 
 export async function POST(req: Request) {
+  const result = registration.safeParse(await req.json().catch(() => null));
+  if (!result.success) {
+    return NextResponse.json({ error: "Check your account details and verification code." }, { status: 400 });
+  }
+
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) {
+    return NextResponse.json({ error: "Email verification is temporarily unavailable." }, { status: 503 });
+  }
+
+  const data = result.data;
+  const digest = (challenge: string, code: string) =>
+    createHmac("sha256", secret).update(JSON.stringify([data.email, challenge, code])).digest("hex");
+
   try {
-    const body = await req.json();
-    const result = registerSchema.safeParse(body);
+    if (data.action === "send") {
+      const mailer = createHotelMailer();
+      if (!mailer) {
+        return NextResponse.json({ error: "Email delivery is temporarily unavailable. Please try again later." }, { status: 503 });
+      }
 
-    if (!result.success) {
-      return NextResponse.json(
-        { error: result.error.issues[0]?.message || "Invalid inputs" },
-        { status: 400 }
-      );
+      const challenge = randomUUID();
+      if (await db.getUserByEmail(data.email)) {
+        return NextResponse.json({ error: "An account already exists for this email. Please sign in." }, { status: 409 });
+      }
+
+      const code = String(randomInt(1_000_000)).padStart(6, "0");
+      if (!await db.issueGuestSignupCode(data.email, challenge, digest(challenge, code))) {
+        return NextResponse.json({ error: "Please wait before requesting another code. You can request up to five codes per hour." }, { status: 429 });
+      }
+
+      await mailer.transport.sendMail({
+        from: mailer.from,
+        to: { address: data.email },
+        subject: "Your Hotel Kohinoor verification code",
+        text: `Your Hotel Kohinoor verification code is ${code}. It expires in 10 minutes. If you already have an account, sign in using your password.`,
+      });
+      return NextResponse.json({ challenge });
     }
 
-    const { name, phone, password } = result.data;
-    const cleanPhone = phone.replace(/\D/g, "");
-    const generatedEmail = result.data.email || `${cleanPhone}@kohinoorhotel.in`;
-
-    // Check if user already exists with this phone or email
-    const existingUser = await db.getUserByPhoneOrEmail(cleanPhone);
-    if (existingUser) {
-      return NextResponse.json(
-        { error: "An account with this mobile number already exists. Please sign in." },
-        { status: 400 }
-      );
+    const created = await db.verifyGuestSignup({
+      email: data.email,
+      challenge: data.challenge,
+      digest: digest(data.challenge, data.code),
+      name: data.name,
+    }, () => bcrypt.hash(data.password, 12));
+    if (!created) {
+      return NextResponse.json({ error: "This code is invalid or expired. Check the code, request a new one, or sign in if you already have an account." }, { status: 400 });
     }
-
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 12);
-
-    const newUser = await db.createUser({
-      name,
-      email: generatedEmail,
-      phone: cleanPhone,
-      password: hashedPassword,
-      role: "GUEST",
-    });
-
-    return NextResponse.json(
-      {
-        message: "Account created successfully",
-        user: { id: newUser.id, name: newUser.name, phone: newUser.phone },
-      },
-      { status: 201 }
-    );
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to create account" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Email verified and account created." }, { status: 201 });
+  } catch (error) {
+    console.error("Guest registration failed.", { code: (error as { code?: string } | null)?.code });
+    return NextResponse.json({ error: "Could not complete registration. Please try again." }, { status: 503 });
   }
 }

@@ -7,15 +7,12 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import {
   Lock,
-  Mail,
   User,
-  Phone,
+  Mail,
   Eye,
   EyeOff,
   ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Sparkles,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,249 +22,252 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
-  // Form states
   const [name, setName] = React.useState("");
-  const [phone, setPhone] = React.useState("");
+  const [identity, setIdentity] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [challenge, setChallenge] = React.useState("");
+  const [code, setCode] = React.useState("");
+
+  const requestCode = async () => {
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "send", email: identity }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not send a verification code.");
+
+    setChallenge(data.challenge);
+    setCode("");
+    toast.success("Check your email for the verification code.");
+  };
+
+  const resendCode = async () => {
+    setLoading(true);
+    try {
+      await requestCode();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not resend the code.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
-      const safeCallbackUrl =
-        callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") && !callbackUrl.includes("\\")
-          ? callbackUrl
-          : "/my-bookings";
-
-      const cleanPhone = phone.replace(/\D/g, "");
-      const identifier = isRegister
-        ? cleanPhone
-        : phone.includes("@")
-          ? phone.trim().toLowerCase()
-          : cleanPhone;
-      if (isRegister && !phone.includes("@") && cleanPhone.length < 10) {
-        toast.error("Please enter a valid 10-digit mobile number");
-        setLoading(false);
-        return;
-      }
-      if (!identifier) {
-        toast.error("Enter your mobile number or email address");
-        setLoading(false);
-        return;
-      }
-
-      if (password.length < 12) {
-        toast.error("Password must be at least 12 characters long");
-        setLoading(false);
-        return;
-      }
+      const identifier = identity.includes("@") || isRegister
+        ? identity.trim().toLowerCase()
+        : identity.replace(/\D/g, "");
 
       if (isRegister) {
-        // Real validation
-        if (name.trim().length < 2) {
-          toast.error("Please enter your full name (minimum 2 characters)");
-          setLoading(false);
+        if (!challenge) {
+          await requestCode();
           return;
         }
 
-        const res = await fetch("/api/auth/register", {
+        const response = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: name.trim(),
-            phone: cleanPhone,
-            password,
-          }),
+          body: JSON.stringify({ action: "verify", email: identifier, challenge, code, name, password }),
         });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not create your account.");
 
-        const data = await res.json();
-
-        if (!res.ok) {
-          toast.error(data.error || "Failed to register account");
-          setLoading(false);
-          return;
-        }
-
-        toast.success("Account registered successfully! Logging you in...");
-
-        const signInRes = await signIn("credentials", {
-          identifier: cleanPhone,
-          password,
-          redirect: false,
-        });
-
-        if (signInRes?.error) {
-          toast.error(signInRes.error);
-          setIsRegister(false);
-        } else {
-          router.push(safeCallbackUrl);
-          router.refresh();
-        }
-      } else {
-        const res = await signIn("credentials", {
-          identifier,
-          password,
-          redirect: false,
-        });
-
-        if (res?.error) {
-          toast.error(res.error || "Invalid email/mobile number or password");
-        } else {
-          toast.success("Welcome back! Logged in successfully.");
-          router.push(safeCallbackUrl);
-          router.refresh();
-        }
+        setChallenge("");
+        setCode("");
+        setIsRegister(false);
+        toast.success("Email verified. Your account is ready.");
       }
-    } catch {
-      toast.error("Network or server issue. Please try again.");
+
+      const result = await signIn("credentials", { identifier, password, redirect: false });
+      if (!result?.ok || result.error) {
+        toast.error(result?.error || "Could not sign in. Please try again.");
+        return;
+      }
+
+      const callback = new URLSearchParams(window.location.search).get("callbackUrl");
+      const safeCallback = callback?.startsWith("/") && !callback.startsWith("//") && !/[\\\u0000-\u0020]/.test(callback)
+        ? callback
+        : "/my-bookings";
+      router.push(safeCallback);
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+
+  const field = "h-12 w-full rounded-lg border border-stone-300 bg-white pl-11 text-base placeholder:text-stone-500 focus:outline-none focus:ring-1 focus:ring-stone-800 sm:text-sm";
+  const icon = "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-500";
+
   return (
-    <div className="min-h-screen w-full bg-white text-neutral-900 font-poppins flex flex-col justify-center items-center p-4 sm:p-6 selection:bg-neutral-900 selection:text-white">
-      {/* Pure Seamless Form Center Unit */}
-      <main className="w-full max-w-sm sm:max-w-md mx-auto my-auto py-2 sm:py-4">
-        {/* Brand Logo & Header - Right above the form */}
-        <div className="text-center mb-5 sm:mb-6">
-          <Link href="/" className="inline-flex flex-col items-center group mb-3">
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">
-              <Image
-                src="/kohinoor-logo.png"
-                alt="Hotel Kohinoor Logo"
-                width={56}
-                height={56}
-                className="object-contain group-hover:scale-105 transition-transform"
-                priority
-              />
-            </div>
-            <div className="flex flex-col -space-y-0.5 mt-1">
-              <span className="text-[10px] sm:text-[11px] font-medium tracking-[0.25em] uppercase text-neutral-500">
-                HOTEL
-              </span>
-              <span className="text-lg sm:text-xl font-semibold tracking-wide text-neutral-900">
-                KOHINOOR
-              </span>
-            </div>
-          </Link>
-
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
-            {isRegister ? "Create Guest Account" : "Guest Sign In"}
-          </h1>
-          <p className="mt-1 text-xs text-neutral-600 font-normal">
-            {isRegister
-              ? "Join us to manage your stays and enjoy personalized concierge services."
-              : "Sign in with your mobile number or email address to view and manage your reservations."}
-          </p>
+    <main className="grid min-h-dvh bg-[#faf8f4] font-poppins text-stone-900 lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-stone-800 lg:block">
+        <Image src="/luxury-room.jpg" alt="Guest room at Hotel Kohinoor" fill sizes="50vw" loading="eager" className="object-cover" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-10 pb-10 pt-24 text-white">
+          <div className="mb-4 h-0.5 w-10 bg-[var(--gold)]" />
+          <p className="text-2xl font-medium">Hotel Kohinoor</p>
+          <p className="mt-1 text-sm text-stone-200">Bhabua, Kaimur</p>
         </div>
+      </div>
 
-        {/* Clean Natural Form with Tighter Vertical Spacing */}
-        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-3.5">
-          {isRegister && (
-            <div>
-              <label className="block text-xs font-medium text-neutral-800 mb-1">
-                Full Name
+      <div className="flex min-w-0 flex-col px-5 py-7 sm:px-10 lg:px-12">
+        <Link href="/" className="inline-flex w-fit items-center gap-2 text-sm text-stone-700 hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" /> Back to home
+        </Link>
+
+        <div className="mx-auto my-auto w-full max-w-sm py-9">
+          <Link href="/" className="mb-7 inline-flex items-center gap-3">
+            <Image src="/kohinoor-logo.png" alt="" width={44} height={44} className="object-contain" />
+            <span className="text-sm font-semibold tracking-wide">Hotel Kohinoor</span>
+          </Link>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {isRegister ? "Create an account" : "Guest sign in"}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-stone-600">
+            {isRegister ? "Create a guest account to manage your reservations." : "Sign in to view and manage your reservations."}
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4 text-sm" aria-busy={loading}>
+            {isRegister && (
+              <div className="space-y-1.5">
+                <label htmlFor="guest-name" className="block font-medium">Full name</label>
+                <div className="relative">
+                  <User className={icon} size={16} aria-hidden="true" />
+                  <input
+                    id="guest-name"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className={field + " pr-4"}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="guest-identifier" className="block font-medium">
+                Email address
               </label>
               <div className="relative">
-                <User className="absolute left-3.5 top-3 text-neutral-400" size={16} />
+                <Mail className={icon} size={16} aria-hidden="true" />
                 <input
-                  type="text"
+                  id="guest-identifier"
+                  type={isRegister ? "email" : "text"}
+                  autoComplete="username"
+                  autoCapitalize="none"
                   required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="w-full pl-10 pr-3.5 py-2 sm:py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all placeholder:text-neutral-400 bg-transparent"
+                  readOnly={Boolean(challenge)}
+                  value={identity}
+                  onChange={(e) => setIdentity(e.target.value)}
+                  placeholder={isRegister ? "you@example.com" : "Email or existing mobile number"}
+                  className={field + " pr-4"}
                 />
               </div>
             </div>
-          )}
 
-          <div>
-            <label className="block text-xs font-medium text-neutral-800 mb-1">
-              Email Address or Mobile Number
-            </label>
-            <div className="relative">
-              <Phone className="absolute left-3.5 top-3 text-neutral-400" size={16} />
-              <input
-                type={isRegister ? "tel" : "text"}
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder={isRegister ? "10-digit mobile number" : "Email address or mobile number"}
-                className="w-full pl-10 pr-3.5 py-2 sm:py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all placeholder:text-neutral-400 bg-transparent"
-              />
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-medium text-neutral-800">
-                Password
-              </label>
-              {!isRegister && (
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <label htmlFor="guest-password" className="font-medium">Password</label>
+                {!isRegister && (
+                  <button
+                    type="button"
+                    onClick={() => toast.info("Contact hotel reception for credential assistance: +91 94310 88200")}
+                    className="cursor-pointer text-xs font-medium text-stone-700 underline-offset-4 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className={icon} size={16} aria-hidden="true" />
+                <input
+                  id="guest-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={isRegister ? "new-password" : "current-password"}
+                  aria-describedby={isRegister ? "guest-password-hint" : undefined}
+                  required
+                  minLength={isRegister ? 12 : undefined}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className={field + " pr-12"}
+                />
                 <button
                   type="button"
-                  onClick={() =>
-                    toast.info("Contact hotel reception for credential assistance: +91 94310 88200")
-                  }
-                  className="text-[11px] text-neutral-500 hover:text-black cursor-pointer transition-colors"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center text-stone-500 hover:text-stone-900"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  Forgot password?
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
-              )}
+              </div>
+              {isRegister && <p id="guest-password-hint" className="text-xs text-stone-600">Use at least 12 characters.</p>}
             </div>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-3 text-neutral-400" size={16} />
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password (minimum 12 characters)"
-                className="w-full pl-10 pr-10 py-2 sm:py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all placeholder:text-neutral-400 bg-transparent"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3 text-neutral-400 hover:text-neutral-700 cursor-pointer"
-                aria-label="Toggle password visibility"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-4 py-2.5 sm:py-3 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs sm:text-sm font-medium tracking-wide transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99]"
-          >
-            <span>{loading ? "Authenticating..." : isRegister ? "Create Account & Sign In" : "Sign In to Portal"}</span>
-            <ArrowRight size={16} />
-          </button>
-        </form>
+            {isRegister && challenge && (
+              <div className="space-y-2">
+                <label htmlFor="guest-code" className="block font-medium">Email verification code</label>
+                <input
+                  key={challenge}
+                  id="guest-code"
+                  autoFocus
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  className="h-12 w-full rounded-lg border border-stone-300 bg-white px-4 text-base tracking-widest focus:outline-none focus:ring-1 focus:ring-stone-800"
+                  aria-describedby="guest-code-hint"
+                />
+                <p id="guest-code-hint" className="text-xs text-stone-600">Enter the 6-digit code sent to your email. It expires in 10 minutes.</p>
+                <div className="flex flex-wrap gap-4 text-xs">
+                  <button type="button" disabled={loading} onClick={resendCode} className="cursor-pointer underline underline-offset-4 disabled:opacity-60">Resend code</button>
+                  <button type="button" disabled={loading} onClick={() => { setChallenge(""); setCode(""); }} className="cursor-pointer underline underline-offset-4 disabled:opacity-60">Change email</button>
+                </div>
+              </div>
+            )}
 
-        <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-neutral-100 text-center">
-          <p className="text-xs text-neutral-700 font-normal">
-            {isRegister ? "Already registered with Hotel Kohinoor?" : "Visiting for the first time?"}{" "}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-stone-950 px-4 font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-wait disabled:opacity-60"
+            >
+              {loading ? "Please wait..." : isRegister ? (challenge ? "Verify and create account" : "Send verification code") : "Sign in"}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </form>
+
+          <div className="mt-6 border-t border-stone-200 pt-5 text-center text-sm text-stone-600">
+            {isRegister ? "Already have an account?" : "New to Hotel Kohinoor?"}{" "}
             <button
               type="button"
-              onClick={() => setIsRegister(!isRegister)}
-              className="font-semibold text-black underline underline-offset-4 hover:text-neutral-600 cursor-pointer ml-1 transition-colors"
+              disabled={loading}
+              onClick={() => {
+                setIsRegister(!isRegister);
+                setChallenge("");
+                setCode("");
+                setShowPassword(false);
+              }}
+              className="cursor-pointer font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600 disabled:opacity-60"
             >
-              {isRegister ? "Sign In here" : "Create guest account"}
+              {isRegister ? "Sign in" : "Create an account"}
             </button>
-          </p>
+          </div>
         </div>
-      </main>
-
-      {/* Clean Bottom Footer */}
-      <footer className="w-full py-2.5 px-4 text-center text-[11px] text-neutral-600 font-normal">
-        <p>© 2026 Hotel Kohinoor, Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101. Secure Guest Access.</p>
-      </footer>
-    </div>
+      </div>
+    </main>
   );
 }

@@ -532,6 +532,66 @@ export const db = {
   },
 
   // Users
+  issueGuestSignupCode: async (email: string, challenge: string, digest: string) => {
+    const result = await pool.query(
+      `INSERT INTO guest_signup_codes (email, challenge, digest)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO UPDATE SET
+         challenge = EXCLUDED.challenge,
+         digest = EXCLUDED.digest,
+         attempts = 0,
+         sent_at = now(),
+         expires_at = EXCLUDED.expires_at,
+         window_start = CASE WHEN guest_signup_codes.window_start <= now() - interval '1 hour'
+           THEN now() ELSE guest_signup_codes.window_start END,
+         sends = CASE WHEN guest_signup_codes.window_start <= now() - interval '1 hour'
+           THEN 1 ELSE guest_signup_codes.sends + 1 END
+       WHERE guest_signup_codes.sent_at <= now() - interval '1 minute'
+         AND (guest_signup_codes.sends < 5 OR guest_signup_codes.window_start <= now() - interval '1 hour')`,
+      [email, challenge, digest]
+    );
+    return result.rowCount === 1;
+  },
+
+  verifyGuestSignup: async (
+    signup: { email: string; challenge: string; digest: string; name: string },
+    hashPassword: () => Promise<string>
+  ) => {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const attempt = await client.query<{ matches: boolean }>(
+        `UPDATE guest_signup_codes SET attempts = attempts + 1
+         WHERE email = $1 AND challenge = $2 AND expires_at > now() AND attempts < 5
+         RETURNING digest = $3 AS matches`,
+        [signup.email, signup.challenge, signup.digest]
+      );
+
+      let created = false;
+      if (attempt.rows[0]?.matches) {
+        const result = await client.query(
+          `INSERT INTO users (id, name, email, password, role, created_at)
+           SELECT $1, $2, $3, $4, 'GUEST', now()
+           WHERE NOT EXISTS (SELECT 1 FROM users WHERE lower(email) = $3)
+           ON CONFLICT (email) DO NOTHING`,
+          [`usr_${randomUUID()}`, signup.name, signup.email, await hashPassword()]
+        );
+        await client.query("DELETE FROM guest_signup_codes WHERE email = $1", [signup.email]);
+        created = result.rowCount === 1;
+      }
+
+      await client.query("COMMIT");
+      return created;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
+
+
   getUserByPhoneOrEmail: async (identifier: string): Promise<UserItem | undefined> => {
     try {
       const clean = identifier.trim();

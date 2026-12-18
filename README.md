@@ -70,6 +70,20 @@ Use a sender address approved by your SMTP provider. Port 587 uses STARTTLS. Por
 
 The confirmation goes to the guest email entered at checkout after a new booking is saved. UPI confirmations show payment as pending verification. Missing configuration or SMTP errors appear in server logs while the reservation remains saved. The app makes one delivery attempt per new booking.
 
+## Guest email signup
+
+Run `node scripts/migrate-guest-signup.mjs` against the website database before enabling signup.
+For a production migration, provide the production `DATABASE_URL` in the command environment.
+
+Signup uses the same SMTP variables as booking emails and requires `NEXTAUTH_SECRET`.
+With Resend SMTP, use `smtp.resend.com` on port 587, username `resend`, a Resend API key
+as `SMTP_PASS`, and an `SMTP_FROM` address on a verified sending domain.
+
+New guests enter their email, name, and password, then confirm a six-digit code.
+Codes expire in 10 minutes, allow five attempts, and can be resent after one minute.
+Existing guests can still sign in using their mobile number. Guests enter a contact
+number at checkout.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
