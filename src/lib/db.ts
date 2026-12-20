@@ -341,7 +341,8 @@ export const db = {
         `SELECT
            COALESCE((SELECT SUM(rooms_count) FROM bookings
              WHERE room_id = $1 AND status = 'CONFIRMED'
-             AND check_in < $3 AND check_out > $2), 0) +
+             AND check_in < $3
+             AND (check_out > $2 OR (check_in = check_out AND check_out = $2))), 0) +
            COALESCE((SELECT SUM(rooms_count) FROM booking_holds
              WHERE room_id = $1 AND check_in < $3 AND check_out > $2
              AND expires_at > NOW()), 0) AS occupied`,
@@ -509,7 +510,8 @@ export const db = {
               ) AS out_of_service,
               (SELECT COALESCE(SUM(b.rooms_count), 0) FROM bookings b
                WHERE b.room_id = r.id AND b.status = 'CONFIRMED'
-                 AND b.check_in < $3 AND b.check_out > $2) AS occupied,
+                 AND b.check_in < $3
+                 AND (b.check_out > $2 OR (b.check_in = b.check_out AND b.check_out = $2))) AS occupied,
               (SELECT COALESCE(SUM(h.rooms_count), 0) FROM booking_holds h
                WHERE h.room_id = r.id AND h.expires_at > NOW()
                  AND h.check_in < $3 AND h.check_out > $2) AS held
@@ -833,7 +835,8 @@ export const db = {
         `SELECT rooms_count, assigned_room_numbers
          FROM bookings
          WHERE room_id = $1 AND status = 'CONFIRMED'
-           AND check_in < $3 AND check_out > $2`,
+           AND check_in < $3
+           AND (check_out > $2 OR (check_in = check_out AND check_out = $2))`,
         [booking.roomId, booking.checkIn, booking.checkOut]
       );
       const holdResult = await client.query(
