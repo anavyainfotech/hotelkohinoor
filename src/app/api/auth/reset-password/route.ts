@@ -8,7 +8,7 @@ import { createHotelMailer } from "@/lib/smtp";
 const email = z.string().trim().toLowerCase().max(254).email();
 const challenge = z.uuid();
 const request = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("send"), email }),
+  z.object({ action: z.literal("send"), email, challenge: challenge.optional() }),
   z.object({ action: z.literal("verify"), email, challenge, code: z.string().regex(/^\d{6}$/) }),
   z.object({
     action: z.literal("reset"),
@@ -40,9 +40,9 @@ export async function POST(req: Request) {
       const mailer = createHotelMailer();
       if (!mailer) return NextResponse.json({ error: unavailable }, { status: 503 });
 
-      const id = randomUUID();
+      const id = data.challenge ?? randomUUID();
       const code = String(randomInt(1_000_000)).padStart(6, "0");
-      const issued = await db.issueGuestPasswordReset(data.email, id, digest("otp", id, code));
+      const issued = await db.issueGuestPasswordReset(data.email, id, digest("otp", id, code), Boolean(data.challenge));
       if (issued) {
         after(async () => {
           try {

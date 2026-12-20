@@ -539,12 +539,15 @@ export const db = {
   },
 
   // Users
-  issueGuestPasswordReset: async (email: string, challenge: string, digest: string) => {
+  issueGuestPasswordReset: async (email: string, challenge: string, digest: string, resend: boolean) => {
     const result = await pool.query(
       `INSERT INTO guest_password_reset_codes AS reset (user_id, email, challenge, digest)
        SELECT id, $1, $2, $3 FROM users
        WHERE lower(email) = $1 AND role = 'GUEST'
          AND (SELECT count(*) FROM users WHERE lower(email) = $1) = 1
+         AND (NOT $4 OR EXISTS (
+           SELECT 1 FROM guest_password_reset_codes WHERE user_id = users.id AND challenge = $2
+         ))
        ON CONFLICT (user_id) DO UPDATE SET
          email = EXCLUDED.email, challenge = EXCLUDED.challenge, digest = EXCLUDED.digest,
          reset_digest = NULL, attempts = 0, sent_at = now(), expires_at = EXCLUDED.expires_at,
@@ -553,8 +556,9 @@ export const db = {
          sends = CASE WHEN reset.window_start <= now() - interval '1 hour'
            THEN 1 ELSE reset.sends + 1 END
        WHERE reset.sent_at <= now() - interval '1 minute'
+         AND (NOT $4 OR reset.challenge = EXCLUDED.challenge)
          AND (reset.sends < 5 OR reset.window_start <= now() - interval '1 hour')`,
-      [email, challenge, digest]
+      [email, challenge, digest, resend]
     );
     return result.rowCount === 1;
   },

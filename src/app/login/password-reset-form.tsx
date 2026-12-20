@@ -40,7 +40,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
       }
     }
 
-    const payload = action === "send" ? { action, email }
+    const payload = action === "send" ? { action, email, challenge: challenge || undefined }
       : action === "verify" ? { action, email, challenge, code }
       : { action, email, challenge, token, password };
     setLoading(true);
@@ -113,7 +113,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
                 aria-describedby="reset-code-hint"
                 className="h-12 w-full rounded-lg border border-stone-300 bg-white px-4 text-base tracking-widest focus:outline-none focus:ring-1 focus:ring-stone-800" />
               <p id="reset-code-hint" className="break-words text-xs text-stone-600">
-                If a guest account is linked to {email}, a 6-digit code will arrive by email. Check spam if needed. The code expires in 10 minutes.
+                If a guest account is linked to {email}, check your inbox or spam for a 6-digit code. Use the latest code within 10 minutes. Requests are limited to one per minute and five per hour.
               </p>
               <div className="flex flex-wrap gap-4 text-xs">
                 <button type="button" disabled={Boolean(resendAt)} onClick={() => void submit("send")}
