@@ -106,7 +106,7 @@ export default function LoginPage() {
   const icon = "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-500";
 
   return (
-    <main className="grid min-h-dvh bg-[#faf8f4] font-poppins text-stone-900 lg:grid-cols-2">
+    <main className="grid min-h-dvh bg-white font-poppins text-stone-900 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-stone-800 lg:block">
         <Image src="/luxury-room.jpg" alt="Guest room at Hotel Kohinoor" fill sizes="50vw" loading="eager" className="object-cover" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-10 pb-10 pt-24 text-white">

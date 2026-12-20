@@ -136,6 +136,11 @@ interface AdminBookingRow {
   created_at: Date | string;
 }
 
+function getListedRoomCapacity(roomId: string, configuredCapacity: number) {
+  const physicalCount = getPhysicalRoomNumbers(roomId).length;
+  return physicalCount ? Math.min(configuredCapacity, physicalCount) : configuredCapacity;
+}
+
 function mapAdminBooking(row: AdminBookingRow): BookingItem {
   return {
     id: row.id,
@@ -243,7 +248,7 @@ function mapAdminRoom(r: {
   return {
     ...normalized,
     price: r.override_price ?? normalized.price,
-    totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+    totalRooms: getListedRoomCapacity(r.id, r.override_total_rooms ?? normalized.totalRooms),
     isListed: r.is_listed,
   };
 }
@@ -407,7 +412,7 @@ export const db = {
         return {
           ...normalized,
           price: r.override_price ?? normalized.price,
-          totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+          totalRooms: getListedRoomCapacity(r.id, r.override_total_rooms ?? normalized.totalRooms),
         };
       });
     } catch (err) {
@@ -447,7 +452,7 @@ export const db = {
       return {
         ...normalized,
         price: r.override_price ?? normalized.price,
-        totalRooms: r.override_total_rooms ?? normalized.totalRooms,
+        totalRooms: getListedRoomCapacity(r.id, r.override_total_rooms ?? normalized.totalRooms),
       };
     } catch {
       return undefined;

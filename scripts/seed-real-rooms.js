@@ -29,9 +29,9 @@ const realRooms = [
     guests: "2-3 Guests",
     size: "320 sq ft",
     bed: "King Bed + Plush Seating",
-    description: "Premium hotel suites (Rooms 112 and 114) featuring high-end split AC, superior comfort mattress, elegant decor, and 24/7 hot geyser water.",
+    description: "Premium hotel suites (Rooms 109 and 112) featuring high-end split AC, superior comfort mattress, elegant decor, and 24/7 hot geyser water.",
     amenities: [
-      "Rooms: 112, 114 (1st Floor)",
+      "Rooms: 109, 112 (1st Floor)",
       "Silent Split Air Conditioning (AC)",
       "King Size Luxury Bed",
       "Attached Western Bathroom with Geyser",
@@ -58,9 +58,9 @@ const realRooms = [
     guests: "2-3 Guests",
     size: "260 sq ft",
     bed: "Double / King Bed",
-    description: "Executive air-conditioned rooms (109, 110, 111) with geyser, tea and coffee, bath kit, and complimentary driver / staff accommodation.",
+    description: "Executive air-conditioned rooms (110, 111) with geyser, tea and coffee, bath kit, and complimentary driver / staff accommodation.",
     amenities: [
-      "Rooms: 109, 110, 111 (1st Floor)",
+      "Rooms: 110, 111 (1st Floor)",
       "Air Conditioning (AC)",
       "Hot Water Geyser in Bathroom",
       "King / Double Bed with Spring Mattress",
@@ -75,7 +75,7 @@ const realRooms = [
       "Free Parking",
       "In-Room Food Service"
     ],
-    total_rooms: 3
+    total_rooms: 2
   },
   {
     id: "room-standard-double-ac",
@@ -87,9 +87,9 @@ const realRooms = [
     guests: "2-3 Guests",
     size: "220 sq ft",
     bed: "Double Bed",
-    description: "Comfortable air-conditioned double rooms (Rooms 101, 113, 204, 208) offering cooling, cozy double bed, geyser, and attached clean bathroom.",
+    description: "Comfortable air-conditioned double rooms (Rooms 101, 113, 114, 204, 208) offering cooling, cozy double bed, geyser, and attached clean bathroom.",
     amenities: [
-      "Rooms: 101, 113 (1st Floor) & 204, 208 (2nd Floor)",
+      "Rooms: 101, 113, 114 (1st Floor) & 204, 208 (2nd Floor)",
       "Cooling Split / Window AC",
       "Hot Water Geyser",
       "Cozy Double Bed",
@@ -102,7 +102,7 @@ const realRooms = [
       "Free Parking",
       "In-Room Food Service"
     ],
-    total_rooms: 4
+    total_rooms: 5
   },
   {
     id: "room-standard-single-ac",
