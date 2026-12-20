@@ -42,21 +42,29 @@ export async function POST(req: Request) {
 
       const id = data.challenge ?? randomUUID();
       const code = String(randomInt(1_000_000)).padStart(6, "0");
-      const issued = await db.issueGuestPasswordReset(data.email, id, digest("otp", id, code), Boolean(data.challenge));
-      if (issued) {
-        after(async () => {
-          try {
-            await mailer.transport.sendMail({
-              from: mailer.from,
-              to: { address: data.email },
-              subject: "Reset your Hotel Kohinoor password",
-              text: `Your Hotel Kohinoor password reset code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
-            });
-          } catch (error) {
-            console.error("Password reset email failed.", { code: (error as { code?: string } | null)?.code });
-          }
-        });
+      const status = await db.issueGuestPasswordReset(data.email, id, digest("otp", id, code), Boolean(data.challenge));
+      if (status === "unregistered") {
+        return NextResponse.json({ error: "This email is not registered. Use your registered email or create an account." }, { status: 404 });
       }
+      if (status === "stale") {
+        return NextResponse.json({ error: "This reset request has changed. Request a new code." }, { status: 409 });
+      }
+      if (status === "limited") {
+        return NextResponse.json({ error: "Please wait before requesting another code. You can request one per minute and up to five per hour." }, { status: 429 });
+      }
+
+      after(async () => {
+        try {
+          await mailer.transport.sendMail({
+            from: mailer.from,
+            to: { address: data.email },
+            subject: "Reset your Hotel Kohinoor password",
+            text: `Your Hotel Kohinoor password reset code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
+          });
+        } catch (error) {
+          console.error("Password reset email failed.", { code: (error as { code?: string } | null)?.code });
+        }
+      });
       return NextResponse.json({ challenge: id });
     }
 

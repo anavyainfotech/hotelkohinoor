@@ -21,6 +21,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
   const [confirmation, setConfirmation] = useState("");
   const [loading, setLoading] = useState(false);
   const [resendAt, setResendAt] = useState(0);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (!resendAt) return;
@@ -43,6 +44,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
     const payload = action === "send" ? { action, email, challenge: challenge || undefined }
       : action === "verify" ? { action, email, challenge, code }
       : { action, email, challenge, token, password };
+    setErrorMessage("");
     setLoading(true);
     try {
       const response = await fetch("/api/auth/reset-password", {
@@ -52,7 +54,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
       });
       const result = await response.json();
       if (!response.ok) {
-        if (response.status === 410) {
+        if (response.status === 409 || response.status === 410) {
           setChallenge("");
           setCode("");
           setToken("");
@@ -74,7 +76,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
         onComplete(email.trim().toLowerCase());
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Please try again.");
+      setErrorMessage(error instanceof Error ? error.message : "Please try again.");
     } finally {
       setLoading(false);
     }
@@ -99,7 +101,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
               <div className="relative">
                 <Mail className={iconClass} size={16} aria-hidden="true" />
                 <input id="reset-email" type="email" autoComplete="email" required maxLength={254}
-                  value={email} onChange={(event) => setEmail(event.target.value)}
+                  value={email} onChange={(event) => { setEmail(event.target.value); setErrorMessage(""); }}
                   className={fieldClass + " pr-4"} placeholder="you@example.com" />
               </div>
             </div>
@@ -113,14 +115,14 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
                 aria-describedby="reset-code-hint"
                 className="h-12 w-full rounded-lg border border-stone-300 bg-white px-4 text-base tracking-widest focus:outline-none focus:ring-1 focus:ring-stone-800" />
               <p id="reset-code-hint" className="break-words text-xs text-stone-600">
-                If a guest account is linked to {email}, check your inbox or spam for a 6-digit code. Use the latest code within 10 minutes. Requests are limited to one per minute and five per hour.
+                Check your inbox or spam for the 6-digit code sent to {email}. Use the latest code within 10 minutes.
               </p>
               <div className="flex flex-wrap gap-4 text-xs">
                 <button type="button" disabled={Boolean(resendAt)} onClick={() => void submit("send")}
                   className="cursor-pointer underline underline-offset-4 disabled:cursor-default disabled:opacity-60">
                   {resendAt ? "Resend available in 1 minute" : "Resend code"}
                 </button>
-                <button type="button" onClick={() => { setChallenge(""); setCode(""); }}
+                <button type="button" onClick={() => { setChallenge(""); setCode(""); setErrorMessage(""); }}
                   className="cursor-pointer underline underline-offset-4">Change email</button>
               </div>
             </div>
@@ -147,6 +149,7 @@ export default function PasswordResetForm({ initialEmail, fieldClass, iconClass,
               </div>
             </>
           )}
+          {errorMessage && <p role="alert" className="text-sm text-red-700">{errorMessage}</p>}
           <button type="submit"
             className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 bg-stone-950 px-4 font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-wait disabled:opacity-60 lg:h-12">
             {loading ? "Please wait..." : token ? "Update password" : challenge ? "Verify code" : "Send reset code"}
