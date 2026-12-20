@@ -15,10 +15,12 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
+import PasswordResetForm from "./password-reset-form";
 
 export default function LoginPage() {
   const router = useRouter();
   const [isRegister, setIsRegister] = React.useState(false);
+  const [isResetting, setIsResetting] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
@@ -126,6 +128,19 @@ export default function LoginPage() {
             <Image src="/kohinoor-logo.png" alt="" width={44} height={44} className="size-9 object-contain lg:size-11" />
             <span className="text-sm font-semibold tracking-wide">Hotel Kohinoor</span>
           </Link>
+          {isResetting ? (
+            <PasswordResetForm
+              initialEmail={identity.includes("@") ? identity : ""}
+              fieldClass={field}
+              iconClass={icon}
+              onBack={() => setIsResetting(false)}
+              onComplete={(email) => {
+                setIdentity(email);
+                setIsResetting(false);
+              }}
+            />
+          ) : (
+          <>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {isRegister ? "Create an account" : "Guest sign in"}
           </h1>
@@ -180,7 +195,12 @@ export default function LoginPage() {
                     {!isRegister && (
                       <button
                         type="button"
-                        onClick={() => toast.info("Contact hotel reception for credential assistance: +91 94310 88200")}
+                        disabled={loading}
+                        onClick={() => {
+                          setPassword("");
+                          setShowPassword(false);
+                          setIsResetting(true);
+                        }}
                         className="cursor-pointer text-xs font-medium text-stone-700 underline-offset-4 hover:underline"
                       >
                         Forgot password?
@@ -267,6 +287,8 @@ export default function LoginPage() {
               {isRegister ? "Sign in" : "Create an account"}
             </button>
           </div>
+          </>
+          )}
         </div>
       </div>
     </main>

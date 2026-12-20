@@ -75,6 +75,9 @@ The confirmation goes to the guest email entered at checkout after a new booking
 Run `node scripts/migrate-guest-signup.mjs` against the website database before enabling signup.
 For a production migration, provide the production `DATABASE_URL` in the command environment.
 
+Run `node scripts/migrate-guest-password-reset.mjs` against the website database before enabling
+guest password recovery. The reset flow uses the same SMTP configuration as signup.
+
 Signup uses the same SMTP variables as booking emails and requires `NEXTAUTH_SECRET`.
 With Resend SMTP, use `smtp.resend.com` on port 587, username `resend`, a Resend API key
 as `SMTP_PASS`, and an `SMTP_FROM` address on a verified sending domain.

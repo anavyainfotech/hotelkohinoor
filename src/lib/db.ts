@@ -539,6 +539,69 @@ export const db = {
   },
 
   // Users
+  issueGuestPasswordReset: async (email: string, challenge: string, digest: string) => {
+    const result = await pool.query(
+      `INSERT INTO guest_password_reset_codes AS reset (user_id, email, challenge, digest)
+       SELECT id, $1, $2, $3 FROM users
+       WHERE lower(email) = $1 AND role = 'GUEST'
+         AND (SELECT count(*) FROM users WHERE lower(email) = $1) = 1
+       ON CONFLICT (user_id) DO UPDATE SET
+         email = EXCLUDED.email, challenge = EXCLUDED.challenge, digest = EXCLUDED.digest,
+         reset_digest = NULL, attempts = 0, sent_at = now(), expires_at = EXCLUDED.expires_at,
+         window_start = CASE WHEN reset.window_start <= now() - interval '1 hour'
+           THEN now() ELSE reset.window_start END,
+         sends = CASE WHEN reset.window_start <= now() - interval '1 hour'
+           THEN 1 ELSE reset.sends + 1 END
+       WHERE reset.sent_at <= now() - interval '1 minute'
+         AND (reset.sends < 5 OR reset.window_start <= now() - interval '1 hour')`,
+      [email, challenge, digest]
+    );
+    return result.rowCount === 1;
+  },
+
+  verifyGuestPasswordReset: async (email: string, challenge: string, digest: string, resetDigest: string) => {
+    const result = await pool.query<{ verified: boolean }>(
+      `UPDATE guest_password_reset_codes
+       SET attempts = attempts + 1,
+           reset_digest = CASE WHEN digest = $3 THEN $4 END,
+           expires_at = CASE WHEN digest = $3 THEN now() + interval '10 minutes' ELSE expires_at END
+       WHERE email = $1 AND challenge = $2 AND expires_at > now()
+         AND attempts < 5 AND reset_digest IS NULL
+       RETURNING reset_digest IS NOT NULL AS verified`,
+      [email, challenge, digest, resetDigest]
+    );
+    return result.rows[0]?.verified === true;
+  },
+
+  resetGuestPassword: async (email: string, challenge: string, resetDigest: string, hashPassword: () => Promise<string>) => {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const consumed = await client.query<{ user_id: string }>(
+        `UPDATE guest_password_reset_codes SET reset_digest = NULL, attempts = 5
+         WHERE email = $1 AND challenge = $2 AND reset_digest = $3 AND expires_at > now()
+         RETURNING user_id`,
+        [email, challenge, resetDigest]
+      );
+      const user = consumed.rows[0];
+      let updated = false;
+      if (user) {
+        const result = await client.query(
+          "UPDATE users SET password = $3 WHERE id = $1 AND lower(email) = $2 AND role = 'GUEST'",
+          [user.user_id, email, await hashPassword()]
+        );
+        updated = result.rowCount === 1;
+      }
+      await client.query("COMMIT");
+      return updated;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
   issueGuestSignupCode: async (email: string, challenge: string, digest: string) => {
     const result = await pool.query(
       `INSERT INTO guest_signup_codes (email, challenge, digest)
