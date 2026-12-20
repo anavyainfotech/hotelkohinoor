@@ -1,5 +1,6 @@
 "use client";
 
+import { useHotelSettings } from "@/lib/use-hotel-settings";
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,6 +54,7 @@ export default function BookingClient({ initialRooms = [] }: { initialRooms?: Ro
 
 function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   const router = useRouter();
+  const { mobile } = useHotelSettings();
   const searchParams = useSearchParams();
   const { data: session } = useSession();
 
@@ -659,10 +661,10 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                 Contact Hotel Kohinoor reception desk at Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101:
               </p>
               <a
-                href="tel:06189223608"
+                href={`tel:${mobile.replace(/[^\d+]/g, "")}`}
                 className="block text-center py-2.5 px-3 rounded-xl border border-neutral-200 bg-neutral-50/50 font-medium text-black hover:bg-neutral-100"
               >
-                Call: 06189-223608
+                Call: {mobile}
               </a>
             </div>
           </div>

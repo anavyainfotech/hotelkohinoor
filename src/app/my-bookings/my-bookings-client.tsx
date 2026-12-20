@@ -1,5 +1,6 @@
 "use client";
 
+import { useHotelSettings } from "@/lib/use-hotel-settings";
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -89,6 +90,8 @@ function AccountBookings({ userId, user }: {
   userId?: string;
   user?: Session["user"] & { phone?: string };
 }) {
+  const { mobile, landline } = useHotelSettings();
+  const mobileHref = "tel:" + mobile.replace(/[^\d+]/g, "");
   const [bookings, setBookings] = React.useState<Booking[]>([]);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [cancellingId, setCancellingId] = React.useState<string | null>(null);
@@ -455,7 +458,7 @@ function AccountBookings({ userId, user }: {
                           )}
 
                           <a
-                            href="tel:06189223608"
+                            href={mobileHref}
                             className="text-neutral-600 hover:text-black inline-flex items-center gap-1 ml-auto text-[11px] sm:text-xs"
                           >
                             <Phone size={12} />
@@ -474,9 +477,11 @@ function AccountBookings({ userId, user }: {
         {/* Footer Support Info */}
         <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-neutral-600 gap-2 border-t border-neutral-200 pt-4">
           <span>Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101 - 24x7 Front Desk</span>
-          <a href="tel:06189223608" className="font-medium text-neutral-900 hover:underline">
-            Reception Desk: 06189-223608 / +91 94310 88200
-          </a>
+          <div className="font-medium text-neutral-900">
+            Reception Desk: <a href={`tel:${landline.replace(/[^\d+]/g, "")}`} className="hover:underline">{landline}</a>
+            {" / "}
+            <a href={mobileHref} className="hover:underline">{mobile}</a>
+          </div>
         </div>
       </main>
 
