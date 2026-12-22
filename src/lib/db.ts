@@ -384,41 +384,36 @@ export const db = {
   },
   // Rooms
   getRooms: async (): Promise<RoomItem[]> => {
-    try {
-      const res = await pool.query(
-        `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
-                r.bed, r.description, r.amenities, r.total_rooms,
-                s.price AS override_price, s.total_rooms AS override_total_rooms
-         FROM rooms r
-         LEFT JOIN admin_room_settings s ON s.room_id = r.id
-         WHERE COALESCE(s.is_listed, TRUE) = TRUE
-         ORDER BY COALESCE(s.price, r.price) ASC`
-      );
-      return res.rows.map((r) => {
-        const normalized = normalizeRoom({
-          id: r.id,
-          slug: r.slug,
-          title: r.title,
-          type: r.type,
-          price: r.price,
-          image: r.image,
-          guests: r.guests,
-          size: r.size,
-          bed: r.bed,
-          description: r.description,
-          amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
-          totalRooms: r.total_rooms,
-        });
-        return {
-          ...normalized,
-          price: r.override_price ?? normalized.price,
-          totalRooms: getListedRoomCapacity(r.id, r.override_total_rooms ?? normalized.totalRooms),
-        };
+    const res = await pool.query(
+      `SELECT r.id, r.slug, r.title, r.type, r.price, r.image, r.guests, r.size,
+              r.bed, r.description, r.amenities, r.total_rooms,
+              s.price AS override_price, s.total_rooms AS override_total_rooms
+       FROM rooms r
+       LEFT JOIN admin_room_settings s ON s.room_id = r.id
+       WHERE COALESCE(s.is_listed, TRUE) = TRUE
+       ORDER BY COALESCE(s.price, r.price) ASC`
+    );
+    return res.rows.map((r) => {
+      const normalized = normalizeRoom({
+        id: r.id,
+        slug: r.slug,
+        title: r.title,
+        type: r.type,
+        price: r.price,
+        image: r.image,
+        guests: r.guests,
+        size: r.size,
+        bed: r.bed,
+        description: r.description,
+        amenities: typeof r.amenities === "string" ? JSON.parse(r.amenities) : r.amenities,
+        totalRooms: r.total_rooms,
       });
-    } catch (err) {
-      console.error("Error fetching rooms from PostgreSQL:", err);
-      return [];
-    }
+      return {
+        ...normalized,
+        price: r.override_price ?? normalized.price,
+        totalRooms: getListedRoomCapacity(r.id, r.override_total_rooms ?? normalized.totalRooms),
+      };
+    });
   },
 
   getRoomById: async (id: string): Promise<RoomItem | undefined> => {

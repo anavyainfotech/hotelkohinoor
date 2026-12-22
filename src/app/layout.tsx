@@ -3,7 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
-import { DEFAULT_HOTEL_SETTINGS } from "@/lib/hotel-settings";
+import { AnalyticsLinks } from "@/components/analytics-links";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kohinoorhotel.in"),
@@ -16,24 +16,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const hotelSchema = {
-    "@context": "https://schema.org",
-    "@type": "Hotel",
-    name: "Hotel Kohinoor",
-    url: "https://kohinoorhotel.in/",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Jai Prakash Chowk, Ward No. 4, Chainpur Road",
-      addressLocality: "Bhabua",
-      addressRegion: "Bihar",
-      postalCode: "821101",
-      addressCountry: "IN",
-    },
-    telephone: DEFAULT_HOTEL_SETTINGS.mobile.replace(/\s/g, ""),
-  };
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-background text-foreground min-h-screen antialiased transition-colors duration-300">
+        <AnalyticsLinks />
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-MZJLW36M"
@@ -64,10 +50,6 @@ export default function RootLayout({
             gtag('config', 'G-427B05BMX3');
           `}
         </Script>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelSchema) }}
-        />
         <AuthProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             {children}

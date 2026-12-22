@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/amenities" },
-  title: "Hotel with Parking in Bhabua | Hotel Kohinoor",
+  title: "Hotel Facilities in Bhabua | Hotel Kohinoor",
   keywords: ["hotel with parking in Bhabua"],
   description:
     "Hotel Kohinoor in Bhabua offers on-site guest parking, Wi-Fi, power backup, in-house dining and a 24-hour front desk.",

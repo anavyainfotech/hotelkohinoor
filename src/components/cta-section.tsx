@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, PhoneCall, CheckCircle2 } from "lucide-react";
+import { STANDARD_DOUBLE_COVER_IMAGE } from "@/data/rooms-data";
 
 export function CtaSection() {
   const perks = [
@@ -26,9 +27,10 @@ export function CtaSection() {
             className="lg:col-span-6 relative h-[360px] sm:h-[400px] lg:h-auto lg:min-h-[420px] lg:self-stretch w-full overflow-hidden"
           >
             <Image
-              src="/luxury-room.jpg"
-              alt="Hotel Kohinoor Luxury Suite Bedroom"
+              src={STANDARD_DOUBLE_COVER_IMAGE}
+              alt="Standard Double Bed AC room with a seating area at Hotel Kohinoor"
               fill
+              sizes="(min-width: 1440px) 720px, (min-width: 1024px) 50vw, 100vw"
               className="object-cover object-center hover:scale-105 transition-transform duration-500"
             />
           </motion.div>
@@ -46,11 +48,11 @@ export function CtaSection() {
             </span>
 
             <h2 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 leading-tight">
-              Ready to Experience Kohinoor Hospitality?
+              Book Your Hotel Room in Bhabua
             </h2>
 
             <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-              Book your stay in Bhabua directly with us for exclusive rates, flexible cancellations, and personalized concierge care.
+              Check room availability and review the rate and booking terms for your dates.
             </p>
 
             {/* Perks List */}

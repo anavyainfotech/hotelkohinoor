@@ -84,7 +84,7 @@ export default function MundeshwariPage() {
                 The temple is dedicated to Goddess Mundeshwari and Lord Shiva. Visitors come to see its stone architecture, octagonal layout and the four-faced Shivling. The hilltop setting also gives the temple a peaceful atmosphere above the surrounding countryside.
               </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                The temple is about 12 km from Hotel Kohinoor in Bhabua. If you are planning a half-day visit, see our <Link href="/blog/guide-maa-mundeshwari-temple-darshan" className="underline underline-offset-2">Maa Mundeshwari Temple darshan guide</Link> for timings and travel tips.
+                The temple is about 12 km from Hotel Kohinoor in Bhabua. See our <Link href="/blog/guide-maa-mundeshwari-temple-darshan" className="underline underline-offset-2">Maa Mundeshwari Temple darshan guide</Link> for planning your visit. If you are staying overnight, compare <Link href="/rooms" className="underline underline-offset-2">rooms in Bhabua</Link> for your group.
               </p>
             </div>
 

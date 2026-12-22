@@ -19,6 +19,10 @@ export interface DetailedRoomData {
   amenities: AmenityItem[];
 }
 
+export const SUPER_DELUXE_COVER_IMAGE = "/rooms/super-deluxe/room-overview.jpg";
+export const DELUXE_COVER_IMAGE = "/rooms/deluxe/photo-01.jpg";
+export const STANDARD_DOUBLE_COVER_IMAGE = "/rooms/standard-double/photo-03.jpg";
+
 export const ROOMS_DATA: DetailedRoomData[] = [
   {
     slug: "super-deluxe-ac-room",
@@ -26,7 +30,14 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     type: "Premium Luxury",
     price: "2,499",
     period: "/ night",
-    images: ["/luxury-room.jpg", "/gallery-1.jpg", "/room-super-deluxe.jpg", "/gallery-2.jpg"],
+    images: [
+      SUPER_DELUXE_COVER_IMAGE,
+      "/rooms/super-deluxe/tv-and-seating.jpg",
+      "/rooms/super-deluxe/beds-and-lighting.jpg",
+      "/rooms/super-deluxe/view-from-bed.jpg",
+      "/rooms/super-deluxe/seating-detail.jpg",
+      "/rooms/super-deluxe/ceiling-lighting.jpg",
+    ],
     guests: "2-3 Guests",
     size: "320 sq ft",
     bed: "King Bed + Plush Seating",
@@ -57,7 +68,20 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     type: "Most Popular",
     price: "1,799",
     period: "/ night",
-    images: ["/room-super-deluxe.jpg", "/gallery-2.jpg", "/luxury-room.jpg", "/gallery-3.jpg"],
+    images: [
+      DELUXE_COVER_IMAGE,
+      "/rooms/deluxe/photo-02.jpg",
+      "/rooms/deluxe/photo-03.jpg",
+      "/rooms/deluxe/photo-04.jpg",
+      "/rooms/deluxe/photo-05.jpg",
+      "/rooms/deluxe/photo-06.jpg",
+      "/rooms/deluxe/photo-07.jpg",
+      "/rooms/deluxe/photo-08.jpg",
+      "/rooms/deluxe/photo-09.jpg",
+      "/rooms/deluxe/photo-10.jpg",
+      "/rooms/deluxe/photo-11.jpg",
+      "/rooms/deluxe/photo-12.jpg",
+    ],
     guests: "2-3 Guests",
     size: "260 sq ft",
     bed: "King / Double Bed",
@@ -87,7 +111,14 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     type: "Comfort Double",
     price: "1,499",
     period: "/ night",
-    images: ["/room-deluxe.jpg", "/gallery-3.jpg", "/room-super-deluxe.jpg", "/gallery-1.jpg"],
+    images: [
+      STANDARD_DOUBLE_COVER_IMAGE,
+      "/rooms/standard-double/photo-02.jpg",
+      "/rooms/standard-double/photo-01.jpg",
+      "/rooms/standard-double/photo-06.jpg",
+      "/rooms/standard-double/photo-04.jpg",
+      "/rooms/standard-double/photo-05.jpg",
+    ],
     guests: "2-3 Guests",
     size: "220 sq ft",
     bed: "Double Bed",
@@ -143,7 +174,12 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     type: "Budget Double",
     price: "999",
     period: "/ night",
-    images: ["/room-deluxe.jpg", "/gallery-5.jpg", "/room-super-deluxe.jpg", "/gallery-3.jpg"],
+    images: [
+      "/rooms/double-bed-non-ac/photo-01.jpg",
+      "/rooms/double-bed-non-ac/photo-02.jpg",
+      "/rooms/double-bed-non-ac/photo-03.jpg",
+      "/rooms/double-bed-non-ac/photo-04.jpg",
+    ],
     guests: "2-3 Guests",
     size: "200 sq ft",
     bed: "Double Bed",
@@ -216,22 +252,13 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     type: "Event & Celebration Hall",
     price: "15,000",
     period: "/ event",
-    images: ["/hero-hotel.jpg", "/gallery-5.jpg", "/gallery-6.jpg", "/gallery-1.jpg"],
-    guests: "50-250 Guests",
-    size: "2500 sq ft",
+    images: ["/marriage-hall.jpg"],
+    guests: "Capacity on enquiry",
+    size: "Layout on enquiry",
     bed: "Banquet / Event Layout",
     floor: "Upper Floor / Rooftop",
     description: "Hotel Kohinoor's rooftop banquet and marriage hall in Bhabua hosts weddings, receptions, engagements and family celebrations.",
-    longDescription: "The rooftop event space accommodates 50 to 250 guests. Ask our team about stage, lighting, sound and catering arrangements for your wedding reception, family gathering or corporate event. Share your date and guest count when you enquire.",
-    amenities: [
-      { name: "Capacity for 50 to 250+ Guests", iconName: "Users" },
-      { name: "Dedicated Stage & Lighting Setup", iconName: "Sparkles" },
-      { name: "Crystal Sound & Audio System", iconName: "Music" },
-      { name: "In-House Catering Kitchen Space", iconName: "Coffee" },
-      { name: "Air-Cooled & Ventilated Venue", iconName: "Wind" },
-      { name: "24/7 Generator Power Backup", iconName: "Zap" },
-      { name: "Dedicated Event Coordinator Team", iconName: "Shield" },
-      { name: "Spacious Guest Parking Yard", iconName: "Car" },
-    ],
+    longDescription: "Share your event date and guest count to confirm available layouts, packages and accommodation arrangements.",
+    amenities: [],
   },
 ];

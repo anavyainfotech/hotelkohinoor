@@ -8,6 +8,8 @@ import { Footer } from "@/components/footer";
 import { DetailedRoomData } from "@/data/rooms-data";
 import { AmenityIcon } from "@/components/amenity-icon";
 import { isContactOnlyRoom } from "@/lib/room-pricing";
+import { trackEvent } from "@/lib/analytics";
+import { BanquetEnquiryForm } from "@/components/banquet-enquiry-form";
 import {
   Users,
   Maximize2,
@@ -22,10 +24,29 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
+export default function RoomDetailClient({
+  room,
+  venueDetails,
+}: {
+  room: DetailedRoomData;
+  venueDetails?: React.ReactNode;
+}) {
+  const isVenue = Boolean(venueDetails);
+  const thumbnailColumns = room.images.length > 8
+    ? { className: "lg:grid-cols-3", size: "80px" }
+    : room.images.length > 4
+      ? { className: "lg:grid-cols-2", size: "120px" }
+      : { className: "lg:grid-cols-1", size: "240px" };
   const [activeImageIndex, setActiveImageIndex] = React.useState(0);
   const [currentPrice, setCurrentPrice] = React.useState(room.price);
   const [isListed, setIsListed] = React.useState(true);
+  const trackedRoom = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (isContactOnlyRoom(room.slug) || trackedRoom.current === room.slug) return;
+    trackedRoom.current = room.slug;
+    trackEvent("view_room", room.slug);
+  }, [room.slug]);
 
   React.useEffect(() => {
     if (isContactOnlyRoom(room.slug)) return;
@@ -109,22 +130,22 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
         <div className="bg-white rounded-2xl p-0 mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
             {/* Big Main Image (9 cols) */}
-            <div className="lg:col-span-9 relative h-72 sm:h-96 md:h-[480px] rounded-2xl overflow-hidden bg-neutral-100">
+            <div className={`relative h-72 sm:h-96 md:h-[480px] rounded-2xl overflow-hidden bg-neutral-100 ${isVenue ? "lg:col-span-12" : "lg:col-span-9"}`}>
               <Image
                 src={room.images[activeImageIndex] || room.images[0]}
-                alt={room.title}
+                alt={isVenue ? "Example banquet setup with round tables and chandeliers" : room.title}
                 fill
                 priority
-                sizes="(max-width: 1024px) 100vw, 75vw"
+                sizes={isVenue ? "(min-width: 1440px) 1440px, 100vw" : "(max-width: 1024px) 100vw, 75vw"}
                 className="object-cover transition-all duration-500 ease-out"
               />
               <div className="absolute bottom-4 left-4 bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-xs font-medium">
-                Photo {activeImageIndex + 1} of {room.images.length}
+                {isVenue ? "Illustrative venue photo" : `Photo ${activeImageIndex + 1} of ${room.images.length}`}
               </div>
             </div>
 
             {/* Vertical Clickable Thumbnails Grid (3 cols) */}
-            <div className="lg:col-span-3 grid grid-cols-4 lg:grid-cols-1 gap-2.5 sm:gap-3">
+            {!isVenue && <div className={`lg:col-span-3 grid grid-cols-4 gap-2.5 sm:gap-3 ${thumbnailColumns.className}`}>
               {room.images.map((img, idx) => (
                 <button
                   key={idx}
@@ -140,13 +161,13 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                     src={img}
                     alt={`${room.title} view ${idx + 1}`}
                     fill
-                    sizes="(max-width: 1024px) 25vw, 240px"
+                    sizes={`(max-width: 1024px) 25vw, ${thumbnailColumns.size}`}
                     loading={idx === 0 ? "eager" : "lazy"}
                     className="object-cover"
                   />
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -156,7 +177,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
           <div className="lg:col-span-8 bg-white p-5 sm:p-7 rounded-2xl border border-neutral-200/80">
             <div className="space-y-8">
               {/* Key Room Specifications */}
-              <section>
+              {!isVenue && <section>
                 <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-900 mb-4">
                   Key Room Specifications
                 </h2>
@@ -193,12 +214,12 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                     </div>
                   </div>
                 </div>
-              </section>
+              </section>}
 
               {/* Detailed Description */}
               <section>
                 <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-900 mb-3">
-                  About This Room
+                  {isVenue ? "About This Venue" : "About This Room"}
                 </h2>
                 <p className="text-sm text-neutral-600 leading-relaxed font-light">
                   {room.longDescription}
@@ -206,7 +227,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
               </section>
 
               {/* All Amenities with Beautiful Icons */}
-              <section>
+              {room.amenities.length > 0 && <section>
                 <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-900 mb-4 flex items-center gap-2">
                   <Sparkles size={16} />
                   <span>All Included Amenities & Facilities</span>
@@ -222,10 +243,10 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                     </div>
                   ))}
                 </div>
-              </section>
+              </section>}
 
               {/* Check-in and check-out information */}
-              <section className="text-xs text-neutral-600">
+              {venueDetails || <section className="text-xs text-neutral-600">
                 <h3 className="font-bold text-neutral-900 uppercase tracking-wider mb-3">
                   Check-in & Check-out
                 </h3>
@@ -239,7 +260,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                     <span>11:00 AM standard</span>
                   </div>
                 </div>
-              </section>
+              </section>}
             </div>
           </div>
 
@@ -266,7 +287,12 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
               </span>
 
               <div className="mt-6 pt-4 space-y-3">
-                {isContactOnlyRoom(room.slug) ? (
+                {isVenue ? (
+                  <section id="event-enquiry">
+                    <h2 className="mb-4 text-lg font-semibold">Check Event Availability</h2>
+                    <BanquetEnquiryForm />
+                  </section>
+                ) : isContactOnlyRoom(room.slug) ? (
                   <a
                     href="tel:06189223608"
                     className="w-full py-3.5 px-4 rounded-xl bg-black text-white hover:bg-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-98"
@@ -297,7 +323,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                 </a>
               </div>
 
-              <div className="mt-5 pt-4 space-y-2 text-[11px] text-neutral-500">
+              {!isVenue && <div className="mt-5 pt-4 space-y-2 text-[11px] text-neutral-500">
                 <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
                   <CheckCircle2 size={14} />
                   <span>Instant Booking Pass & Slip</span>
@@ -310,7 +336,7 @@ export default function RoomDetailClient({ room }: { room: DetailedRoomData }) {
                   <MapPin size={14} className="text-neutral-600" />
                   <span>Jai Prakash Chowk, Ward No. 4, Chainpur Road, Bhabua, Kaimur – 821101</span>
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         </div>

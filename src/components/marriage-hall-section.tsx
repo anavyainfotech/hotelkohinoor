@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Phone, Users } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 
 export function MarriageHallSection() {
   return (
@@ -13,18 +13,14 @@ export function MarriageHallSection() {
               Weddings &amp; Celebrations
             </p>
             <h2 id="wedding-venue-title" className="mt-2 max-w-xl text-3xl text-neutral-900">
-              Rooftop Banquet &amp; Marriage Hall
+              Rooftop Banquet Hall in Bhabua
             </h2>
             <p className="mt-2.5 max-w-md text-sm leading-6 text-neutral-600">
               Host your wedding, reception or family celebration at our rooftop banquet hall in Bhabua, Kaimur.
             </p>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-y border-[color:var(--hotel-line)] py-2 text-sm text-neutral-700">
-              <span className="inline-flex items-center gap-2">
-                <Users aria-hidden="true" size={17} className="text-amber-800" />
-                <span className="font-medium text-neutral-900">50–250 guests</span>
-              </span>
-              <span>Rooftop event space</span>
+              <span>Ask about layouts for your guest count</span>
             </div>
 
             <p className="mt-3 text-sm leading-5 text-neutral-600">

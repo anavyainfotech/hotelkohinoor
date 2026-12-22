@@ -13,7 +13,11 @@ export const metadata: Metadata = {
 
 export default async function BookingPage() {
   await connection();
-  const initialRooms = (await db.getRooms()).filter(
+  const rooms = await db.getRooms().catch((error: unknown) => {
+    console.error("Could not load initial booking rooms:", error);
+    return [];
+  });
+  const initialRooms = rooms.filter(
     (room) => room.id !== "room-driver-staff" && !isContactOnlyRoom(room.id),
   );
   return <BookingClient initialRooms={initialRooms} />;

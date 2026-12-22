@@ -8,6 +8,8 @@ import { Calendar, Users, MapPin, Search, ChevronDown, Check, Plus, Minus, X } f
 import { format, addDays, startOfToday } from "date-fns";
 import { DateRange } from "react-day-picker";
 import { DualCalendarDayPicker } from "./dual-calendar-day-picker";
+import { SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
+import { useHotelSettings } from "@/lib/use-hotel-settings";
 
 const roomOptions = [
   { id: "room-super-deluxe-ac", name: "Super Deluxe AC Room", price: "₹2,499 + GST", desc: "Breakfast • Tea/Coffee • Bath Kit" },
@@ -20,6 +22,7 @@ const roomOptions = [
 
 export function Hero() {
   const router = useRouter();
+  const { whatsappNumber } = useHotelSettings();
   const [roomType, setRoomType] = React.useState(roomOptions[0].id);
   const [selectedRange, setSelectedRange] = React.useState<DateRange>();
 
@@ -132,14 +135,24 @@ export function Hero() {
 
   const checkInFormatted = selectedRange?.from ? format(selectedRange.from, "yyyy-MM-dd") : "";
   const checkOutFormatted = selectedRange?.to ? format(selectedRange.to, "yyyy-MM-dd") : "";
+  const bookingEnquiry = [
+    "Hi Hotel Kohinoor, I'd like to enquire about a room booking.",
+    "",
+    `Room type: ${selectedRoomObj.name}`,
+    `Check-in: ${checkInFormatted || "To be confirmed"}`,
+    `Check-out: ${checkOutFormatted || "To be confirmed"}`,
+    `Guests: ${adults} adult(s)${children > 0 ? `, ${children} child(ren)` : ""}`,
+    `Rooms: ${roomsCount}`,
+    "",
+    "Please confirm availability and the total price. Thank you!",
+  ].join("\n");
 
   return (
     <>
       <section className="relative min-h-[clamp(29rem,68svh,36rem)] sm:min-h-[clamp(26rem,62svh,39rem)] flex flex-col justify-between gap-6 pt-8 pb-6 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-8 overflow-visible">
-        {/* Illustrative lounge backdrop */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-[#805234]">
           <Image
-            src="/kohinoor-lounge-hero.webp"
+            src={SUPER_DELUXE_COVER_IMAGE}
             alt=""
             fill
             sizes="100vw"
@@ -149,20 +162,15 @@ export function Hero() {
           />
         </div>
 
-        <span className="absolute right-3 bottom-1.5 z-10 rounded-sm bg-black/65 px-2 py-0.5 text-[10px] leading-tight text-white sm:right-5 sm:bottom-3">
-          Illustrative image
-        </span>
+        <div aria-hidden="true" className="absolute inset-0 bg-black/45" />
 
         {/* Hero Center Title */}
         <div className="relative z-10 max-w-4xl mx-auto w-full text-center my-auto flex flex-col items-center justify-center gap-2.5">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -inset-y-10 sm:-inset-x-6 bg-[radial-gradient(ellipse_at_center,rgba(30,20,14,0.24)_0%,rgba(30,20,14,0.12)_46%,transparent_68%)]" />
-          <p className="relative text-xs font-medium uppercase tracking-[0.2em] text-white [text-shadow:0_1px_6px_#24150c]">
-            AC & cooler rooms on Chainpur Road
-          </p>
           <h1
             className="relative text-balance font-poppins text-[clamp(1.95rem,4.2vw,3.9rem)] leading-[1.12] font-semibold tracking-tight text-white [text-shadow:0_2px_10px_rgba(20,12,8,0.7)]"
           >
-            Hotel Kohinoor in Bhabua, Kaimur
+            A Comfortable Stay in Bhabua at Hotel Kohinoor
           </h1>
         </div>
 
@@ -465,7 +473,17 @@ export function Hero() {
         </div>
       </div>
     </section>
-
+    <a
+      href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(bookingEnquiry)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with Hotel Kohinoor on WhatsApp"
+      className="whatsapp-button fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#128c4a] text-white shadow-lg transition-colors hover:bg-[#08783e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08783e] sm:right-6 sm:bottom-6"
+    >
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+      </svg>
+    </a>
     </>
   );
 }

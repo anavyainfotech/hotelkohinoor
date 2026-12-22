@@ -18,7 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/destinations/mundeshwari-temple",
     "/destinations/shergarh-fort",
     "/destinations/telhar-kund",
-    "/dining",
     "/blog",
     "/privacy-policy",
     "/refund-policy",

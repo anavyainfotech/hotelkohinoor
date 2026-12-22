@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { CarFront, CheckCircle2, Clock, MapPin, Utensils, Users } from "lucide-react";
+import { CarFront, CheckCircle2, Clock, MapPin, Users } from "lucide-react";
 
 const facilities = [
   {
@@ -17,12 +17,6 @@ const facilities = [
     title: "24/7 Front Desk",
     description: "Round-the-clock help with check-in and local travel.",
     href: "/contact",
-  },
-  {
-    icon: Utensils,
-    title: "In-House Dining",
-    description: "Vegetarian and non-vegetarian meals, with room service.",
-    href: "/dining",
   },
   {
     icon: Users,
@@ -68,11 +62,11 @@ export function WelcomeSection() {
         >
           {/* Title with reduced font weight & no extra upper badge */}
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 leading-tight">
-            Stay at Hotel Kohinoor in Bhabua
+            Why Choose Hotel Kohinoor in Kaimur?
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed font-light">
-            Hotel Kohinoor is on Chainpur Road in Bhabua (also spelled Bhabhua), Kaimur. Our AC and cooler rooms are great for family stays, work trips, and visits to Maa Mundeshwari Temple (just 12 km away).
+            Hotel Kohinoor on Chainpur Road welcomes families, business travellers and guests visiting Kaimur. Compare AC and cooler rooms, check current rates and choose a room for your stay in Bhabua.
           </p>
 
           <ul className="mt-5 flex flex-col gap-2.5 text-sm text-neutral-700">
@@ -112,7 +106,7 @@ export function WelcomeSection() {
         </motion.div>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label="Hotel facilities">
+      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3" role="group" aria-label="Hotel facilities">
         {facilities.map(({ icon: Icon, title, description, href }) => (
           <Link
             key={title}

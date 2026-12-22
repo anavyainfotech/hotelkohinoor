@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/my-bookings", "/login"],
+        disallow: ["/api/"],
       },
       {
         userAgent: [
@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
           "anthropic-ai",
         ],
         allow: "/",
-        disallow: ["/api/", "/my-bookings", "/login"],
+        disallow: ["/api/"],
       },
     ],
     sitemap: "https://kohinoorhotel.in/sitemap.xml",

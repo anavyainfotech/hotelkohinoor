@@ -103,6 +103,10 @@ a[class*="rounded-"] {
   border-radius: 0.125rem !important;
 }
 
+a.whatsapp-button {
+  border-radius: 50% !important;
+}
+
 /* Custom Airbnb / OYO Style DayPicker Theme */
 .custom-daypicker-wrap .rdp {
   --rdp-cell-size: 30px;

@@ -13,6 +13,9 @@ import { ReviewsSection } from "@/components/reviews-section";
 import { FaqSection } from "@/components/faq-section";
 import { LatestBlogsSection } from "@/components/latest-blogs-section";
 import { Footer } from "@/components/footer";
+import { JsonLd } from "@/components/json-ld";
+import { DEFAULT_HOTEL_SETTINGS } from "@/lib/hotel-settings";
+import { SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 
 const headingFont = localFont({
   src: "./fonts/cormorant-garamond.woff2",
@@ -22,13 +25,12 @@ const headingFont = localFont({
   display: "swap",
 });
 
-const title = "Hotel Kohinoor Bhabua | Hotel in Kaimur, Bihar";
-const description = "Stay at Hotel Kohinoor on Chainpur Road near Jai Prakash Chowk, Bhabua. Compare AC and cooler rooms, check rates and availability, and book directly.";
+const title = "Hotel in Bhabua, Kaimur Bihar | Hotel Kohinoor";
+const description = "Looking for a hotel in Bhabua, Bihar? Explore rooms, facilities and rooftop banquet space at Hotel Kohinoor. Check availability and book directly.";
 
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ["hotel in Bhabua", "hotel in Bhabhua", "hotel in Bhabua Kaimur", "Hotel Kohinoor Bhabua"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -37,6 +39,7 @@ export const metadata: Metadata = {
     url: "/",
     title,
     description,
+    images: [SUPER_DELUXE_COVER_IMAGE],
   },
 };
 
@@ -44,6 +47,15 @@ export default function Home() {
   return (
     <div className={`${styles.home} ${headingFont.variable} min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white`}>
       <Navbar />
+      <JsonLd data={{
+        "@type": "Hotel",
+        "@id": "https://kohinoorhotel.in/#hotel",
+        name: "Hotel Kohinoor",
+        url: "https://kohinoorhotel.in/",
+        image: `https://kohinoorhotel.in${SUPER_DELUXE_COVER_IMAGE}`,
+        telephone: DEFAULT_HOTEL_SETTINGS.mobile.replace(/\s/g, ""),
+        address: { "@type": "PostalAddress", addressLocality: "Bhabua", addressRegion: "Bihar", addressCountry: "IN" },
+      }} />
       <main>
         <Hero />
         <div className={styles.sections}>

@@ -73,13 +73,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/amenities" className="hover:text-amber-400 transition-colors">
-                  Hotel Amenities
+                <Link href="/rooms/rooftop-banquet-marriage-hall" className="hover:text-amber-400 transition-colors">
+                  Rooftop Banquet Hall
                 </Link>
               </li>
               <li>
-                <Link href="/dining" className="hover:text-amber-400 transition-colors">
-                  In-House Dining
+                <Link href="/amenities" className="hover:text-amber-400 transition-colors">
+                  Hotel Amenities
                 </Link>
               </li>
               <li>

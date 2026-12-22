@@ -1,5 +1,7 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics";
+
 import { useHotelSettings } from "@/lib/use-hotel-settings";
 import * as React from "react";
 import Image from "next/image";
@@ -187,6 +189,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
           if (!Array.isArray(data?.rooms)) throw new Error("Invalid availability response");
           const fetchedRooms: RoomItem[] = data.rooms;
           if (requestId !== availabilityRequestId.current) return;
+          trackEvent("check_availability");
           setRooms(fetchedRooms);
           const requestedRoom = searchParams.get("room");
           setSelectedRoom((previous) => {
@@ -301,6 +304,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
         children: childrenCount,
       })
     );
+    trackEvent("begin_checkout", selectedRoom.id);
     router.push("/book/payment");
   };
 

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { FaqSection } from "@/components/faq-section";
 import { ROOMS_DATA, DetailedRoomData } from "@/data/rooms-data";
 import { AmenityIcon } from "@/components/amenity-icon";
 import { isContactOnlyRoom } from "@/lib/room-pricing";
@@ -17,6 +18,25 @@ import {
   Search,
   X,
 } from "lucide-react";
+
+const bookingFaqs = [
+  {
+    question: "How much does a room cost?",
+    answer: "Compare the nightly rates above. Select your dates and guest count to check availability and see the total including applicable taxes and extra guest charges.",
+  },
+  {
+    question: "When can I check in?",
+    answer: "Check-in starts at noon and check-out is by 11 AM.",
+  },
+  {
+    question: "What ID do I need?",
+    answer: <>Each guest needs a valid government-issued photo ID at check-in. See the <Link href="/terms-and-conditions" className="underline">stay terms</Link>.</>,
+  },
+  {
+    question: "Can I cancel my booking?",
+    answer: <>Read the <Link href="/refund-policy" className="underline">cancellation and refund policy</Link> before reserving.</>,
+  },
+];
 
 export default function RoomsPage() {
   const [query, setQuery] = React.useState("");
@@ -76,7 +96,7 @@ export default function RoomsPage() {
           Hotel Kohinoor • Jai Prakash Chowk, Ward No. 4, Chainpur Road
         </span>
         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 mt-2">
-          AC &amp; Budget Hotel Rooms in Bhabua
+          Hotel Rooms in Bhabua – Explore Rooms &amp; Prices
         </h1>
         <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-neutral-600 font-light max-w-2xl leading-relaxed">
           Compare single and double AC rooms, or choose a cooler room for a budget stay in Bhabua. Select a room to check features, rates and availability before booking. For group events, explore our meeting and banquet spaces below.
@@ -91,6 +111,7 @@ export default function RoomsPage() {
             />
             <input
               type="text"
+              aria-label="Search rooms, beds and amenities"
               placeholder="Search rooms, beds, amenities…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -143,6 +164,9 @@ export default function RoomsPage() {
         )}
       </section>
 
+      <div className="pb-10 pt-8 sm:pb-14 sm:pt-10">
+        <FaqSection centered items={bookingFaqs} />
+      </div>
       <Footer />
     </div>
   );
@@ -159,10 +183,12 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
         <div className="relative flex-1 h-full overflow-hidden bg-neutral-100 group">
           <Image
             src={room.images[activeImageIndex] || room.images[0]}
-            alt={room.title}
+            alt={room.slug === "rooftop-banquet-marriage-hall" ? "Example banquet setup" : room.title}
             fill
+            sizes="(min-width: 1024px) 400px, calc(100vw - 80px)"
             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
+          {room.slug === "rooftop-banquet-marriage-hall" && <span className="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs text-white">Illustrative venue photo</span>}
           <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
             <span className="bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-md text-white text-[10px] font-medium uppercase tracking-wider">
               {room.type}
@@ -174,11 +200,12 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
         </div>
 
         {/* Vertical Thumbnails on Right of Main Image */}
-        <div className="flex flex-col w-16 sm:w-20 shrink-0 h-full justify-between">
+        {room.images.length > 1 && <div className="flex flex-col w-16 sm:w-20 shrink-0 h-full justify-between">
           {room.images.slice(0, 3).map((img, idx) => (
             <button
               key={idx}
               type="button"
+              aria-pressed={activeImageIndex === idx}
               onClick={() => setActiveImageIndex(idx)}
               className={`relative flex-1 w-full overflow-hidden border-l border-white/50 transition-all cursor-pointer ${
                 activeImageIndex === idx
@@ -190,11 +217,12 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
                 src={img}
                 alt={`${room.title} preview ${idx + 1}`}
                 fill
+                sizes="80px"
                 className="object-cover"
               />
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       {/* Middle: Details, Specs & Amenities */}
@@ -288,7 +316,7 @@ function RoomCard({ room }: { room: DetailedRoomData }) {
               className="w-full py-2.5 px-4 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
             >
               <CalendarCheck size={14} />
-              <span>Book Now</span>
+              <span>Check Availability</span>
             </Link>
           )}
 

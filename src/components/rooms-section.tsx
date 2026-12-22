@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Users, Maximize2, ArrowRight } from "lucide-react";
+import { DELUXE_COVER_IMAGE, STANDARD_DOUBLE_COVER_IMAGE, SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 
 const rooms = [
   {
     id: "room-super-deluxe-ac",
     title: "Super Deluxe AC Room",
     priceNote: "5% GST extra",
-    image: "/luxury-room.jpg",
+    image: SUPER_DELUXE_COVER_IMAGE,
     guests: "2\u20133 guests",
     size: "320 sq ft",
     features: ["Split AC", "King Bed", "Smart TV", "Geyser"]
@@ -20,7 +21,7 @@ const rooms = [
     id: "room-deluxe-double-ac",
     title: "Deluxe Double AC (Geyser)",
     priceNote: "5% GST extra",
-    image: "/room-super-deluxe.jpg",
+    image: DELUXE_COVER_IMAGE,
     guests: "2 guests",
     size: "260 sq ft",
     features: ["Split AC", "Geyser", "Wi-Fi", "LED TV"]
@@ -29,7 +30,7 @@ const rooms = [
     id: "room-standard-double-ac",
     title: "Standard Double Bed AC",
     priceNote: "5% GST extra",
-    image: "/room-deluxe.jpg",
+    image: STANDARD_DOUBLE_COVER_IMAGE,
     guests: "2 guests",
     size: "220 sq ft",
     features: ["AC", "Geyser", "Wi-Fi", "Parking"]
@@ -74,7 +75,7 @@ export function RoomsSection() {
               Accommodations
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 mt-1 leading-tight">
-              Featured Rooms & Suites
+              Explore Our Hotel Rooms in Bhabua
             </h2>
             <p className="mt-2 text-sm text-neutral-500 font-light max-w-xl">
               Relax in tastefully designed rooms equipped with modern comforts in Bhabua.

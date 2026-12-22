@@ -1,80 +1,89 @@
-import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { ROOMS_DATA } from "@/data/rooms-data";
 import { isContactOnlyRoom } from "@/lib/room-pricing";
-import { AmenityIcon } from "@/components/amenity-icon";
-import {
-  Users,
-  Maximize2,
-  Wind,
-  ShieldCheck,
-  CalendarCheck,
-  Phone,
-  ArrowLeft,
-  Building,
-  KeyRound,
-  CheckCircle2,
-  Star,
-  MapPin,
-} from "lucide-react";
-import type { Metadata } from "next";
+import RoomDetailClient from "./room-detail-client";
 
-export async function generateStaticParams() {
-  return ROOMS_DATA.map((room) => ({
-    slug: room.slug,
-  }));
+const site = "https://kohinoorhotel.in";
+const banquetSlug = "rooftop-banquet-marriage-hall";
+
+export function generateStaticParams() {
+  return ROOMS_DATA.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const room = ROOMS_DATA.find((r) => r.slug === slug);
-  if (!room) {
-    return {
-      title: "Room Not Found | Hotel Kohinoor",
-      description: "Browse hotel rooms and booking options at Hotel Kohinoor in Bhabua, Kaimur.",
-    };
-  }
+type RoomPageProps = { params: Promise<{ slug: string }> };
 
-  if (room.slug === "rooftop-banquet-marriage-hall") {
-    return {
-      title: "Rooftop Banquet & Marriage Hall in Bhabua | Hotel Kohinoor",
-      alternates: { canonical: "/rooms/rooftop-banquet-marriage-hall" },
-      description: "Plan a wedding or reception at Hotel Kohinoor's rooftop banquet hall in Bhabua, Kaimur. Enquire about your date, guest count and venue arrangements.",
-      keywords: ["marriage hall in Bhabua", "banquet hall in Bhabua", "rooftop banquet hall in Bhabua"],
-    };
-  }
+export async function generateMetadata({ params }: RoomPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const room = ROOMS_DATA.find((entry) => entry.slug === slug);
+  if (!room) notFound();
+
+  const title = slug === banquetSlug
+    ? "Marriage & Banquet Hall in Bhabua | Hotel Kohinoor"
+    : `${room.title} in Bhabua | Hotel Kohinoor`;
+  const description = slug === banquetSlug
+    ? "Plan your wedding, engagement or reception at Hotel Kohinoor’s rooftop banquet hall in Bhabua, Kaimur. Ask about venue availability and guest accommodation."
+    : room.longDescription;
+  const path = `/rooms/${slug}`;
 
   return {
-    title: `${room.title} in Bhabua | Hotel Kohinoor`,
-    alternates: { canonical: `/rooms/${room.slug}` },
-    description: isContactOnlyRoom(room.slug)
-      ? `Enquire about ${room.title} availability and arrangements at Hotel Kohinoor in Bhabua, Kaimur.`
-      : `Book ${room.title} in Bhabua at Hotel Kohinoor. Starting ₹${room.price}/night. Check room details, amenities and availability.`,
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, type: "website" },
   };
 }
 
-export default async function RoomDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function RoomDetailPage({ params }: RoomPageProps) {
   const { slug } = await params;
-  const room = ROOMS_DATA.find((r) => r.slug === slug);
+  const room = ROOMS_DATA.find((entry) => entry.slug === slug);
+  if (!room) notFound();
 
-  if (!room) {
-    notFound();
-  }
+  const url = `${site}/rooms/${slug}`;
+  const breadcrumbs = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site + "/" },
+      { "@type": "ListItem", position: 2, name: "Rooms", item: site + "/rooms" },
+      { "@type": "ListItem", position: 3, name: room.title, item: url },
+    ],
+  };
 
-  return <RoomDetailClient room={room} />;
+  return (
+    <>
+      <JsonLd data={{ "@graph": [
+        breadcrumbs,
+        ...(slug === banquetSlug ? [{
+          "@type": "EventVenue", "@id": url + "#venue", name: room.title, url,
+          address: { "@type": "PostalAddress", addressLocality: "Bhabua", addressRegion: "Bihar", addressCountry: "IN" },
+        }] : !isContactOnlyRoom(slug) ? [{
+          "@type": "HotelRoom",
+          "@id": url + "#room",
+          name: room.title,
+          url,
+          description: room.longDescription,
+          containedInPlace: { "@id": site + "/#hotel" },
+        }] : []),
+      ] }} />
+      <RoomDetailClient key={slug} room={room} venueDetails={slug === banquetSlug ? (
+        <div className="space-y-6 text-sm leading-relaxed text-neutral-600">
+          <section>
+            <h2 className="mb-2 font-semibold text-neutral-900">Venue Layout and Packages</h2>
+            <p>Ask the hotel which seating layouts fit your guest count and what your quote includes. Confirm catering, decoration, event timings and weather arrangements when you enquire.</p>
+          </section>
+          <section>
+            <h2 className="mb-2 font-semibold text-neutral-900">Guest Accommodation</h2>
+            <p>Guests can stay at the hotel. <Link href="/rooms" className="underline">Compare room types and guest accommodation</Link> and mention any rooms you need in your enquiry.</p>
+          </section>
+          <section>
+            <h2 className="mb-2 font-semibold text-neutral-900">Event Questions</h2>
+            <details className="border-b border-neutral-200 py-2"><summary className="cursor-pointer font-medium">How do I get a quote?</summary><p className="mt-2">Send your date, event type and guest count. The hotel can confirm pricing and what is included.</p></details>
+            <details className="border-b border-neutral-200 py-2"><summary className="cursor-pointer font-medium">How do I confirm catering or cancellation terms?</summary><p className="mt-2">Ask the hotel to confirm catering options and share the event terms before paying a deposit.</p></details>
+          </section>
+        </div>
+      ) : undefined} />
+    </>
+  );
 }
-
-// Client component for image switching & interactivity
-import RoomDetailClient from "./room-detail-client";

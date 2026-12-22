@@ -7,7 +7,7 @@ import { ShieldCheck, HeartHandshake, MapPin, Award, Users, Star } from "lucide-
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "About Hotel Kohinoor Bhabua | Location & Facilities",
+  title: "About Hotel Kohinoor Bhabua | Our Hotel in Kaimur",
   description:
     "Find Hotel Kohinoor at Jai Prakash Chowk on Chainpur Road in Bhabua, Kaimur. Learn about our rooms, in-house dining, parking and front desk.",
 };

@@ -3,38 +3,45 @@
 import * as React from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { DELUXE_COVER_IMAGE, SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 
 const galleryItems = [
   {
-    title: "Grand Facade & Courtyard",
-    category: "Architecture",
-    image: "/gallery-1.jpg",
+    title: "Super Deluxe AC Room",
+    category: "Room Overview",
+    image: SUPER_DELUXE_COVER_IMAGE,
+    alt: "Beds and sofa seating in the Super Deluxe AC room",
   },
   {
-    title: "Signature Dining Hall",
-    category: "Culinary Experience",
-    image: "/gallery-2.jpg",
+    title: "Deluxe Double AC Room",
+    category: "Room Overview",
+    image: DELUXE_COVER_IMAGE,
+    alt: "Double bed and sofa in the Deluxe Double AC room",
   },
   {
-    title: "Opulent Reception & Lounge",
-    category: "Hospitality",
-    image: "/gallery-3.jpg",
+    title: "Standard Double Bed AC",
+    category: "Room Overview",
+    image: "/rooms/standard-double/photo-02.jpg",
+    alt: "Standard Double Bed AC room with a sofa, coffee table and blue rug",
   },
   {
-    title: "Presidential Bedroom Suite",
-    category: "Accommodation",
-    image: "/gallery-4.jpg",
+    title: "Double Bed Non-AC (Cooler)",
+    category: "Room Overview",
+    image: "/rooms/double-bed-non-ac/photo-02.jpg",
+    alt: "Double Bed Non-AC room with an orange wall and wooden seating",
   },
   {
-    title: "Sunlit Courtyard Retreat",
-    category: "Serenity",
-    image: "/gallery-5.jpg",
+    title: "Super Deluxe Seating",
+    category: "Super Deluxe AC",
+    image: "/rooms/super-deluxe/tv-and-seating.jpg",
+    alt: "TV wall and sofa seating in the Super Deluxe AC room",
   },
   {
-    title: "Evening Terrace & Skyline",
-    category: "Ambiance",
-    image: "/gallery-6.jpg",
+    title: "Deluxe Room Interior",
+    category: "Deluxe Double AC",
+    image: "/rooms/deluxe/photo-04.jpg",
+    alt: "Deluxe Double AC room interior with ceiling lighting and a wall-mounted TV",
   },
 ];
 
@@ -64,7 +71,7 @@ export function GallerySection() {
             Kohinoor Experience Gallery
           </h2>
           <p className="mt-2 text-sm text-neutral-500 font-light max-w-xl">
-            A glimpse into the serene spaces, lavish suites, and warm ambience awaiting you in Bhabua.
+            See the rooms and seating areas at Hotel Kohinoor in Bhabua.
           </p>
         </div>
 
@@ -105,8 +112,9 @@ export function GallerySection() {
             {/* Image */}
             <Image
               src={item.image}
-              alt={item.title}
+              alt={item.alt}
               fill
+              sizes="(min-width: 1440px) 720px, (min-width: 640px) 50vw, 88vw"
               className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
 

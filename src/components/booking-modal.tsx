@@ -1,5 +1,7 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics";
+
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -143,6 +145,7 @@ export function BookingModal({ isOpen, onClose, bookingData }: BookingModalProps
       setConfirmedGrandTotal(data.booking?.grandTotal);
       setAssignedRoomNumbers(data.booking?.assignedRoomNumbers ?? []);
       setStep("success");
+      if (res.status === 201) trackEvent("booking_confirmed", selectedRoom.id);
       setUpiModalOpen(paymentMethod === "UPI");
     } catch {
       toast.error("Network error while creating booking");

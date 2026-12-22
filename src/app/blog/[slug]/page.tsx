@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { blogPosts } from "@/data/blogs";
+import { JsonLd } from "@/components/json-ld";
 
 interface PageProps {
   params: Promise<{
@@ -121,10 +122,21 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const otherPosts = blogPosts.filter((p) => p.slug !== slug).slice(0, 2);
+  const url = "https://kohinoorhotel.in/blog/" + slug;
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white">
       <Navbar />
+      <JsonLd data={{
+        "@type": "BlogPosting",
+        "@id": url + "#article",
+        mainEntityOfPage: url,
+        headline: post.title,
+        description: post.excerpt,
+        image: new URL(post.image, url).href,
+        author: { "@type": "Organization", name: post.author },
+        datePublished: new Date(post.date + " 00:00:00 UTC").toISOString().slice(0, 10),
+      }} />
 
       <main className="pt-4 sm:pt-6 pb-16">
         {/* Breadcrumb & Navigation */}

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -110,7 +111,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-dvh bg-white font-poppins text-stone-900 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-stone-800 lg:block">
-        <Image src="/luxury-room.jpg" alt="Guest room at Hotel Kohinoor" fill sizes="50vw" loading="eager" className="object-cover" />
+        <Image src={SUPER_DELUXE_COVER_IMAGE} alt="Super Deluxe room at Hotel Kohinoor" fill sizes="50vw" loading="eager" className="object-cover" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-10 pb-10 pt-24 text-white">
           <div className="mb-4 h-0.5 w-10 bg-[var(--gold)]" />
           <p className="text-2xl font-medium">Hotel Kohinoor</p>

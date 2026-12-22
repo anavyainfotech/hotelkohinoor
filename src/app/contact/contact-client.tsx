@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 import { useHotelSettings } from "@/lib/use-hotel-settings";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ContactClient() {
   const settings = useHotelSettings();
@@ -44,6 +45,7 @@ export default function ContactClient() {
       if (!response.ok) throw new Error(data.error || "Could not record your enquiry.");
       setWhatsappUrl(`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`);
       setSubmitted(true);
+      trackEvent("generate_lead");
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Could not record your enquiry.");
     } finally {

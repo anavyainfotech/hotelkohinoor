@@ -1,5 +1,7 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics";
+
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -216,6 +218,7 @@ export default function PaymentClient() {
       setUpdatedBooking(pendingBooking);
       sessionStorage.removeItem(pendingBookingKey);
       setConfirmedBooking(data.booking);
+      if (response.status === 201) trackEvent("booking_confirmed", pendingBooking.roomId);
       setUpiModalOpen(paymentMethod === "UPI");
     } catch {
       toast.error("Network error. Please try again.");

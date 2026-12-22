@@ -1,3 +1,5 @@
+import { STANDARD_DOUBLE_COVER_IMAGE } from "./rooms-data";
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -15,6 +17,45 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    id: "4",
+    slug: "where-to-stay-in-bhabua-with-family",
+    title: "Where to Stay in Bhabua with Family",
+    excerpt: "Compare room occupancy, check-in rules and transport options before booking a family stay in Bhabua, Bihar.",
+    content: `
+      If you are visiting Bhabua with family, start with the number of adults and children, the sleeping arrangements you need and the time you expect to arrive. Hotel Kohinoor has AC and cooler room categories on Chainpur Road. Compare the rooms and check your travel dates before choosing.
+
+      ### Compare Beds and Occupancy
+      A double room can suit guests who want to share a bed. If you are bringing children or more adults, enter the full guest count when checking availability. Review the room details and photos, then confirm how extra guests are accommodated before booking. For relatives arriving at different times, check availability for multiple rooms.
+
+      ### Check the Total and Arrival Policy
+      Compare the final amount for your dates and guest count. The nightly rate, applicable tax and extra-guest charges can affect the total. Standard check-in begins at noon and check-out is by 11 AM. Bring a valid government-issued photo ID for each guest and call ahead if your arrival plans change.
+
+      ### Plan Onward Travel
+      Bhabua Road railway station serves the town from Mohania. Arrange an onward ride and share your hotel address with the driver. For a visit to Maa Mundeshwari Temple, check current darshan arrangements and allow time for the walk to the shrine. If you are attending a wedding, confirm event timing separately from your room reservation.
+    `,
+    category: "Stay Planning",
+    readTime: "3 min read",
+    date: "21 Dec 2026",
+    author: "Hotel Kohinoor",
+    image: STANDARD_DOUBLE_COVER_IMAGE,
+    links: [
+      { href: "/rooms", label: "Compare family accommodation in Bhabua" },
+      { href: "/book", label: "Check availability for your family" },
+      { href: "/rooms/rooftop-banquet-marriage-hall", label: "Ask about accommodation for wedding guests" },
+      { href: "/blog/guide-maa-mundeshwari-temple-darshan", label: "Plan a Maa Mundeshwari Temple visit" },
+    ],
+    faqs: [
+      { question: "Should I include children when checking availability?", answer: "Yes. Enter the full guest count so you can compare room limits and the total before booking." },
+      { question: "Can I reserve rooms for several relatives?", answer: "Check the number of rooms available for your dates. If the group needs different room types or arrival times, contact the hotel to discuss arrangements." },
+      { question: "What if we reach Bhabua early?", answer: "Standard check-in starts at noon. Ask the front desk about early check-in, which depends on availability." },
+    ],
+    sources: [
+      { href: "https://kaimur.nic.in/how-to-reach/", label: "Kaimur district travel and railway information" },
+      { href: "/terms-and-conditions", label: "Hotel Kohinoor check-in and ID policy" },
+      { href: "/refund-policy", label: "Hotel Kohinoor cancellation and refund policy" },
+    ],
+  },
   {
     id: "1",
     slug: "guide-maa-mundeshwari-temple-darshan",

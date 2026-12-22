@@ -36,7 +36,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Rooms", href: "/rooms" },
-    { name: "Dining", href: "/dining" },
+    { name: "Banquet", href: "/rooms/rooftop-banquet-marriage-hall" },
     { name: "Destinations", href: "/destinations" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },

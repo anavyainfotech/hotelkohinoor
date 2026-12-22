@@ -101,7 +101,7 @@ export default function KarkatgarhPage() {
 
               <div className="mt-5 flex flex-col gap-2.5">
                 <Link
-                  href="/rooms"
+                  href="/book"
                   className="w-full py-3 rounded-full bg-black text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-neutral-800 transition-all"
                 >
                   Book Stay at Kohinoor
