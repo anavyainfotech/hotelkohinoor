@@ -6,12 +6,24 @@
   --font-sans: "Poppins", Arial, sans-serif;
 }
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-gold: var(--gold);
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --gold: #d4af37;
+  --background: #faf9f7;
+  --foreground: #29313a;
+  --surface: #ffffff;
+  --brand: #182a3a;
+  --brand-hover: #233d52;
+  --gold: #b08a52;
 }
 
 body {
@@ -99,8 +111,10 @@ main [class*="py-"][class*="sm:py-"] {
 }
 
 button,
-a[class*="rounded-"] {
-  border-radius: 0.125rem !important;
+button[class],
+a[class*="rounded-"],
+.hero-search-bar {
+  border-radius: var(--radius-xl) !important;
 }
 
 a.whatsapp-button {
@@ -110,8 +124,8 @@ a.whatsapp-button {
 /* Custom Airbnb / OYO Style DayPicker Theme */
 .custom-daypicker-wrap .rdp {
   --rdp-cell-size: 30px;
-  --rdp-accent-color: #000000;
-  --rdp-background-color: #f5f4ef;
+  --rdp-accent-color: var(--brand);
+  --rdp-background-color: var(--background);
   margin: 0;
 }
 
@@ -137,8 +151,8 @@ a.whatsapp-button {
 .custom-daypicker-wrap .rdp-day_selected,
 .custom-daypicker-wrap .rdp-day_selected:focus-visible,
 .custom-daypicker-wrap .rdp-day_selected:hover {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: var(--brand) !important;
+  color: var(--surface) !important;
   font-weight: 600;
   border-radius: 9999px;
 }

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
+import { DestinationDetailHeader } from "@/components/destination-detail-header";
 import Link from "next/link";
-import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/destinations/karkatgarh" },
@@ -14,53 +14,24 @@ export const metadata: Metadata = {
 
 export default function KarkatgarhPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 font-poppins">
-      <Navbar />
+    <div className="relative min-h-screen bg-background text-foreground font-poppins">
+      <Navbar overHero />
 
-      {/* Hero Banner */}
-      <section className="relative h-[65vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
-        <Image
-          src="/karkatgarh-2.jpg"
-          alt="Karkatgarh Eco Waterfall & Crocodile Sanctuary"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-
-        <div className="relative z-10 max-w-[1440px] 2xl:max-w-8xl mx-auto w-full">
-          <Link
-            href="/destinations"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-300 hover:text-white mb-3 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to All Destinations</span>
-          </Link>
-          <span className="block text-xs uppercase tracking-[0.25em] text-amber-400 font-semibold">
-            Eco-Adventure & Crocodile Habitat
-          </span>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white mt-1">
-            Karkatgarh Waterfall
-          </h1>
-          <div className="flex flex-wrap items-center gap-4 mt-3 text-xs sm:text-sm text-neutral-200 font-light">
-            <span className="flex items-center gap-1"><MapPin size={14} className="text-amber-400" /> Kaimur Hills Border, Bihar</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><Navigation size={14} className="text-amber-400" /> 38 km from Hotel Kohinoor</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><Clock size={14} className="text-amber-400" /> ~50 mins drive</span>
-          </div>
-        </div>
-      </section>
+      <DestinationDetailHeader
+        image={"/karkatgarh-2.jpg"}
+        imageAlt={"Karkatgarh Eco Waterfall & Crocodile Sanctuary"}
+        category={"Eco-Adventure & Crocodile Habitat"}
+        title={"Karkatgarh Waterfall"}
+        intro={"Karkatgarh Waterfall is one of the most mesmerizing natural attractions in the Kaimur hills, situated on the Karmanasa River. Renowned for its scenic beauty and rugged landscape, it has become a top destination for nature lovers and eco-tourism enthusiasts visiting Bhabua."}
+        details={[["Location","Kaimur Hills Border, Bihar"],["Distance from hotel","38 km from Hotel Kohinoor"],["Drive time","~50 mins drive"]]}
+      />
 
       {/* Content */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div className="lg:col-span-8 space-y-8">
+      <section className="mx-auto max-w-[1440px] px-4 pb-[clamp(2.5rem,5.5vw,6rem)] sm:px-6 lg:px-8 2xl:max-w-8xl">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-[clamp(3rem,6vw,7rem)]">
+          <div className="min-w-0 space-y-8">
             <div>
               <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Karkatgarh Waterfall</h2>
-              <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Karkatgarh Waterfall is one of the most mesmerizing natural attractions in the Kaimur hills, situated on the Karmanasa River. Renowned for its scenic beauty and rugged landscape, it has become a top destination for nature lovers and eco-tourism enthusiasts visiting Bhabua.
-              </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
                 Apart from its panoramic waterfall views, the site is recognized as a natural habitat for mugger crocodiles. The lush forest cover, rocky formations, and serene pools create a perfect environment for bird-watching, nature photography, and peaceful day excursions away from the bustle of Bhabua city.
               </p>
@@ -86,7 +57,7 @@ export default function KarkatgarhPage() {
           </div>
 
           {/* Right Sidebar */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="min-w-0 space-y-6">
             <div>
               <h3 className="text-lg font-medium text-neutral-900">Tour & Transport Help</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">

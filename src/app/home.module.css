@@ -1,13 +1,33 @@
 ﻿.home {
-  --hotel-ivory: #fdfcfa;
+  --hotel-ivory: var(--background);
   --hotel-inset: #faf8f5;
   --hotel-line: #e5dbce;
   --hotel-control-line: #cdbba5;
 }
 
-.sections > section {
-  background-color: #fff;
+.sections {
+  display: grid;
+  row-gap: clamp(1.25rem, 3vw, 3rem);
+  padding-block: clamp(1rem, 2vw, 2rem);
+}
+
+.sections > section,
+.whitePanel {
   padding-block: clamp(1rem, 2vw, 1.5rem);
+}
+
+.sections > section {
+  background-color: var(--background);
+}
+
+.whitePanel {
+  min-width: 0;
+  background-color: var(--surface);
+}
+
+.whiteSection {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+  background-color: var(--surface);
 }
 
 .home :where(h2) {
@@ -23,6 +43,6 @@
 }
 
 .home :where(a, button):focus-visible {
-  outline: 2px solid #a3733c;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }

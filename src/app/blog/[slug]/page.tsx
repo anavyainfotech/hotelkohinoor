@@ -3,6 +3,7 @@ import React from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
+import { ParallaxHeroImage } from "@/components/parallax-hero-image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
@@ -175,11 +176,13 @@ export default async function BlogPostPage({ params }: PageProps) {
 
           {/* Featured Hero Image */}
           <div className="relative w-full h-[320px] sm:h-[460px] rounded-sm overflow-hidden mb-10 bg-neutral-100">
-            <Image
+            <ParallaxHeroImage
               src={post.image}
               alt={post.title}
-              fill
+
               priority
+              travel={72}
+              sizes="(min-width: 768px) 48rem, 100vw"
               className="object-cover object-center"
             />
           </div>

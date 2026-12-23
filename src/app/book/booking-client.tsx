@@ -246,13 +246,14 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
   const remainingChildLimit = Math.max(maxAllowedGuests - adults, 0);
 
   React.useEffect(() => {
+    if (!selectedRoom) return;
     if (adults > maxAllowedGuests) {
       setAdults(Math.max(1, maxAllowedGuests));
     }
     if (childrenCount > remainingChildLimit) {
       setChildrenCount(Math.max(0, remainingChildLimit));
     }
-  }, [adults, childrenCount, maxAllowedGuests, remainingChildLimit]);
+  }, [adults, childrenCount, maxAllowedGuests, remainingChildLimit, selectedRoom]);
 
   // Pricing calculations
   const pricing = calculateRoomPrice(
@@ -391,10 +392,11 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                 </div>
 
                 <div className="relative">
-                  <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="booking-adults" className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
                     Adults (12+ yrs)
                   </label>
                   <select
+                    id="booking-adults"
                     value={adults}
                     onChange={(e) => setAdults(Number(e.target.value))}
                     className="w-full text-sm py-2 px-3 bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-1 focus:ring-black outline-none transition-all cursor-pointer appearance-none"
@@ -607,7 +609,7 @@ function BookingContent({ initialRooms = [] }: { initialRooms?: RoomItem[] }) {
                     </div>
                     {additionalGuestTotal > 0 && (
                       <div className="flex justify-between text-neutral-600">
-                        <span>Extra guest (₹250 × {nights} night(s)):</span>
+                        <span>Extra guests (₹250 per guest per night):</span>
                         <span className="font-medium text-neutral-900">₹{additionalGuestTotal}</span>
                       </div>
                     )}

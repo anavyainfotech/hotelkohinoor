@@ -7,7 +7,7 @@ import { Menu, X, User, ArrowUpRight, LogIn } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useSession } from "next-auth/react";
 
-export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: boolean }) {
+export function Navbar({ logoOnlyOnDesktop = false, overHero = false }: { logoOnlyOnDesktop?: boolean; overHero?: boolean }) {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "ADMIN";
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -46,7 +46,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
   return (
     <>
       <header
-        className="w-full bg-white border-b border-neutral-100 py-3 sm:py-4 transition-colors"
+        className={`w-full bg-transparent py-3 sm:py-4 ${overHero ? "absolute inset-x-0 top-0 z-40" : ""}`}
       >
         <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
@@ -63,10 +63,10 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
                 />
               </div>
               <div className="flex flex-col -space-y-1">
-                <span className="text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-neutral-500">
+                <span className={`text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase ${overHero ? "text-white/90" : "text-neutral-500"}`}>
                   HOTEL
                 </span>
-                <span className="text-xl sm:text-2xl font-semibold tracking-wide text-neutral-900">
+                <span className={`text-xl sm:text-2xl font-semibold tracking-wide ${overHero ? "text-white" : "text-neutral-900"}`}>
                   KOHINOOR
                 </span>
               </div>
@@ -78,7 +78,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="text-sm font-medium text-neutral-700 hover:text-black transition-colors relative py-1"
+                  className={`relative py-1 text-sm font-medium transition-colors ${overHero ? "text-white hover:text-white/80" : "text-neutral-700 hover:text-black"}`}
                 >
                   {link.name}
                 </Link>
@@ -90,7 +90,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
               {/* Sign In Button (hidden on mobile) */}
               <Link
                 href={session?.user ? "/my-bookings" : "/login"}
-                className="hidden md:flex items-center gap-2.5 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-black text-white hover:bg-neutral-800 transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer"
+                className={`hidden md:flex items-center gap-2.5 px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium tracking-wide transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer ${overHero ? "bg-surface text-brand hover:bg-background" : "bg-black text-white hover:bg-neutral-800"}`}
               >
                 <User size={18} />
                 <span>{session?.user ? "My Bookings" : "Sign In"}</span>
@@ -99,7 +99,7 @@ export function Navbar({ logoOnlyOnDesktop = false }: { logoOnlyOnDesktop?: bool
               {/* Clean Menu Button (Visible on mobile, hidden on desktop) */}
               <button
                 onClick={() => setMenuOpen(true)}
-                className="md:hidden p-1.5 sm:p-2 text-neutral-900 hover:opacity-70 transition-opacity active:scale-95 cursor-pointer"
+                className={`cursor-pointer p-1.5 transition-opacity hover:opacity-70 active:scale-95 sm:p-2 md:hidden ${overHero ? "bg-surface text-brand shadow-sm" : "text-neutral-900"}`}
                 aria-label="Open menu"
               >
                 <Menu size={28} strokeWidth={2.2} />

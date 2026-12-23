@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Users, Maximize2, ArrowRight } from "lucide-react";
-import { DELUXE_COVER_IMAGE, STANDARD_DOUBLE_COVER_IMAGE, SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
+import { DELUXE_COVER_IMAGE, DOUBLE_BED_NON_AC_COVER_IMAGE, STANDARD_DOUBLE_COVER_IMAGE, SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 
 const rooms = [
   {
@@ -15,7 +14,6 @@ const rooms = [
     image: SUPER_DELUXE_COVER_IMAGE,
     guests: "2\u20133 guests",
     size: "320 sq ft",
-    features: ["Split AC", "King Bed", "Smart TV", "Geyser"]
   },
   {
     id: "room-deluxe-double-ac",
@@ -24,7 +22,6 @@ const rooms = [
     image: DELUXE_COVER_IMAGE,
     guests: "2 guests",
     size: "260 sq ft",
-    features: ["Split AC", "Geyser", "Wi-Fi", "LED TV"]
   },
   {
     id: "room-standard-double-ac",
@@ -33,7 +30,6 @@ const rooms = [
     image: STANDARD_DOUBLE_COVER_IMAGE,
     guests: "2 guests",
     size: "220 sq ft",
-    features: ["AC", "Geyser", "Wi-Fi", "Parking"]
   },
   {
     id: "room-standard-single-ac",
@@ -42,7 +38,23 @@ const rooms = [
     image: "/room-deluxe.jpg",
     guests: "1\u20132 guests",
     size: "160 sq ft",
-    features: ["AC", "Geyser", "Wi-Fi", "Room Service"]
+  },
+  {
+    id: "room-double-bed-non-ac",
+    title: "Double Bed Non-AC (Cooler)",
+    priceNote: "No GST",
+    image: DOUBLE_BED_NON_AC_COVER_IMAGE,
+    guests: "2\u20133 guests",
+    size: "200 sq ft",
+  },
+  {
+    id: "room-single-bed-non-ac",
+    title: "Single Bed Non-AC (Cooler)",
+    priceNote: "No GST",
+    image: "/room-deluxe.jpg",
+    imageNote: "Illustrative photo",
+    guests: "1 guest",
+    size: "140 sq ft",
   },
 ];
 
@@ -67,13 +79,10 @@ export function RoomsSection() {
   if (featuredRooms.length === 0) return null;
   return (
     <section className="overflow-hidden">
-      <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] 2xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 sm:mb-6 gap-3">
           <div>
-            <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
-              Accommodations
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 mt-1 leading-tight">
               Explore Our Hotel Rooms in Bhabua
             </h2>
@@ -85,15 +94,14 @@ export function RoomsSection() {
           <div className="shrink-0">
             <Link
               href="/rooms"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[color:var(--hotel-control-line)] hover:border-black bg-white hover:bg-black text-neutral-900 hover:text-white text-xs sm:text-sm font-medium tracking-wide transition-all active:scale-95 group cursor-pointer"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4 transition-colors hover:text-brand-hover"
             >
-              <span>View All Rooms</span>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              View All Rooms
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {featuredRooms.map((room, index) => (
             <motion.article
               key={room.id}
@@ -101,55 +109,37 @@ export function RoomsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: index * 0.06 }}
-              className="group flex min-w-0 flex-col overflow-hidden rounded-sm bg-white transition-shadow hover:shadow-md hover:shadow-amber-950/5"
+              className="group flex min-w-0 flex-col"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-[var(--hotel-inset)]">
-                <Image
-                  src={room.image}
-                  alt={room.title}
-                  fill
-                  sizes="(min-width: 1440px) 330px, (min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
-                />
-              </div>
-
-              <div className="flex flex-1 flex-col px-4 py-3">
-                <h3 className="font-poppins text-base font-semibold leading-snug text-neutral-900 sm:min-h-[2.75em] sm:text-lg">
-                  {room.title}
-                </h3>
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-700">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users aria-hidden="true" size={14} className="text-amber-800" />
-                    {room.guests}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Maximize2 aria-hidden="true" size={14} className="text-amber-800" />
-                    {room.size}
-                  </span>
+              <Link
+                href={`/book?room=${encodeURIComponent(room.id)}`}
+                aria-label={`Book ${room.title}`}
+                className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-[var(--hotel-inset)]">
+                  <Image
+                    src={room.image}
+                    alt={room.imageNote ? "" : room.title}
+                    fill
+                    sizes="(min-width: 1440px) 460px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+                  />
+                  {room.imageNote && <span className="absolute bottom-2 left-2 bg-black/75 px-2 py-1 text-xs text-white">{room.imageNote}</span>}
                 </div>
-                <p className="mt-1 text-xs leading-5 text-neutral-600">
-                  {room.features.join(" \u00b7 ")}
-                </p>
 
-                <div className="mt-auto pt-3">
-                  <div className="pt-2">
-                    <p className="flex flex-wrap items-baseline gap-x-1.5 text-xs text-neutral-600">
-                      <span className="text-lg font-semibold text-neutral-900">{rates ? "₹" + rates.get(room.id)?.toLocaleString("en-IN") : "Check rate"}</span>
-                      {rates && <span>/ night</span>}
-                    </p>
-                    <p className="text-[11px] text-neutral-600">{room.priceNote}</p>
-                  </div>
-
-                  <Link
-                    href={`/book?room=${encodeURIComponent(room.id)}`}
-                    aria-label={`Book ${room.title}`}
-                    className="mt-2.5 inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-sm bg-black px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
-                  >
-                    Book Room
-                    <ArrowRight aria-hidden="true" size={16} />
-                  </Link>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 pt-3">
+                  <h3 className="font-[family-name:var(--hotel-heading-font)] text-xl font-medium leading-tight text-brand sm:text-2xl">
+                    {room.title}
+                  </h3>
+                  <span className="justify-self-end whitespace-nowrap rounded-sm bg-neutral-200/60 px-2 py-1 text-xs font-medium text-foreground xl:text-sm">
+                    {rates ? `\u20b9${rates.get(room.id)?.toLocaleString("en-IN")} / night` : "Check rate"}
+                  </span>
+                  <p className="text-sm leading-5 text-foreground">
+                    {room.guests} {"\u00b7"} {room.size}
+                  </p>
+                  <p className="text-right text-xs leading-5 text-neutral-600">{room.priceNote}</p>
                 </div>
-              </div>
+              </Link>
             </motion.article>
           ))}
         </div>

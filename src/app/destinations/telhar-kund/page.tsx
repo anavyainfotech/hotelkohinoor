@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
+import { DestinationDetailHeader } from "@/components/destination-detail-header";
 import Link from "next/link";
-import { MapPin, Navigation, Clock, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/destinations/telhar-kund" },
@@ -32,53 +32,24 @@ const galleryItems = [
 
 export default function TelharKundPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 font-poppins">
-      <Navbar />
+    <div className="relative min-h-screen bg-background text-foreground font-poppins">
+      <Navbar overHero />
 
-      {/* Hero Banner */}
-      <section className="relative h-[55vh] sm:h-[60vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
-        <Image
-          src="/telhar-kund-waterfall-hero.png"
-          alt="Wide view of Telhar Kund Waterfall in Kaimur, Bihar"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-
-        <div className="relative z-10 max-w-[1440px] 2xl:max-w-8xl mx-auto w-full">
-          <Link
-            href="/destinations"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-300 hover:text-white mb-3 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to All Destinations</span>
-          </Link>
-          <span className="block text-xs uppercase tracking-[0.25em] text-amber-400 font-semibold">
-            Nature & Eco-Tourism Wonder
-          </span>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white mt-1">
-            Telhar Kund Waterfall
-          </h1>
-          <div className="flex flex-wrap items-center gap-4 mt-3 text-xs sm:text-sm text-neutral-200 font-light">
-            <span className="flex items-center gap-1"><MapPin size={14} className="text-amber-400" /> Bhabua-Adhaura Road, Kaimur</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><Navigation size={14} className="text-amber-400" /> 32 km from Hotel Kohinoor</span>
-            <span>•</span>
-            <span className="flex items-center gap-1"><Clock size={14} className="text-amber-400" /> ~45 mins scenic drive</span>
-          </div>
-        </div>
-      </section>
+      <DestinationDetailHeader
+        image={"/telhar-kund-waterfall-hero.png"}
+        imageAlt={"Wide view of Telhar Kund Waterfall in Kaimur, Bihar"}
+        category={"Nature & Eco-Tourism Wonder"}
+        title={"Telhar Kund Waterfall"}
+        intro={"Telhar Kund is a well-known waterfall in Kaimur district, on the Bhabua–Adhaura route. Water falls down the rocky hillside into a pool below, with forested slopes around the gorge. The amount of water changes with the season, and the falls are often strongest after the monsoon."}
+        details={[["Location","Bhabua-Adhaura Road, Kaimur"],["Distance from hotel","32 km from Hotel Kohinoor"],["Drive time","~45 mins scenic drive"]]}
+      />
 
       {/* Content */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div className="lg:col-span-8 space-y-8">
+      <section className="mx-auto max-w-[1440px] px-4 pb-[clamp(2.5rem,5.5vw,6rem)] sm:px-6 lg:px-8 2xl:max-w-8xl">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-[clamp(3rem,6vw,7rem)]">
+          <div className="min-w-0 space-y-8">
             <div>
               <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Telhar Kund Waterfall in Kaimur</h2>
-              <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Telhar Kund is a well-known waterfall in Kaimur district, on the Bhabua–Adhaura route. Water falls down the rocky hillside into a pool below, with forested slopes around the gorge. The amount of water changes with the season, and the falls are often strongest after the monsoon.
-              </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
                 The green surroundings make Telhar Kund a popular nature stop for visitors exploring Kaimur tourist places near Bhabua. It is around 32 km from Hotel Kohinoor. Roads and walking conditions can vary, so check local advice before setting out.
               </p>
@@ -96,7 +67,7 @@ export default function TelharKundPage() {
           </div>
 
           {/* Right Sidebar */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="min-w-0 space-y-6">
             <div>
               <h3 className="text-lg font-medium text-neutral-900">Plan Your Day Trip</h3>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">

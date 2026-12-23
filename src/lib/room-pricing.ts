@@ -74,8 +74,10 @@ export function calculateRoomPrice(
   guestCount: number
 ): RoomPriceSummary {
   const roomTotal = roomPrice * nights * roomsCount;
-  const baseCapacityPerRoom = ["room-super-deluxe-ac", "room-deluxe-double-ac", "room-standard-double-ac", "room-double-bed-non-ac"].includes(roomId) ? 3 : (roomId === "room-standard-single-ac" ? 2 : 1);
-  const additionalGuestTotal = Math.max(guestCount - roomsCount * baseCapacityPerRoom, 0) * 250 * nights;
+  const twoGuestRooms = ["room-super-deluxe-ac", "room-deluxe-double-ac", "room-standard-double-ac",
+    "room-double-bed-non-ac", "room-standard-single-ac"];
+  const includedGuestsPerRoom = twoGuestRooms.includes(roomId) ? 2 : 1;
+  const additionalGuestTotal = Math.max(guestCount - roomsCount * includedGuestsPerRoom, 0) * 250 * nights;
   const taxable = ROOM_CONFIGURATION[roomId]?.taxable ?? roomPrice > 1000;
   const taxes = taxable ? Math.round((roomTotal + additionalGuestTotal) * 0.05) : 0;
 

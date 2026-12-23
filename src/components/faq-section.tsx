@@ -50,36 +50,20 @@ export function FaqSection({ items = faqs, centered = false }: FaqSectionProps) 
   };
 
   return (
-    <section aria-label="Frequently asked questions" className="px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
-      <div className={centered ? "mx-auto max-w-3xl" : "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14"}>
-        {/* Left Column: Heading & Subtitle */}
-        {!centered && <div className="lg:col-span-5 flex flex-col justify-start">
-          <span className="text-xs uppercase tracking-[0.25em] font-semibold text-neutral-400">
-            Got Questions?
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-neutral-900 mt-1 leading-tight">
-            Frequently Asked Questions
-          </h2>
-          <p className="mt-3 text-sm text-neutral-500 font-light leading-relaxed max-w-md">
-            Everything you need to know about staying with us, location connectivity, dining, and travel guidance in Bhabua.
-          </p>
-
-          <div className="mt-8 p-5 rounded-sm bg-[var(--hotel-ivory,#fdfcfa)] border border-[color:var(--hotel-line,#e5dbce)]">
-            <h4 className="text-sm font-medium text-neutral-900">Have a specific request?</h4>
-            <p className="text-xs text-neutral-500 font-light mt-1">
-              Feel free to call our 24/7 reception desk directly for room bookings or group inquiries.
+    <section aria-label="Frequently asked questions" className="w-full px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto overflow-hidden">
+      <div className={centered ? "mx-auto max-w-3xl" : "w-full"}>
+        {!centered && (
+          <div className="mb-5 sm:mb-7">
+            <h2 className="text-3xl font-medium tracking-tight text-brand sm:text-4xl lg:text-5xl">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-3 max-w-xl text-sm font-light leading-relaxed text-neutral-500">
+              Everything you need to know about staying with us, location connectivity, dining, and travel guidance in Bhabua.
             </p>
-            <a
-              href="tel:06189223608"
-              className="mt-4 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-black text-white text-xs font-medium tracking-wide hover:bg-neutral-800 transition-colors cursor-pointer"
-            >
-              Call: 06189-223608
-            </a>
           </div>
-        </div>}
+        )}
 
-        {/* Right Column: Accordion */}
-        <div className="lg:col-span-7 flex flex-col divide-y divide-[color:var(--hotel-line,#e5dbce)]">
+        <div className="flex w-full flex-col divide-y divide-[color:var(--hotel-line,#e5dbce)]">
           {items.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
@@ -88,9 +72,9 @@ export function FaqSection({ items = faqs, centered = false }: FaqSectionProps) 
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => toggle(index)}
-                  className="w-full flex items-center justify-between text-left gap-4 group cursor-pointer"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-4 text-left"
                 >
-                  <span className="text-base sm:text-lg font-medium text-neutral-900 group-hover:text-amber-800 transition-colors">
+                  <span className="text-base font-medium text-neutral-900 transition-colors group-hover:text-amber-800 sm:text-lg">
                     {faq.question}
                   </span>
                   <span aria-hidden="true" className="w-8 h-8 rounded-full bg-[var(--hotel-inset,#faf8f5)] flex items-center justify-center shrink-0 text-neutral-700 transition-transform duration-200">
@@ -107,7 +91,7 @@ export function FaqSection({ items = faqs, centered = false }: FaqSectionProps) 
                       transition={{ duration: 0.3, ease: "easeInOut" }}
                       className="overflow-hidden"
                     >
-                      <p className="mt-3 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed pr-8">
+                      <p className="mt-3 pr-8 text-xs font-light leading-relaxed text-neutral-600 sm:text-sm">
                         {faq.answer}
                       </p>
                     </motion.div>

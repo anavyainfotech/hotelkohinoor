@@ -23,6 +23,15 @@ export const SUPER_DELUXE_COVER_IMAGE = "/rooms/super-deluxe/room-overview.jpg";
 export const DELUXE_COVER_IMAGE = "/rooms/deluxe/photo-01.jpg";
 export const STANDARD_DOUBLE_COVER_IMAGE = "/rooms/standard-double/photo-03.jpg";
 
+export const DOUBLE_BED_NON_AC_COVER_IMAGE = "/rooms/double-bed-non-ac/room-photo-01.jpg";
+
+const STANDARD_DOUBLE_EXTRA_IMAGES = [
+  "/rooms/double-bed-non-ac/photo-01.jpg",
+  "/rooms/double-bed-non-ac/photo-02.jpg",
+  "/rooms/double-bed-non-ac/photo-03.jpg",
+  "/rooms/double-bed-non-ac/photo-04.jpg",
+];
+
 export const ROOMS_DATA: DetailedRoomData[] = [
   {
     slug: "super-deluxe-ac-room",
@@ -74,13 +83,8 @@ export const ROOMS_DATA: DetailedRoomData[] = [
       "/rooms/deluxe/photo-03.jpg",
       "/rooms/deluxe/photo-04.jpg",
       "/rooms/deluxe/photo-05.jpg",
-      "/rooms/deluxe/photo-06.jpg",
-      "/rooms/deluxe/photo-07.jpg",
-      "/rooms/deluxe/photo-08.jpg",
-      "/rooms/deluxe/photo-09.jpg",
-      "/rooms/deluxe/photo-10.jpg",
-      "/rooms/deluxe/photo-11.jpg",
-      "/rooms/deluxe/photo-12.jpg",
+      "/rooms/standard-double/photo-02.jpg",
+      "/rooms/standard-double/photo-03.jpg",
     ],
     guests: "2-3 Guests",
     size: "260 sq ft",
@@ -118,6 +122,7 @@ export const ROOMS_DATA: DetailedRoomData[] = [
       "/rooms/standard-double/photo-06.jpg",
       "/rooms/standard-double/photo-04.jpg",
       "/rooms/standard-double/photo-05.jpg",
+      ...STANDARD_DOUBLE_EXTRA_IMAGES,
     ],
     guests: "2-3 Guests",
     size: "220 sq ft",
@@ -175,10 +180,10 @@ export const ROOMS_DATA: DetailedRoomData[] = [
     price: "999",
     period: "/ night",
     images: [
-      "/rooms/double-bed-non-ac/photo-01.jpg",
-      "/rooms/double-bed-non-ac/photo-02.jpg",
-      "/rooms/double-bed-non-ac/photo-03.jpg",
-      "/rooms/double-bed-non-ac/photo-04.jpg",
+      DOUBLE_BED_NON_AC_COVER_IMAGE,
+      "/rooms/double-bed-non-ac/room-photo-02.jpg",
+      "/rooms/double-bed-non-ac/room-photo-03.jpg",
+      "/rooms/double-bed-non-ac/room-photo-04.jpg",
     ],
     guests: "2-3 Guests",
     size: "200 sq ft",

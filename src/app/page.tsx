@@ -5,7 +5,6 @@ import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { WelcomeSection } from "@/components/welcome-section";
 import { DestinationsSection } from "@/components/destinations-section";
-import { CtaSection } from "@/components/cta-section";
 import { RoomsSection } from "@/components/rooms-section";
 import { MarriageHallSection } from "@/components/marriage-hall-section";
 import { GallerySection } from "@/components/gallery-section";
@@ -15,7 +14,6 @@ import { LatestBlogsSection } from "@/components/latest-blogs-section";
 import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
 import { DEFAULT_HOTEL_SETTINGS } from "@/lib/hotel-settings";
-import { SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 
 const headingFont = localFont({
   src: "./fonts/cormorant-garamond.woff2",
@@ -26,6 +24,7 @@ const headingFont = localFont({
 });
 
 const title = "Hotel in Bhabua, Kaimur Bihar | Hotel Kohinoor";
+const heroImage = "/rooms/standard-double/photo-01.jpg";
 const description = "Looking for a hotel in Bhabua, Bihar? Explore rooms, facilities and rooftop banquet space at Hotel Kohinoor. Check availability and book directly.";
 
 export const metadata: Metadata = {
@@ -39,35 +38,42 @@ export const metadata: Metadata = {
     url: "/",
     title,
     description,
-    images: [SUPER_DELUXE_COVER_IMAGE],
+    images: [heroImage],
   },
 };
 
 export default function Home() {
   return (
-    <div className={`${styles.home} ${headingFont.variable} min-h-screen bg-white text-neutral-900 font-poppins selection:bg-neutral-900 selection:text-white`}>
-      <Navbar />
+    <div className={`${styles.home} ${headingFont.variable} relative min-h-screen bg-background text-foreground font-poppins selection:bg-neutral-900 selection:text-white`}>
+      <Navbar overHero />
       <JsonLd data={{
         "@type": "Hotel",
         "@id": "https://kohinoorhotel.in/#hotel",
         name: "Hotel Kohinoor",
         url: "https://kohinoorhotel.in/",
-        image: `https://kohinoorhotel.in${SUPER_DELUXE_COVER_IMAGE}`,
+        image: `https://kohinoorhotel.in${heroImage}`,
         telephone: DEFAULT_HOTEL_SETTINGS.mobile.replace(/\s/g, ""),
         address: { "@type": "PostalAddress", addressLocality: "Bhabua", addressRegion: "Bihar", addressCountry: "IN" },
       }} />
       <main>
-        <Hero />
+        <Hero imageSrc={heroImage} />
         <div className={styles.sections}>
           <RoomsSection />
-          <MarriageHallSection />
-          <WelcomeSection />
-          <GallerySection />
-          <ReviewsSection />
+          <div className={styles.whiteSection}>
+            <WelcomeSection />
+          </div>
           <DestinationsSection />
-          <LatestBlogsSection />
+          <div className={styles.whiteSection}>
+            <MarriageHallSection />
+          </div>
+          <ReviewsSection />
+          <div className={styles.whitePanel}>
+            <LatestBlogsSection />
+          </div>
           <FaqSection />
-          <CtaSection />
+          <div className={styles.whitePanel}>
+            <GallerySection />
+          </div>
         </div>
       </main>
       <Footer />

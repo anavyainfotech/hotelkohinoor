@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { ParallaxHeroImage } from "@/components/parallax-hero-image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Calendar, Users, MapPin, Search, ChevronDown, Check, Plus, Minus, X } from "lucide-react";
 import { format, addDays, startOfToday } from "date-fns";
 import { DateRange } from "react-day-picker";
 import { DualCalendarDayPicker } from "./dual-calendar-day-picker";
-import { SUPER_DELUXE_COVER_IMAGE } from "@/data/rooms-data";
 import { useHotelSettings } from "@/lib/use-hotel-settings";
 
 const roomOptions = [
@@ -20,7 +19,7 @@ const roomOptions = [
   { id: "room-single-bed-non-ac", name: "Single Bed Non-AC (Cooler)", price: "₹599", desc: "Economy • Air Cooler" },
 ];
 
-export function Hero() {
+export function Hero({ imageSrc }: { imageSrc: string }) {
   const router = useRouter();
   const { whatsappNumber } = useHotelSettings();
   const [roomType, setRoomType] = React.useState(roomOptions[0].id);
@@ -149,26 +148,23 @@ export function Hero() {
 
   return (
     <>
-      <section className="relative min-h-[clamp(29rem,68svh,36rem)] sm:min-h-[clamp(26rem,62svh,39rem)] flex flex-col justify-between gap-6 pt-8 pb-6 sm:pt-12 sm:pb-10 px-4 sm:px-6 lg:px-8 overflow-visible">
-        <div className="absolute inset-0 z-0 overflow-hidden bg-[#805234]">
-          <Image
-            src={SUPER_DELUXE_COVER_IMAGE}
+      <section className="relative min-h-[clamp(39.5rem,86svh,48rem)] sm:min-h-[clamp(40rem,86svh,54rem)] flex flex-col justify-between gap-6 pt-[6.5rem] pb-6 sm:pt-[8.5rem] sm:pb-10 px-4 sm:px-6 lg:px-8 overflow-visible">
+        <div className="absolute inset-0 z-0 bg-[#805234]">
+          <ParallaxHeroImage
+            src={imageSrc}
             alt=""
-            fill
-            sizes="100vw"
             fetchPriority="high"
             loading="eager"
-            className="object-cover object-[29%_center] sm:object-center"
+            className="object-cover object-[54%_center] sm:object-center"
           />
         </div>
 
-        <div aria-hidden="true" className="absolute inset-0 bg-black/45" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.58)_0%,transparent_28%,transparent_70%,rgba(0,0,0,0.5)_100%)]" />
 
         {/* Hero Center Title */}
         <div className="relative z-10 max-w-4xl mx-auto w-full text-center my-auto flex flex-col items-center justify-center gap-2.5">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -inset-y-10 sm:-inset-x-6 bg-[radial-gradient(ellipse_at_center,rgba(30,20,14,0.24)_0%,rgba(30,20,14,0.12)_46%,transparent_68%)]" />
           <h1
-            className="relative text-balance font-poppins text-[clamp(1.95rem,4.2vw,3.9rem)] leading-[1.12] font-semibold tracking-tight text-white [text-shadow:0_2px_10px_rgba(20,12,8,0.7)]"
+            className="relative text-balance font-poppins text-[clamp(1.95rem,4.2vw,3.9rem)] leading-[1.12] font-medium tracking-tight text-white"
           >
             A Comfortable Stay in Bhabua at Hotel Kohinoor
           </h1>
@@ -186,7 +182,7 @@ export function Hero() {
             }`}
           >
             <div
-              className={`relative w-full max-w-5xl rounded-2xl border border-amber-950/10 p-2.5 sm:p-3 transition-all duration-300 ${
+              className={`relative w-full max-w-5xl hero-search-bar border border-amber-950/10 p-2.5 sm:p-3 transition-all duration-300 ${
                 isFixedTop
                   ? "bg-[#fffdf9]/95 backdrop-blur-md shadow-lg"
                   : "bg-[#fffdf9] shadow-lg shadow-black/10"
@@ -451,7 +447,7 @@ export function Hero() {
               <div className="pt-2 md:pt-0 md:pl-2">
                 <button
                   onClick={handleCheckAvailability}
-                  className="w-full md:w-auto flex items-center justify-center gap-2.5 px-5 lg:px-8 py-3.5 rounded-lg bg-black text-white hover:bg-neutral-800 font-medium text-sm tracking-wide transition-all shadow-md active:scale-95 group cursor-pointer"
+                  className="w-full md:w-auto flex items-center justify-center gap-2.5 px-5 lg:px-8 py-3.5 rounded-xl bg-brand text-surface hover:bg-brand-hover font-medium text-sm tracking-wide transition-all shadow-md active:scale-95 group cursor-pointer"
                 >
                   <Search size={18} className="group-hover:scale-110 transition-transform" />
                   <span>Check Availability</span>

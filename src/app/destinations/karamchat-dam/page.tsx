@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
+import { DestinationDetailHeader } from "@/components/destination-detail-header";
 import Link from "next/link";
-import { MapPin, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/destinations/karamchat-dam" },
@@ -38,45 +38,22 @@ const galleryItems = [
 
 export default function KaramchatDamPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 font-poppins">
-      <Navbar />
+    <div className="relative min-h-screen bg-background text-foreground font-poppins">
+      <Navbar overHero />
 
-      {/* Hero Banner */}
-      <section className="relative h-[55vh] sm:h-[60vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
-        <Image
-          src="/karamchat-dam.jpg"
-          alt="Karamchat Dam & Durgavati Reservoir - Kaimur"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-
-        <div className="relative z-10 max-w-[1440px] 2xl:max-w-8xl mx-auto w-full">
-          <Link
-            href="/destinations"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-300 hover:text-white mb-3 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to All Destinations</span>
-          </Link>
-          <span className="block text-xs uppercase tracking-[0.25em] text-amber-400 font-semibold">
-            Serene Reservoir & Eco-Lake
-          </span>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white mt-1">
-            Karamchat Dam: Distance, Location and How to Reach
-          </h1>
-          <p className="mt-3 flex items-center gap-1 text-sm text-neutral-200">
-            <MapPin size={14} className="text-amber-400" /> Durgavati River Valley, Kaimur
-          </p>
-        </div>
-      </section>
+      <DestinationDetailHeader
+        image={"/karamchat-dam.jpg"}
+        imageAlt={"Karamchat Dam & Durgavati Reservoir - Kaimur"}
+        category={"Serene Reservoir & Eco-Lake"}
+        title={"Karamchat Dam: Distance, Location and How to Reach"}
+        intro={"Karamchat Dam, also called the Durgavati Reservoir, is a large water body in Kaimur district. The reservoir sits among the hills and open countryside, making it a quiet stop for visitors exploring places to visit near Bhabua."}
+        details={[["Location","Durgavati River Valley, Kaimur"]]}
+      />
 
       {/* Content */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div className="lg:col-span-8 space-y-8">
+      <section className="mx-auto max-w-[1440px] px-4 pb-[clamp(2.5rem,5.5vw,6rem)] sm:px-6 lg:px-8 2xl:max-w-8xl">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-[clamp(3rem,6vw,7rem)]">
+          <div className="min-w-0 space-y-8">
             <section aria-labelledby="dam-route">
               <h2 id="dam-route" className="text-2xl sm:text-3xl font-medium">Karamchat Dam Routes from Bhabua and Mohania</h2>
               <p className="mt-3 text-sm leading-relaxed text-neutral-700">Karamchat Dam is on the Durgavati River near Karamchat village. Road distance and driving time depend on your starting point and the route available on the day.</p>
@@ -93,9 +70,6 @@ export default function KaramchatDamPage() {
             </section>
             <div>
               <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">About Karamchat Dam in Kaimur</h2>
-              <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-                Karamchat Dam, also called the Durgavati Reservoir, is a large water body in Kaimur district. The reservoir sits among the hills and open countryside, making it a quiet stop for visitors exploring places to visit near Bhabua.
-              </p>
               <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
                 If time and road conditions allow, pair the reservoir with nearby <Link href="/destinations/telhar-kund" className="underline underline-offset-2">Telhar Kund Waterfall</Link>. Check the driving route for each stop separately.
               </p>
@@ -113,7 +87,7 @@ export default function KaramchatDamPage() {
           </div>
 
           {/* Right Sidebar */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="min-w-0 space-y-6">
             <div>
               <h2 className="text-lg font-medium text-neutral-900">Where to Stay in Bhabua</h2>
               <p className="text-xs sm:text-sm text-neutral-500 font-light mt-2 leading-relaxed">

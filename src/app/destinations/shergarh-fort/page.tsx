@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, MapPin } from "lucide-react";
+import { DestinationDetailHeader } from "@/components/destination-detail-header";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/destinations/shergarh-fort" },
@@ -32,49 +31,24 @@ const galleryItems = [
 
 export default function ShergarhFortPage() {
   return (
-    <div className="min-h-screen bg-white text-neutral-900 font-poppins">
-      <Navbar />
+    <div className="relative min-h-screen bg-background text-foreground font-poppins">
+      <Navbar overHero />
 
-      <section className="relative h-[55vh] sm:h-[60vh] flex items-end pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden pt-10">
-        <Image
-          src="/shergarh-fort-reservoir.png"
-          alt="Shergarh Fort walls beside the water"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+      <DestinationDetailHeader
+        image={"/shergarh-fort-reservoir.png"}
+        imageAlt={"Shergarh Fort walls beside the water"}
+        category={"Historic Fort"}
+        title={"Shergarh Fort"}
+        intro={"Shergarh Fort is a historic site known for its stone walls and ruined structures. Set beside the water and surrounded by green hills, it offers a distinctive landscape for visitors interested in heritage and photography."}
+        details={[["Location","Bihar, India"]]}
+      />
 
-        <div className="relative z-10 max-w-[1440px] 2xl:max-w-8xl mx-auto w-full">
-          <Link
-            href="/destinations"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-300 hover:text-white mb-3 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to All Destinations</span>
-          </Link>
-          <span className="block text-xs uppercase tracking-[0.25em] text-amber-400 font-semibold">
-            Historic Fort
-          </span>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white mt-1">
-            Shergarh Fort
-          </h1>
-          <div className="flex items-center gap-1.5 mt-3 text-xs sm:text-sm text-neutral-200 font-light">
-            <MapPin size={14} className="text-amber-400" />
-            <span>Bihar, India</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] 2xl:max-w-8xl mx-auto">
-        <div className="max-w-3xl space-y-6">
+      <section className="mx-auto max-w-[1440px] px-4 pb-[clamp(2.5rem,5.5vw,6rem)] sm:px-6 lg:px-8 2xl:max-w-8xl">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-[clamp(3rem,6vw,7rem)]">
           <div>
             <h2 className="text-2xl sm:text-3xl font-medium text-neutral-900">
               About Shergarh Fort
             </h2>
-            <p className="mt-4 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
-              Shergarh Fort is a historic site known for its stone walls and ruined structures. Set beside the water and surrounded by green hills, it offers a distinctive landscape for visitors interested in heritage and photography.
-            </p>
             <p className="mt-3 text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
               These photos show the fort from several angles, including its hilltop ruins and waterside walls. Check local route and access conditions before planning your visit.
             </p>
